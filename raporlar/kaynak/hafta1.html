@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Haftalık Rapor – Hafta 1</title><link rel="stylesheet" href="stil.css"></head>
+<body>
+<h1>Haftalık Rapor – Hafta 1</h1>
+<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> Kampüs Kayıp Eşya Ağı &nbsp; <b>Tarih:</b> 25.11.2026</div>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Gerçek bir kampüs problemini tanımlamak, kullanıcılarını ve fikrimi netleştirmek, kişisel kısıtı planlamak ve Git deposunu açmak.</p>
+
+<h2>2. Ne tamamladım?</h2>
+<ul>
+<li>Problem cümlesi, hedef kullanıcı grubu ve 3 persona yazıldı (<code>docs/hafta1-personalar-fikir.md</code>).</li>
+<li>AI ile 20 fikir üretildi, "kayıp eşya panosu" seçilip <b>otomatik anlamsal eşleştirmeli</b> bir uygulamaya dönüştürüldü.</li>
+<li>Git deposu açıldı, README'ye problem tanımı yazıldı. Hafta 1 commit'leri: <code>2e340d9</code> İlk commit (README) · <code>00f0924</code> personalar ve fikir tablosu · <code>28d60fc</code> AI günlüğü.</li>
+<li>Depo bağlantısı: <span class="todo">https://github.com/________/kampus-kayip-esya</span></li>
+</ul>
+
+<h2>3. Zorunlu kanıtlar</h2>
+<p><span class="chk">☐</span> Kağıt tasarımı (AI'sız) &nbsp; <span class="chk">☑</span> Problem cümlesi + hedef kullanıcı &nbsp; <span class="chk">☑</span> 3 persona + AI varsayım düzeltmeleri &nbsp; <span class="chk">☑</span> AI önerisi / değişikliğim / neden tablosu &nbsp; <span class="chk">☑</span> Kişisel kısıt planı &nbsp; <span class="chk">☑</span> Git deposu + ilk commit &nbsp; <span class="chk">☑</span> AI günlüğü (4 satır)</p>
+<div class="ph">Kağıt tasarımının fotoğrafı (AI'sız, 30 dk): problem · kullanıcı · çözüm · 3 ana ekran · temel akış<br><span class="small">Kağıda çizip fotoğrafını buraya ekleyin</span></div>
+
+<h3>Problem cümlesi</h3>
+<p>Kampüste eşyasını kaybeden öğrenci, binaların güvenlik birimlerini tek tek arayıp soruşturuyor. Eşyayı bulan kişi ise kime teslim edeceğini bilmediği için genelde bırakıyor ya da hiç bildirmiyor. İki taraf da birbirinden habersiz kalıyor.
+<b>Hedef kullanıcı:</b> tek bir kampüsteki öğrenci ve personel; isteğe bağlı olarak güvenlik birimi ve bölüm sekreterliği (teslim noktası).</p>
+
+<h3>3 persona – "Bu kişi uygulamayı neden kullanır?"</h3>
+<table>
+<tr><th>Persona</th><th>Durumu</th><th>Neden kullanır?</th></tr>
+<tr><td><b>Ayşe</b>, 20, Bilg. Müh. 2. sınıf (kaybeden)</td><td>Kulaklığını kütüphanede ya da kantinde unuttu, güvenliği tek tek arıyor</td><td>Bir kez ilan açıp eşleşme bildirimini beklemek, yüzlerce ilanı elle taramamak</td></tr>
+<tr><td><b>Mehmet</b>, 22, İnşaat Müh. 4. sınıf (bulan)</td><td>Mühendislik girişinde kulaklık buldu, dersi var</td><td>30 saniyede fotoğraf ve bina seçip bildirmek, sahibini aramak zorunda kalmamak</td></tr>
+<tr><td><b>Murat Bey</b>, 45, kütüphane güvenliği</td><td>Masasında haftada 5–10 sahipsiz eşya birikiyor</td><td>Eşyaları sahipleriyle eşleştirip teslim etmek</td></tr>
+</table>
+<table>
+<tr><th>AI'ın gerçek dışı varsayımı</th><th>Düzeltmem</th></tr>
+<tr><td>Kaybeden, ilanına eşyanın fotoğrafını ekler.</td><td>Kaybedende genelde fotoğraf yoktur. Bu tarafta fotoğraf <b>isteğe bağlı</b>, eşleştirme metin + bina + zamanla yapılır.</td></tr>
+<tr><td>Güvenlik birimleri uygulamayı sürekli kullanıp her ilanı onaylar.</td><td>Personelin buna zamanı yok. Güvenlik yalnızca <b>isteğe bağlı teslim noktası</b>, sistem kişiden kişiye çalışır.</td></tr>
+<tr><td>Kampüsün her yerinde internet güçlüdür.</td><td>Bodrum ve amfilerde Wi-Fi zayıf. İlan <b>offline kuyruğa</b> alınır.</td></tr>
+<tr><td>Bulan kişi uzun bir form doldurur.</td><td>Bulanın motivasyonu düşük. "Buldum" akışı en fazla 3 adım.</td></tr>
+</table>
+
+<h3>AI önerisi / benim değişikliğim / neden</h3>
+<table>
+<tr><th style="width:30%">AI önerisi (20 fikirden 4. madde)</th><th style="width:35%">Benim değişikliğim</th><th>Neden değiştirdim</th></tr>
+<tr><td>İlan panosu: kullanıcılar listede filtreleyerek <b>elle arar</b></td><td>İlanlar <b>otomatik eşleştirilir</b>, "bu muhtemelen senin eşyan" bildirimi gelir</td><td>Elle arama zaten var. Asıl sorun iki tarafın birbirini aramak zorunda kalması</td></tr>
+<tr><td>Kelime/etiket ile arama</td><td>Anlamsal benzerlik (embedding): "siyah kulaklık" ≈ "kara renkli bluetooth kulaklık"</td><td>Aynı eşya farklı kelimelerle anlatılıyor, kelime eşleşmesi bunu kaçırır</td></tr>
+<tr><td>Genel/şehir çapında, İngilizce</td><td>Tek kampüs, bina listesi, tamamen Türkçe</td><td>Bina ve zaman filtresi yanlış eşleşmeyi azaltır, hedef kitle Türk öğrenciler</td></tr>
+<tr><td>Eşleşme doğru kabul edilir</td><td>"Hayır, bu değil" butonu, öneri gizlenir</td><td>Sistem iki farklı siyah kulaklığı karıştırabilir</td></tr>
+</table>
+<p class="small">20 fikrin tamamı: <code>docs/hafta1-personalar-fikir.md</code></p>
+
+<h3>Kişisel kısıt ve kullanım planı</h3>
+<p>Atanan kısıt: <span class="todo">__________ (eğitmenden alınan)</span>. <b>Kamera:</b> "Buldum" akışında eşyanın fotoğrafı doğrudan kameradan çekilir. Bu, karşı tarafın eşyayı tanıması için doğal bir ihtiyaç. <b>Offline:</b> zayıf Wi-Fi'de ilan telefondaki SQLite <code>outbox</code> tablosuna yazılır, bağlantı gelince otomatik gönderilir ve kullanıcı "gönderilmeyi bekliyor" durumunu görür. <b>Bildirim:</b> eşleşme bulununca push bildirim gelir. <b>Dinamik içerik:</b> "Kaybettim" ve "Buldum" seçimine göre form ve akış değişir.</p>
+
+<h2>4. AI'dan ne istedim, ne aldım, ben ne yaptım? (AI günlüğüne eklenen satır: 4)</h2>
+<table>
+<tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
+<tr><td>1</td><td>Planlama</td><td>Kılavuzdan Hafta 1–2 görev listesi çıkar</td><td>Görev/kanıt listesi</td><td>Expo + JavaScript, PDF rapor ve Figma kararlarını verdim</td><td>Telefonda hızlı test, Play'e yükleme</td></tr>
+<tr><td>2</td><td>Fikir</td><td>20 kampüs fikri üret</td><td>20 madde</td><td>4. fikri seçip otomatik eşleştirmeye çevirdim</td><td>Elle aramalı panolar zaten var</td></tr>
+<tr><td>3</td><td>Persona</td><td>3 persona üret</td><td>3 taslak</td><td>4 gerçek dışı varsayımı düzelttim</td><td>Fotoğraf, internet, form uzunluğu gerçekçi değildi</td></tr>
+<tr><td>4</td><td>Git</td><td>README + .gitignore taslağı</td><td>Dosyalar</td><td>Keystore/credentials dosyalarını .gitignore'a ekledim</td><td>İmza anahtarı Git'e konmamalı</td></tr>
+</table>
+
+<h2>5. AI'ın yanlış ya da zayıf çıktısı ve düzeltmem</h2>
+<p>AI persona taslağında kaybeden öğrencinin <b>fotoğraf ekleyeceğini</b> varsaydı. Bu, eşleştirme tasarımını yanlış yönlendirirdi (yalnız görsel benzerliğe dayanmak). Fotoğrafı kaybeden için isteğe bağlı yaptım. Ana eşleştirme ölçütü artık metin benzerliği + bina + zaman.</p>
+
+<h2>6. Engel ve çözümüm</h2>
+<p>Kılavuz Android Studio/Java anlatıyor, ben React Native + Expo kullanıyorum. AAB ve imzalı sürümü Hafta 3'te EAS Build ile üreteceğim. Bu, kılavuzdaki adımların Expo karşılığı.</p>
+
+<h2>7. Gelecek hafta planım</h2>
+<ul><li>Figma'da 5+ ekranlı wireframe ve akış</li><li>Mimari karşılaştırması, veri modeli, mimari diyagram</li><li>Açılış ekranının çalışması ve rakip incelemesi</li></ul>
+
+<h2>8. Hocadan beklentim</h2>
+<p>Kişisel kısıtın netleştirilmesi. Expo (EAS Build) ile imzalı AAB üretmenin kabul edilip edilmeyeceği.</p>
+<h2>9. Mağaza/pazarlama adımı</h2><p>— (bu hafta yok)</p>
+</body></html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Haftalık Rapor – Hafta 2</title><link rel="stylesheet" href="stil.css">
+<style>body{font-size:8.9pt;line-height:1.3} table{font-size:7.9pt} th,td{padding:2px 4px} h2{margin:6px 0 2px} h3{margin:4px 0 2px} @page{margin:11mm}</style></head>
+<body>
+<h1>Haftalık Rapor – Hafta 2</h1>
+<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> Kampüs Kayıp Eşya Ağı &nbsp; <b>Tarih:</b> 25.11.2026</div>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Kod yazmadan önce ekran akışını, mimariyi ve veri modelini belirlemek, proje iskeletinde açılış ekranını çalıştırmak.</p>
+
+<h2>2. Ne tamamladım?</h2>
+<ul>
+<li><b>Figma'da 7 ekranlık wireframe</b>, geçiş okları ve ortak bileşenler (Button, TabBar): https://www.figma.com/design/iJAONnfhuE6SHnUwS7a0wy</li>
+<li>Expo (JavaScript) iskeleti, animasyonlu <b>açılış ekranı</b> ve ana sayfa iskeleti çalışıyor (web ve Expo Go).</li>
+<li>Hafta içi commit'ler: <code>1794fb3</code> Expo iskeleti · <code>ec97d08</code> açılış ekranı ve ana sayfa · <code>74bba50</code> wireframe, mimari, veri modeli · <code>c647d27</code> AI günlüğü Hafta 2. Bağlantılar: <span class="todo">https://github.com/________/kampus-kayip-esya/commit/&lt;kod&gt;</span></li>
+</ul>
+
+<h2>3. Zorunlu kanıtlar</h2>
+<p><span class="chk">☑</span> Wireframe (7 ekran) &nbsp; <span class="chk">☑</span> 2 rakip + fark cümlesi &nbsp; <span class="chk">☑</span> Mimari diyagram &nbsp; <span class="chk">☑</span> 3 mimari karşılaştırma + gerekçe &nbsp; <span class="chk">☑</span> Veri modeli &nbsp; <span class="chk">☑</span> Açılış ekranı görüntüsü + 4 commit &nbsp; <span class="chk">☑</span> AI günlüğü (5 yeni satır)</p>
+
+<h3>Ekran akışı / wireframe (Figma)</h3>
+<img src="../../docs/gorseller/wireframe-akis.png" alt="Wireframe akışı">
+<p class="small">1 Açılış → 2 Ana Sayfa → 3 İlan Oluştur → 4 İlanlarım → (push bildirim) 5 Eşleşme Önerileri → 6 Eşleşme Detayı → 7 Mesajlaşma. "Hayır, bu değil" seçilince öneri gizlenir, kullanıcı İlanlarım'a döner.</p>
+
+<div class="two">
+<div style="flex:0 0 118px"><img src="../../docs/gorseller/acilis-ekrani.png" alt="Açılış ekranı" style="border:1px solid #CBD5E1;border-radius:8px"><p class="small">Çalışan açılış ekranı (Expo web, 390×844)</p></div>
+<div>
+<h3>Rakip incelemesi (Google Play)</h3>
+<table>
+<tr><th></th><th>Lost And Found (Techju)</th><th>Ai Lost &amp; Found (Amir Sayed)</th></tr>
+<tr><td>İndirme</td><td>10 B+</td><td>5 B+</td></tr>
+<tr><td>Açıklama</td><td>Fotoğraflı ilan, konum raptiyesi, yakındaki ilanları listeleme, sahte ilan bildirme</td><td>Havaalanı, metro, okul gibi her yer için ilan, sohbet/görüntülü arama, "#etiket" ile bildirim</td></tr>
+<tr><td>Ekran görüntüleri</td><td>Harita + ilan listesi, kullanıcı elle tarıyor</td><td>Genel ilan akışı, çok amaçlı ve kalabalık arayüz</td></tr>
+<tr><td>Eşleştirme</td><td>Yok, elle arama</td><td>Etiket (kelime) eşleşmesi, anlamsal değil</td></tr>
+</table>
+<p><b>Farkım:</b> Rakipler kullanıcının ilanları elle taramasını ya da doğru etiketi yazmasını bekliyor. Ben açıklamayı anlamsal olarak karşılaştırıp bina ve zaman filtresiyle eşleşmeyi sistemin önermesini sağlıyorum. Uygulama tek kampüse özel ve tamamen Türkçe.</p>
+</div></div>
+
+<h3>Mimari diyagram</h3>
+<svg viewBox="0 0 720 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="10">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1E3A8A"/></marker></defs>
+<g fill="#EAEFF8" stroke="#1E3A8A">
+<rect x="4" y="40" width="120" height="62" rx="6"/><rect x="146" y="40" width="120" height="62" rx="6"/><rect x="288" y="40" width="120" height="62" rx="6"/>
+<rect x="430" y="6" width="130" height="50" rx="6" fill="#FFF6DB" stroke="#D97706"/><rect x="430" y="92" width="130" height="52" rx="6"/>
+<rect x="584" y="92" width="132" height="52" rx="6"/><rect x="584" y="6" width="132" height="50" rx="6"/></g>
+<g fill="#111827" text-anchor="middle">
+<text x="64" y="62" font-weight="700">UI (ekranlar)</text><text x="64" y="76">Açılış, Ana Sayfa,</text><text x="64" y="89">İlan, Eşleşme, Mesaj</text>
+<text x="206" y="62" font-weight="700">Durum / hook</text><text x="206" y="76">(ViewModel karşılığı)</text><text x="206" y="89">useIlanlar, useBaglanti</text>
+<text x="348" y="62" font-weight="700">Repository</text><text x="348" y="76">İlan / Eşleşme /</text><text x="348" y="89">Mesaj Repository</text>
+<text x="495" y="26" font-weight="700">Yerel SQLite</text><text x="495" y="40">outbox kuyruğu (offline)</text>
+<text x="495" y="112" font-weight="700">Supabase REST</text><text x="495" y="126">PostgreSQL + pgvector</text><text x="495" y="139">Storage (fotoğraf)</text>
+<text x="650" y="112" font-weight="700">Edge Function</text><text x="650" y="126">"eslestir": embedding</text><text x="650" y="139">+ benzer ilan sorgusu</text>
+<text x="650" y="26" font-weight="700">Expo Push</text><text x="650" y="40">"bu senin eşyan olabilir"</text></g>
+<g stroke="#1E3A8A" stroke-width="1.5" marker-end="url(#a)" fill="none">
+<path d="M124 71 H144"/><path d="M266 71 H286"/><path d="M408 62 L428 40"/><path d="M408 82 L428 112"/><path d="M495 56 V90"/><path d="M560 118 H582"/><path d="M650 92 V58"/></g>
+<text x="500" y="76" font-size="9" fill="#92400E">bağlantı gelince gönder</text>
+</svg>
+
+<h3>Üç mimari karşılaştırması</h3>
+<table>
+<tr><th style="width:18%"></th><th>Artılar</th><th>Eksiler</th><th>Kısıtın etkisi</th></tr>
+<tr><td><b>A) Firebase</b> (Firestore, Storage, FCM)</td><td>Expo ile kolay kurulum, gerçek zamanlı dinleme, hazır offline önbellek</td><td>Eşleştirme için Cloud Functions gerekir, bu da kartlı Blaze plan demek. NoSQL'de ilan–eşleşme–mesaj ilişkisi zor. Vektör araması sınırlı</td><td>Önbellek var, kuyruk mantığı sınırlı</td></tr>
+<tr><td><b>B) REST API – Supabase</b> ✔</td><td>İlişkisel SQL, <b>pgvector</b> ile embedding benzerliği tek sorguda (<code>ORDER BY embedding &lt;=&gt; $1</code>) ve bina/zaman filtresi aynı sorguda. Ücretsiz katman, RLS güvenliği</td><td>Offline önbellek hazır değil, kendim yazmalıyım. Kurulum biraz daha uzun</td><td>Offline için yerel SQLite <code>outbox</code> eklenir</td></tr>
+<tr><td><b>C) Yalnız yerel SQLite</b></td><td>Tam offline, maliyet yok, en basit</td><td><b>Kaybeden ve bulan farklı telefonlarda.</b> Veri paylaşılmadan eşleştirme imkânsız, problemi çözmüyor</td><td>Offline doğal ama paylaşım yok</td></tr>
+</table>
+<p><b>Seçimim: B + yerel SQLite kuyruğu.</b> Projenin asıl teknik işi anlamsal eşleştirme ve pgvector bunu veritabanında yapıyor. Firebase'de aynı iş ücretli fonksiyon ve karmaşık sorgular gerektiriyor. SQLite tek başına paylaşım sağlamıyor, bu yüzden yalnız offline kuyruk olarak kullanıyorum.</p>
+
+<h3>Veri modeli</h3>
+<table>
+<tr><th>Tablo</th><th>Alanlar</th><th>Nerede</th><th>Kim erişir</th></tr>
+<tr><td>kullanicilar</td><td>id, ad, okul e-postası, push_token</td><td>Supabase Auth</td><td>Yalnız kendisi</td></tr>
+<tr><td>binalar</td><td>id, ad, enlem, boylam</td><td>Supabase</td><td>Herkes okur</td></tr>
+<tr><td>ilanlar</td><td>id, kullanici_id, tur (kayip/bulundu), aciklama, kategori, bina_id, zaman aralığı, foto_url, embedding vector(384), durum</td><td>Supabase</td><td>Herkes özeti görür, yalnız sahibi düzenler (RLS)</td></tr>
+<tr><td>eslesmeler</td><td>id, kayip_ilan_id, bulunan_ilan_id, skor, durum (onerildi/onaylandi/reddedildi)</td><td>Supabase</td><td>İki ilanın sahipleri</td></tr>
+<tr><td>mesajlar</td><td>id, eslesme_id, gonderen_id, metin, zaman</td><td>Supabase</td><td>Eşleşmenin iki tarafı</td></tr>
+<tr><td>outbox (yerel)</td><td>yerel_id, islem, veri_json, foto_yolu, deneme_sayisi</td><td>Telefondaki SQLite</td><td>Yalnız o cihaz</td></tr>
+</table>
+
+<h2>4. AI'dan ne istedim, ne aldım, ben ne yaptım? (bu hafta eklenen satır: 5)</h2>
+<table>
+<tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
+<tr><td>5</td><td>UI/UX</td><td>Figma'da 5+ ekranlı wireframe ve oklar</td><td>7 ekran + bileşenler</td><td>"Hayır, bu değil" dönüşü ve offline banner'ı ekledim</td><td>Yanlış eşleşme ve kısıt ekranda görünmeli</td></tr>
+<tr><td>6</td><td>Mimari</td><td>Firebase / REST / SQLite karşılaştırması</td><td>Artı/eksi tablosu</td><td>Supabase + SQLite kuyruğu hibritini seçtim</td><td>Veri paylaşılmalı, embedding araması SQL'de tek sorgu</td></tr>
+<tr><td>7</td><td>Kod</td><td>package.json'da proje adını değiştir</td><td>PowerShell <code>Set-Content</code> komutu</td><td>BOM'u kaldırıp kurulumu yeniledim</td><td>Expo BOM'lu JSON'u okuyamıyor</td></tr>
+<tr><td>8</td><td>Kod</td><td>Açılış ekranı yaz</td><td>SplashScreen.js</td><td>Animasyonun temizlenmesini ve useCallback'i kontrol ettim</td><td>Efekt her render'da yeniden başlayabilirdi</td></tr>
+<tr><td>9</td><td>Rakip</td><td>Play Store'da benzer uygulama ara</td><td>Arama sonuçları</td><td>İlk bulunan "Kayıp Eşya Bürosu" oyun çıktı, eledim</td><td>Rakip aynı problemi çözmeli</td></tr>
+</table>
+
+<h2>5. AI'ın yanlış çıktısı ve düzeltmem</h2>
+<p>AI, <code>package.json</code>'u PowerShell 5.1'de <code>Set-Content -Encoding utf8</code> ile yazdı. Bu komut dosyanın başına görünmez <b>BOM</b> karakteri ekliyor. <code>npx expo install</code> "Unexpected token … is not valid JSON" hatası verdi. Dosyanın ilk 3 baytını (EF BB BF) silerek düzelttim ve kurulum başarılı oldu.</p>
+
+<h2>6. Engel ve çözümüm</h2>
+<p>Play Store'da "kayıp eşya" araması çoğunlukla gizli nesne oyunları getirdi. İngilizce "lost found report items" aramasıyla gerçek ilan uygulamalarını buldum.</p>
+
+<h2>7. Gelecek hafta planım</h2>
+<ul><li>Çekirdek özellik 1: "Kaybettim/Buldum" ilan formu + kamera ile fotoğraf + Supabase'e kaydetme</li><li>Offline kuyruk prototipi (SQLite outbox)</li><li>Play Console hesabı, EAS Build ile ilk imzalı AAB'yi iç teste yükleme</li></ul>
+
+<p><b style="color:#1E3A8A">8. Hocadan beklentim:</b> Play Console hesabı öğrenci hesabıyla mı, bölüm hesabıyla mı açılacak? &nbsp; <b style="color:#1E3A8A">9. Mağaza/pazarlama:</b> 2 rakibin mağaza sayfası incelendi.</p>
+</body></html>
