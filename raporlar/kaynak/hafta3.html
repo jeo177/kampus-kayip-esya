@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Haftalık Rapor – Hafta 3</title><link rel="stylesheet" href="stil.css">
+<style>body{font-size:8.9pt;line-height:1.3} table{font-size:7.9pt} th,td{padding:2px 4px} h2{margin:6px 0 2px} h3{margin:4px 0 2px} @page{margin:11mm} .shots{display:flex;gap:8px} .shots figure{margin:0;flex:1;text-align:center} .shots img{border:1px solid #CBD5E1;border-radius:6px;max-height:300px} figcaption{font-size:7.8pt;color:#4B5563}</style></head>
+<body>
+<h1>Haftalık Rapor – Hafta 3</h1>
+<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> Kampüs Kayıp Eşya Ağı &nbsp; <b>Tarih:</b> 28.11.2026</div>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Çekirdek özellik 1'i (ilan oluşturma ve listeleme) çalıştırmak, kişisel kısıtın (kamera + offline) prototipini yapmak ve imzalı sürüm hazırlığına başlamak.</p>
+
+<h2>2. Ne tamamladım?</h2>
+<ul>
+<li><b>İlan oluşturma formu:</b> Kaybettim/Buldum seçimi, açıklama, kategori, bina ve zaman aralığı. Fotoğraf kameradan çekiliyor (izin yoksa galeri).</li>
+<li><b>Doğrulama:</b> eksik alanlar kırmızı uyarıyla gösteriliyor. "Buldum" ilanında fotoğraf zorunlu, alan düzeltilince uyarı kalkıyor.</li>
+<li><b>İlanlarım listesi:</b> durum çipleri ve silme var. Veriler telefonda kalıcı, sayfa yenilense de duruyor.</li>
+<li><b>Offline kuyruk:</b> her ilan önce telefona "gönderilmeyi bekliyor" olarak yazılıyor. Bağlantı gelince (NetInfo olayı) ya da "Şimdi dene" ile sırayla gönderiliyor. 10 sn zaman aşımı var, hata olursa deneme sayısı artıyor ve veri kaybolmuyor.</li>
+<li>Commit'ler: <a href="https://github.com/jeo177/kampus-kayip-esya/commit/bd8e7f5"><code>bd8e7f5</code></a> veri katmanı + kuyruk · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/ca019f6"><code>ca019f6</code></a> form, liste, sekme çubuğu · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/38eff62"><code>38eff62</code></a> EAS profilleri + ekran görüntüleri</li>
+</ul>
+
+<div class="shots">
+<figure><img src="../../docs/gorseller/h3-ana-sayfa.jpg"><figcaption>Ana sayfa: kuyrukta bekleyen ilan uyarısı ve son ilanlar</figcaption></figure>
+<figure><img src="../../docs/gorseller/h3-buldum-dogrulama.jpg"><figcaption>"Buldum" fotoğrafsız gönderilince doğrulama hataları</figcaption></figure>
+<figure><img src="../../docs/gorseller/h3-ilanlarim-kuyruk.jpg"><figcaption>İlanlarım: ilan kuyrukta, "Şimdi dene" sonucu</figcaption></figure>
+</div>
+
+<h2>3. Zorunlu kanıtlar</h2>
+<p><span class="chk">☑</span> Çekirdek özellik ekran görüntüleri &nbsp; <span class="chk">◐</span> Kısıt kanıtı (web'de kuyruk çalışıyor, kamera ve uçak modu testi telefonda yapılacak) &nbsp; <span class="chk">☐</span> Play Console iç test ekran görüntüsü &nbsp; <span class="chk">☑</span> İmzalama notu &nbsp; <span class="chk">☑</span> 3 commit &nbsp; <span class="chk">☑</span> AI günlüğü (7 satır, 2'si AI hatası)</p>
+<div class="ph" style="padding:10px">Play Console → Test → İç test kanalı ekran görüntüsü buraya<br><span class="small">Geliştirici hesabı açılıp ilk AAB yüklenince eklenecek</span></div>
+
+<h3>İmzalama adımlarının notu</h3>
+<p><b>Ayar:</b> paket adı <code>com.jihatoruc.kampuskayipesya</code>, <code>versionCode 1</code>, <code>eas.json</code>'da iki profil var: <code>preview</code> (cihazda demo için APK) ve <code>production</code> (mağaza için AAB, iç test kanalı).
+<b>Sorun:</b> Kılavuz Android Studio ile imzalamayı anlatıyor, ama bilgisayarda Java ve Android SDK kurulu değil.
+<b>Çözüm:</b> Expo'nun bulut derlemesi (EAS Build). Keystore'u ilk derlemede EAS üretiyor ve saklıyor. Yedeği <code>eas credentials</code> ile indirilip Git dışında saklanacak (<code>.gitignore</code>: <code>*.jks</code>, <code>*.keystore</code>).
+Komutlar: <code>npx eas-cli login</code> → <code>npx eas-cli build -p android --profile production</code>.</p>
+
+<h2>4. AI'dan ne istedim, ne aldım, ben ne yaptım? (bu hafta eklenen satır: 7)</h2>
+<table>
+<tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
+<tr><td>10</td><td>Veri</td><td>Telefonda ilan deposu + offline kuyruk</td><td>ilanRepository, senkron, api</td><td>SQLite yerine AsyncStorage seçtim</td><td>SQLite web'de test edilemiyor, veri küçük</td></tr>
+<tr><td>11</td><td>Doğrulama</td><td>Form doğrulama kuralları</td><td>ilanDogrula()</td><td>"Buldum"da fotoğraf zorunlu</td><td>Bulanın fotoğrafı olmalı (Hafta 1 persona düzeltmesi)</td></tr>
+<tr><td>12</td><td>Form</td><td>Kamera ile fotoğraf</td><td>image-picker kodu</td><td>İzin reddinde galeriye geçiş, çift tıklama koruması</td><td>İzin reddi çökmeye yol açmamalı</td></tr>
+<tr><td>13</td><td>Test</td><td>Sunucuyu başlat, değişikliği kontrol et</td><td><code>CI=1 expo start</code></td><td>Sunucuyu yeniden başlattım</td><td>CI modunda dosya izlenmiyor, eski kod görünüyordu</td></tr>
+<tr><td>14</td><td>Test</td><td>8081'de uygulamayı aç</td><td>Başka proje açıldı</td><td>19234 portuna geçtim</td><td>Yanlış ekran görüntüsü rapora girebilirdi</td></tr>
+<tr><td>15</td><td>Offline</td><td>Web'de offline testi</td><td>Sahte <code>navigator.onLine</code></td><td>Testi telefona (uçak modu) bıraktım</td><td>NetInfo web'de sahte olayı algılamadı</td></tr>
+<tr><td>16</td><td>İmza</td><td>İmzalı AAB nasıl üretilir?</td><td>Android Studio adımları</td><td>EAS Build profilleri yazdım</td><td>Java/SDK yok, keystore'u EAS yönetsin</td></tr>
+</table>
+
+<h2>5. AI'ın yanlış ya da eksik çıktısı ve düzeltmem</h2>
+<p>AI geliştirme sunucusunu <code>CI=1</code> ile başlattı. Bu modda Metro dosya değişikliklerini izlemiyor. "Kaybettiklerin ve bulduklarin" yazım hatasını düzelttikten sonra ekran hâlâ eski metni gösterdi. Bu fark edilmeseydi eski koda bakıp "test geçti" denebilirdi. Sunucuyu <code>--clear</code> ile yeniden başlattım ve düzeltmenin ekranda göründüğünü doğruladım. İkinci eksik: web'de sahte offline olayı NetInfo'yu etkilemedi (ekranda "Sunucu henüz bağlı değil" yazdı, "çevrimdışı" değil). Bu yüzden offline kanıtını gerçek cihazda alacağım.</p>
+
+<h2>6. Engel ve çözümüm / çözemediğim nokta</h2>
+<p>Sunucu (Supabase) ve Play Console hesapları henüz açılmadı. İlanlar şimdilik telefonda kuyrukta bekliyor. <code>.env</code> dosyasına adres ve anahtar girilince aynı kod sunucuya gönderecek. Expo hesabı olmadan EAS derlemesi başlatılamıyor.</p>
+
+<p><b style="color:#1E3A8A">7. Gelecek hafta:</b> Supabase tabloları + gönderim · telefonda kamera ve uçak modu testi · ilk AAB'yi iç teste yükleme ve eşleştirmeye başlangıç. &nbsp; <b style="color:#1E3A8A">8. Hocadan beklentim:</b> Play Console hesabı öğrenci hesabıyla mı açılacak? &nbsp; <b style="color:#1E3A8A">9. Mağaza:</b> Paket adı ve imza profili hazır, hesap bekleniyor.</p>
+</body></html>
