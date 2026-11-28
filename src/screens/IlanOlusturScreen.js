@@ -3,13 +3,14 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import * as ImagePicker from 'expo-image-picker';
 import { colors } from '../theme';
 import Secici from '../components/Secici';
+import Baslik from '../components/Baslik';
 import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
 import { ilanEkle } from '../data/ilanRepository';
 import { kuyruguIsle } from '../data/senkron';
 
 // Çekirdek özellik 1: "Kaybettim" / "Buldum" ilanı oluşturma.
 // Kişisel kısıt: fotoğraf kameradan çekilir; ilan önce telefona yazılır (offline kuyruk).
-export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi }) {
+export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi, onGeri }) {
   const [tur, setTur] = useState(baslangicTur);
   const [aciklama, setAciklama] = useState('');
   const [kategori, setKategori] = useState(null);
@@ -68,10 +69,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Yeni ilan</Text>
-        <Text style={styles.headerSub}>{bulundu ? 'Bulduğun eşyayı bildir' : 'Kaybettiğin eşyayı anlat'}</Text>
-      </View>
+      <Baslik baslik="Yeni ilan" alt={bulundu ? 'Bulduğun eşyayı bildir' : 'Kaybettiğin eşyayı anlat'} onGeri={onGeri} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.segment}>
           {[['kayip', 'Kaybettim'], ['bulundu', 'Buldum']].map(([id, ad]) => (

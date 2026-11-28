@@ -1,27 +1,16 @@
-import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
-import { ilanlariDinle, ilanlariGetir } from '../data/ilanRepository';
+import Baslik from '../components/Baslik';
+import EslesmeKarti from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
 
-// Ana sayfa: iki ana aksiyon + son ilanlar. Eşleşme önerileri Hafta 4'te gelecek.
-export default function HomeScreen({ onSelect, cevrimici, bildirim }) {
-  const [ilanlar, setIlanlar] = useState([]);
-
-  useEffect(() => {
-    ilanlariGetir().then(setIlanlar);
-    return ilanlariDinle(setIlanlar);
-  }, []);
-
+// Ana sayfa: iki ana aksiyon + sistemin bulduğu en iyi eşleşmeler + son ilanlar.
+export default function HomeScreen({ ilanlar, tumOneriler, onSelect, onDetay, cevrimici, bildirim }) {
   const bekleyen = ilanlar.filter((i) => i.senkron === 'bekliyor').length;
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Merhaba</Text>
-        <Text style={styles.headerSub}>Bugün kampüste ne oldu?</Text>
-      </View>
-
+      <Baslik baslik="Merhaba" alt="Bugün kampüste ne oldu?" />
       <ScrollView contentContainerStyle={styles.body}>
         {!cevrimici || bekleyen > 0 ? (
           <View style={styles.banner}>
@@ -35,15 +24,24 @@ export default function HomeScreen({ onSelect, cevrimici, bildirim }) {
         {bildirim ? <Text style={styles.bildirim}>{bildirim}</Text> : null}
 
         <View style={styles.row}>
-          <Pressable style={[styles.actionCard, { backgroundColor: colors.amber }]} onPress={() => onSelect?.('kayip')}>
+          <Pressable style={[styles.actionCard, { backgroundColor: colors.amber }]} onPress={() => onSelect('kayip')}>
             <Text style={styles.actionTitle}>Kaybettim</Text>
             <Text style={styles.actionText}>Kaybettiğin eşya için ilan oluştur</Text>
           </Pressable>
-          <Pressable style={[styles.actionCard, { backgroundColor: colors.green }]} onPress={() => onSelect?.('bulundu')}>
+          <Pressable style={[styles.actionCard, { backgroundColor: colors.green }]} onPress={() => onSelect('bulundu')}>
             <Text style={styles.actionTitle}>Buldum</Text>
             <Text style={styles.actionText}>Bulduğun eşyayı fotoğrafla bildir</Text>
           </Pressable>
         </View>
+
+        {tumOneriler.length > 0 ? (
+          <>
+            <Text style={styles.sectionTitle}>Sana uygun eşleşmeler ({tumOneriler.length})</Text>
+            {tumOneriler.slice(0, 2).map((o) => (
+              <EslesmeKarti key={o.anahtar} oneri={o} onPress={() => onDetay(o)} />
+            ))}
+          </>
+        ) : null}
 
         <Text style={styles.sectionTitle}>Son ilanların</Text>
         {ilanlar.length === 0 ? (
@@ -66,9 +64,6 @@ export default function HomeScreen({ onSelect, cevrimici, bildirim }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  header: { backgroundColor: colors.navy, paddingTop: 52, paddingBottom: 16, paddingHorizontal: 20 },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: colors.white },
-  headerSub: { fontSize: 13, color: colors.subtitle, marginTop: 4 },
   body: { padding: 20, gap: 12 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.amberLight, padding: 10, borderRadius: 10 },
   nokta: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber },

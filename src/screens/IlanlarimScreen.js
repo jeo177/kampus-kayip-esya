@@ -1,42 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
-import { ilanlariDinle, ilanlariGetir, ilanSil } from '../data/ilanRepository';
+import Baslik from '../components/Baslik';
+import { zamanYazi } from '../components/EslesmeKarti';
+import { ilanSil } from '../data/ilanRepository';
 import { kuyruguIsle } from '../data/senkron';
 import { binaAdi } from '../data/sabitler';
 
-function zamanYazi(ms) {
-  const dk = Math.round((Date.now() - ms) / 60000);
-  if (dk < 1) return 'az önce';
-  if (dk < 60) return `${dk} dk önce`;
-  if (dk < 1440) return `${Math.round(dk / 60)} saat önce`;
-  return `${Math.round(dk / 1440)} gün önce`;
+// Senkron durumu ve eşleşme durumu birbirinden bağımsız: eşleştirme telefonda da çalıştığı için
+// ilan gönderilmeyi beklerken de olası eşleşmeler gösterilir.
+function DurumCipleri({ ilan, oneriSayisi, onayliSayisi, onPress }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, flex: 1 }}>
+      {ilan.senkron === 'bekliyor' ? <Text style={[styles.cip, { backgroundColor: '#FEE2E2', color: '#B91C1C' }]}>Gönderilmeyi bekliyor</Text> : null}
+      {oneriSayisi > 0 ? (
+        <Pressable onPress={onPress} accessibilityRole="button">
+          <Text style={[styles.cip, { backgroundColor: colors.amberLight, color: '#92400E' }]}>{oneriSayisi} olası eşleşme ›</Text>
+        </Pressable>
+      ) : null}
+      {onayliSayisi > 0 ? <Text style={[styles.cip, { backgroundColor: '#DCFCE7', color: '#166534' }]}>Eşleşme onaylandı</Text> : null}
+      {oneriSayisi === 0 && onayliSayisi === 0 ? <Text style={[styles.cip, { backgroundColor: colors.light, color: colors.gray }]}>Eşleşme aranıyor</Text> : null}
+    </View>
+  );
 }
 
-function DurumCipi({ ilan }) {
-  const [yazi, bg, fg] =
-    ilan.senkron === 'bekliyor'
-      ? ['Gönderilmeyi bekliyor', '#FEE2E2', '#B91C1C']
-      : ilan.durum === 'eslesti'
-        ? ['Olası eşleşme var', colors.amberLight, '#92400E']
-        : ['Eşleşme aranıyor', colors.light, colors.gray];
-  return <Text style={[styles.cip, { backgroundColor: bg, color: fg }]}>{yazi}</Text>;
-}
-
-export default function IlanlarimScreen({ cevrimici, bildirim }) {
-  const [ilanlar, setIlanlar] = useState([]);
+export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim, onEslesmeler }) {
   const [mesaj, setMesaj] = useState(null);
-
-  useEffect(() => {
-    ilanlariGetir().then(setIlanlar);
-    return ilanlariDinle(setIlanlar);
-  }, []);
-
+  const [silinecek, setSilinecek] = useState(null);
   const bekleyen = ilanlar.filter((i) => i.senkron === 'bekliyor').length;
+  const oneriSayisi = (id) => (oneriler[id] ?? []).filter((o) => o.karar !== 'onaylandi').length;
 
   async function simdiGonder() {
     const sonuc = await kuyruguIsle();
-    if (sonuc.hata === 'cevrimdisi') setMesaj('İnternet yok. Bağlantı gelince otomatik gönderilecek.');
+    if (sonuc.atlandi) setMesaj('Gönderim zaten sürüyor.');
+    else if (sonuc.hata === 'cevrimdisi') setMesaj('İnternet yok. Bağlantı gelince otomatik gönderilecek.');
     else if (sonuc.hata === 'sunucu-yok') setMesaj('Sunucu henüz bağlı değil, ilanlar telefonda güvende.');
     else if (sonuc.hata) setMesaj(`Gönderilemedi: ${sonuc.hata}`);
     else setMesaj(`${sonuc.gonderilen} ilan gönderildi.`);
@@ -44,10 +41,7 @@ export default function IlanlarimScreen({ cevrimici, bildirim }) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>İlanlarım</Text>
-        <Text style={styles.headerSub}>Kaybettiğin ve bulduğun eşyalar</Text>
-      </View>
+      <Baslik baslik="İlanlarım" alt="Kaybettiğin ve bulduğun eşyalar" />
 
       {!cevrimici || bekleyen > 0 ? (
         <View style={styles.banner}>
@@ -55,9 +49,7 @@ export default function IlanlarimScreen({ cevrimici, bildirim }) {
             {!cevrimici ? 'Çevrimdışısın · ' : ''}
             {bekleyen} ilan gönderilmeyi bekliyor
           </Text>
-          {bekleyen > 0 ? (
-            <Pressable onPress={simdiGonder}><Text style={styles.bannerLink}>Şimdi dene</Text></Pressable>
-          ) : null}
+          {bekleyen > 0 ? <Pressable onPress={simdiGonder}><Text style={styles.bannerLink}>Şimdi dene</Text></Pressable> : null}
         </View>
       ) : null}
       {bildirim && !mesaj ? <Text style={styles.bildirim}>{bildirim}</Text> : null}
@@ -76,12 +68,25 @@ export default function IlanlarimScreen({ cevrimici, bildirim }) {
               <Text style={styles.meta}>
                 {item.tur === 'kayip' ? 'Kaybettim' : 'Buldum'} · {binaAdi(item.binaId)} · {zamanYazi(item.olusturma)}
               </Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                <DurumCipi ilan={item} />
-                <Pressable onPress={() => ilanSil(item.id)} accessibilityLabel="İlanı sil">
-                  <Text style={styles.sil}>Sil</Text>
-                </Pressable>
-              </View>
+              {silinecek === item.id ? (
+                <View style={styles.onay}>
+                  <Text style={styles.onayYazi}>Silinsin mi?</Text>
+                  <Pressable onPress={() => { ilanSil(item.id); setSilinecek(null); }}><Text style={styles.sil}>Evet, sil</Text></Pressable>
+                  <Pressable onPress={() => setSilinecek(null)}><Text style={styles.vazgec}>Vazgeç</Text></Pressable>
+                </View>
+              ) : (
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <DurumCipleri
+                    ilan={item}
+                    oneriSayisi={oneriSayisi(item.id)}
+                    onayliSayisi={(oneriler[item.id] ?? []).filter((o) => o.karar === 'onaylandi').length}
+                    onPress={() => onEslesmeler(item)}
+                  />
+                  <Pressable onPress={() => setSilinecek(item.id)} accessibilityLabel="İlanı sil" hitSlop={8}>
+                    <Text style={styles.sil}>Sil</Text>
+                  </Pressable>
+                </View>
+              )}
             </View>
           </View>
         )}
@@ -92,9 +97,6 @@ export default function IlanlarimScreen({ cevrimici, bildirim }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  header: { backgroundColor: colors.navy, paddingTop: 52, paddingBottom: 16, paddingHorizontal: 20 },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: colors.white },
-  headerSub: { fontSize: 13, color: colors.subtitle, marginTop: 4 },
   banner: { margin: 20, marginBottom: 0, padding: 12, borderRadius: 10, backgroundColor: colors.amberLight, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   bannerYazi: { fontSize: 12, fontWeight: '500', color: '#92400E', flex: 1 },
   bannerLink: { fontSize: 12, fontWeight: '700', color: colors.navy },
@@ -108,4 +110,7 @@ const styles = StyleSheet.create({
   meta: { fontSize: 12, color: colors.gray },
   cip: { fontSize: 11, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, overflow: 'hidden', alignSelf: 'flex-start' },
   sil: { fontSize: 12, color: '#DC2626', fontWeight: '600' },
+  vazgec: { fontSize: 12, color: colors.gray, fontWeight: '600' },
+  onay: { flexDirection: 'row', gap: 14, alignItems: 'center' },
+  onayYazi: { fontSize: 12, color: colors.text },
 });

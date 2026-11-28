@@ -1,26 +1,45 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import SplashScreen from './src/screens/SplashScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import IlanOlusturScreen from './src/screens/IlanOlusturScreen';
 import IlanlarimScreen from './src/screens/IlanlarimScreen';
+import EslesmelerScreen from './src/screens/EslesmelerScreen';
+import EslesmeDetayScreen from './src/screens/EslesmeDetayScreen';
+import SohbetScreen from './src/screens/SohbetScreen';
+import MesajlarScreen from './src/screens/MesajlarScreen';
+import ProfilScreen from './src/screens/ProfilScreen';
 import TabBar from './src/components/TabBar';
+import HataSiniri from './src/components/HataSiniri';
 import { senkronuBaslat } from './src/data/senkron';
+import { useEslesmeler } from './src/eslestirme/useEslesmeler';
 import { colors } from './src/theme';
 
-// Basit ekran yönetimi: açılış -> sekmeler. İlan formu ana sayfanın üstüne açılır.
+// Ekran yönetimi: alt sekmeler + üstüne açılan ekran yığını (form, eşleşmeler, detay, sohbet).
 export default function App() {
   const [acilis, setAcilis] = useState(true);
   const [sekme, setSekme] = useState('anasayfa');
-  const [formTur, setFormTur] = useState(null); // null: form kapalı
+  const [yigin, setYigin] = useState([]); // [{ ekran, veri }]
   const [cevrimici, setCevrimici] = useState(true);
   const [bildirim, setBildirim] = useState(null);
+  const es = useEslesmeler();
 
   const acilisBitti = useCallback(() => setAcilis(false), []);
+  const ac = (ekran, veri) => setYigin((y) => [...y, { ekran, veri }]);
+  const geri = () => setYigin((y) => y.slice(0, -1));
 
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
+
+  // Android geri tuşu önce açık ekranı kapatsın, uygulamadan çıkmasın.
+  useEffect(() => {
+    const abonelik = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (yigin.length) { geri(); return true; }
+      return false;
+    });
+    return () => abonelik.remove();
+  }, [yigin.length]);
 
   if (acilis) {
     return (
@@ -31,39 +50,72 @@ export default function App() {
     );
   }
 
+  // Yığındaki ekranın verisi eskiyebilir (ör. karar verildi); güncel öneriyi anahtarıyla bul.
+  const guncelOneri = (o) => Object.values(es.oneriler).flat().find((x) => x.anahtar === o.anahtar) ?? o;
+  const ust = yigin.at(-1);
   let ekran;
-  if (formTur) {
+  if (ust?.ekran === 'form') {
     ekran = (
       <IlanOlusturScreen
-        key={formTur}
-        baslangicTur={formTur}
+        key={ust.veri}
+        baslangicTur={ust.veri}
+        onGeri={geri}
         onKaydedildi={(mesaj) => {
-          setFormTur(null);
+          setYigin([]);
           setBildirim(mesaj);
           setSekme('ilanlarim');
         }}
       />
     );
-  } else if (sekme === 'anasayfa') {
-    ekran = <HomeScreen cevrimici={cevrimici} bildirim={bildirim} onSelect={setFormTur} />;
-  } else if (sekme === 'ilanlarim') {
-    ekran = <IlanlarimScreen cevrimici={cevrimici} bildirim={bildirim} />;
-  } else {
+  } else if (ust?.ekran === 'eslesmeler') {
+    ekran = <EslesmelerScreen ilan={ust.veri} oneriler={es.oneriler[ust.veri.id]} onGeri={geri} onDetay={(o) => ac('detay', o)} />;
+  } else if (ust?.ekran === 'detay') {
     ekran = (
-      <View style={styles.yakinda}>
-        <Text style={styles.yakindaYazi}>Bu bölüm sonraki haftalarda eklenecek.</Text>
-      </View>
+      <EslesmeDetayScreen
+        oneri={guncelOneri(ust.veri)}
+        onGeri={geri}
+        onOnaylandi={(o) => setYigin((y) => [...y.slice(0, -1), { ekran: 'sohbet', veri: o }])}
+      />
     );
+  } else if (ust?.ekran === 'sohbet') {
+    ekran = <SohbetScreen oneri={ust.veri} mesajlar={es.mesajlar} onGeri={geri} />;
+  } else if (sekme === 'anasayfa') {
+    ekran = (
+      <HomeScreen
+        ilanlar={es.benimIlanlarim}
+        tumOneriler={es.tumOneriler}
+        cevrimici={cevrimici}
+        bildirim={bildirim}
+        onSelect={(tur) => ac('form', tur)}
+        onDetay={(o) => ac('detay', o)}
+      />
+    );
+  } else if (sekme === 'ilanlarim') {
+    ekran = (
+      <IlanlarimScreen
+        ilanlar={es.benimIlanlarim}
+        oneriler={es.oneriler}
+        cevrimici={cevrimici}
+        bildirim={bildirim}
+        onEslesmeler={(ilan) => ac('eslesmeler', ilan)}
+      />
+    );
+  } else if (sekme === 'mesajlar') {
+    ekran = <MesajlarScreen onaylananlar={es.onaylananlar} mesajlar={es.mesajlar} onAc={(o) => ac('sohbet', o)} />;
+  } else {
+    ekran = <ProfilScreen ilanlar={es.ilanlar} />;
   }
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <StatusBar style="light" />
-      <View style={{ flex: 1 }}>{ekran}</View>
+      <HataSiniri key={`${sekme}-${yigin.length}`} onSifirla={() => { setYigin([]); setSekme('anasayfa'); }}>
+        <View style={{ flex: 1 }}>{ekran}</View>
+      </HataSiniri>
       <TabBar
-        aktif={formTur ? null : sekme}
+        aktif={yigin.length ? null : sekme}
         onSec={(s) => {
-          setFormTur(null);
+          setYigin([]);
           setBildirim(null);
           setSekme(s);
         }}
@@ -71,8 +123,3 @@ export default function App() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  yakinda: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  yakindaYazi: { color: colors.gray, textAlign: 'center' },
-});
