@@ -1,6 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ZAMAN_ARALIKLARI } from './sabitler';
 import { kelimeler } from '../eslestirme/benzerlik';
+import { siraliYazici } from './siraliYazma';
+
+const sirala = siraliYazici();
 
 // İlanlar telefonda tutulur. Her ilanın bir senkron durumu vardır:
 //   'bekliyor'   -> henüz sunucuya gönderilmedi (offline kuyrukta)
@@ -71,17 +74,33 @@ export async function ilanEkle(v) {
     denemeSayisi: 0,
     olusturma: simdi,
   };
-  const liste = await ilanlariGetir();
-  await kaydet([ilan, ...liste]);
-  return ilan;
+  return sirala(async () => {
+    const liste = await ilanlariGetir();
+    await kaydet([ilan, ...liste]);
+    return ilan;
+  });
 }
 
-export async function ilanGuncelle(id, degisiklik) {
-  const liste = await ilanlariGetir();
-  await kaydet(liste.map((i) => (i.id === id ? { ...i, ...degisiklik } : i)));
+// Tüm yazmalar sıralı: kuyruk güncellemesi ile kullanıcının eklemesi çakışırsa veri kaybolmaz.
+export function ilanGuncelle(id, degisiklik) {
+  return sirala(async () => {
+    const liste = await ilanlariGetir();
+    await kaydet(liste.map((i) => (i.id === id ? { ...i, ...degisiklik } : i)));
+  });
 }
 
-export async function ilanSil(id) {
-  const liste = await ilanlariGetir();
-  await kaydet(liste.filter((i) => i.id !== id));
+export function ilanSil(id) {
+  return sirala(async () => {
+    const liste = await ilanlariGetir();
+    await kaydet(liste.filter((i) => i.id !== id));
+  });
+}
+
+// Birden çok ilanı tek seferde ekler (örnek veri yükleme için).
+export function ilanlarEkle(yeniler) {
+  return sirala(async () => {
+    const liste = await ilanlariGetir();
+    const mevcut = new Set(liste.map((i) => i.id));
+    await kaydet([...yeniler.filter((i) => !mevcut.has(i.id)), ...liste]);
+  });
 }
