@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ZAMAN_ARALIKLARI } from './sabitler';
+import { kelimeler } from '../eslestirme/benzerlik';
 
 // İlanlar telefonda tutulur. Her ilanın bir senkron durumu vardır:
 //   'bekliyor'   -> henüz sunucuya gönderilmedi (offline kuyrukta)
@@ -35,7 +36,9 @@ export function ilanDogrula(v) {
   const hatalar = {};
   const aciklama = (v.aciklama ?? '').trim();
   if (v.tur !== 'kayip' && v.tur !== 'bulundu') hatalar.tur = 'Kaybettim ya da Buldum seç.';
-  if (aciklama.length < 5) hatalar.aciklama = 'Eşyayı en az 5 harfle anlat (ör. "siyah kulaklık").';
+  // Uzunluk tek başına yetmez: "....." ya da "aaaaa" 5 karakterdir ama eşleştirmede hiçbir kelime üretmez.
+  const anlamli = kelimeler(aciklama).filter((k) => k.length >= 3 && !/^(.)\1+$/.test(k));
+  if (aciklama.length < 5 || anlamli.length === 0) hatalar.aciklama = 'Eşyayı en az bir kelimeyle anlat (ör. "siyah kulaklık").';
   if (aciklama.length > 300) hatalar.aciklama = 'Açıklama en fazla 300 karakter olabilir.';
   if (!v.kategori) hatalar.kategori = 'Bir kategori seç.';
   if (!v.binaId) hatalar.binaId = 'Yaklaşık yeri seç.';
