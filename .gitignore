@@ -46,3 +46,6 @@ credentials.json
 # generated native folders
 /ios
 /android
+
+# Supabase anahtarları
+.env

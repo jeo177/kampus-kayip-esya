@@ -1,0 +1,84 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { ZAMAN_ARALIKLARI } from './sabitler';
+
+// İlanlar telefonda tutulur. Her ilanın bir senkron durumu vardır:
+//   'bekliyor'   -> henüz sunucuya gönderilmedi (offline kuyrukta)
+//   'gonderildi' -> sunucu kabul etti
+const ANAHTAR = 'ilanlar:v1';
+
+let dinleyiciler = new Set();
+const bildir = (liste) => dinleyiciler.forEach((fn) => fn(liste));
+
+export function ilanlariDinle(fn) {
+  dinleyiciler.add(fn);
+  return () => dinleyiciler.delete(fn);
+}
+
+export async function ilanlariGetir() {
+  try {
+    const ham = await AsyncStorage.getItem(ANAHTAR);
+    const liste = ham ? JSON.parse(ham) : [];
+    return Array.isArray(liste) ? liste : [];
+  } catch {
+    // Bozuk veri uygulamayı çökertmesin: boş liste ile devam et.
+    return [];
+  }
+}
+
+async function kaydet(liste) {
+  await AsyncStorage.setItem(ANAHTAR, JSON.stringify(liste));
+  bildir(liste);
+}
+
+// Form verisini doğrular. Hata varsa { alan: mesaj } nesnesi döner.
+export function ilanDogrula(v) {
+  const hatalar = {};
+  const aciklama = (v.aciklama ?? '').trim();
+  if (v.tur !== 'kayip' && v.tur !== 'bulundu') hatalar.tur = 'Kaybettim ya da Buldum seç.';
+  if (aciklama.length < 5) hatalar.aciklama = 'Eşyayı en az 5 harfle anlat (ör. "siyah kulaklık").';
+  if (aciklama.length > 300) hatalar.aciklama = 'Açıklama en fazla 300 karakter olabilir.';
+  if (!v.kategori) hatalar.kategori = 'Bir kategori seç.';
+  if (!v.binaId) hatalar.binaId = 'Yaklaşık yeri seç.';
+  if (!v.zamanId) hatalar.zamanId = 'Ne zaman olduğunu seç.';
+  // Bulan kişi için fotoğraf zorunlu: karşı taraf eşyayı ancak böyle tanır.
+  if (v.tur === 'bulundu' && !v.fotoUri) hatalar.fotoUri = 'Bulduğun eşyanın fotoğrafını çek.';
+  return hatalar;
+}
+
+export async function ilanEkle(v) {
+  const hatalar = ilanDogrula(v);
+  if (Object.keys(hatalar).length) {
+    const e = new Error('Form eksik');
+    e.hatalar = hatalar;
+    throw e;
+  }
+  const simdi = Date.now();
+  const saat = ZAMAN_ARALIKLARI.find((z) => z.id === v.zamanId)?.saat ?? 24;
+  const ilan = {
+    id: `${simdi}-${Math.random().toString(36).slice(2, 8)}`,
+    tur: v.tur,
+    aciklama: v.aciklama.trim(),
+    kategori: v.kategori,
+    binaId: v.binaId,
+    zamanBaslangic: simdi - saat * 3600 * 1000,
+    zamanBitis: simdi,
+    fotoUri: v.fotoUri ?? null,
+    durum: 'aktif',
+    senkron: 'bekliyor',
+    denemeSayisi: 0,
+    olusturma: simdi,
+  };
+  const liste = await ilanlariGetir();
+  await kaydet([ilan, ...liste]);
+  return ilan;
+}
+
+export async function ilanGuncelle(id, degisiklik) {
+  const liste = await ilanlariGetir();
+  await kaydet(liste.map((i) => (i.id === id ? { ...i, ...degisiklik } : i)));
+}
+
+export async function ilanSil(id) {
+  const liste = await ilanlariGetir();
+  await kaydet(liste.filter((i) => i.id !== id));
+}
