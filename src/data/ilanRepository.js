@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ZAMAN_ARALIKLARI } from './sabitler';
 import { kelimeler } from '../eslestirme/benzerlik';
 import { siraliYazici } from './siraliYazma';
+import { fotoyuKaliciYap, fotoyuSil } from './fotoKaydet';
 
 const sirala = siraliYazici();
 
@@ -58,6 +59,8 @@ export async function ilanEkle(v) {
     e.hatalar = hatalar;
     throw e;
   }
+  // Geçici fotoğraf adresi kalıcı klasöre kopyalanır (bkz. fotoKaydet.js).
+  const fotoUri = await fotoyuKaliciYap(v.fotoUri);
   const simdi = Date.now();
   const saat = ZAMAN_ARALIKLARI.find((z) => z.id === v.zamanId)?.saat ?? 24;
   const ilan = {
@@ -68,7 +71,7 @@ export async function ilanEkle(v) {
     binaId: v.binaId,
     zamanBaslangic: simdi - saat * 3600 * 1000,
     zamanBitis: simdi,
-    fotoUri: v.fotoUri ?? null,
+    fotoUri: fotoUri ?? null,
     durum: 'aktif',
     senkron: 'bekliyor',
     denemeSayisi: 0,
@@ -92,6 +95,7 @@ export function ilanGuncelle(id, degisiklik) {
 export function ilanSil(id) {
   return sirala(async () => {
     const liste = await ilanlariGetir();
+    fotoyuSil(liste.find((i) => i.id === id)?.fotoUri);
     await kaydet(liste.filter((i) => i.id !== id));
   });
 }
