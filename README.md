@@ -15,7 +15,19 @@ Eşyayı bulan kişi ise kime teslim edeceğini bilmediği için genelde bırak�
 - Bir eşya bulan öğrenci / personel
 - (isteğe bağlı) Bölüm sekreterliği / güvenlik birimi – teslim noktası olarak
 
-## Nasıl çalışır (planlanan)
+## Şu an çalışanlar (Hafta 4)
+
+- İlan oluşturma (Kaybettim/Buldum), kamera ile fotoğraf, form doğrulama
+- İlanlarım listesi, silme onayı, offline gönderim kuyruğu
+- Telefonda çalışan Türkçe benzerlik motoru (eş anlam, ek atma, yazım hatası toleransı) + konum/zaman filtresi
+- Eşleşme önerileri, "Bu benim" / "Hayır, bu değil", eşleşme detayı (neden eşleşti?)
+- Onaylanan eşleşmeler için mesajlaşma ve teslim noktası önerisi
+- Profil: örnek (demo) ilanları yükle/kaldır, tüm verileri sil
+- Testler: `npm test` (benzerlik + veri yarışı)
+
+Henüz yok: sunucu (Supabase) bağlantısı, push bildirim, imzalı AAB.
+
+## Nasıl çalışır
 
 1. **Kaybettim:** Ne kaybettiğini yazar, varsa fotoğraf ekler, yaklaşık yer (bina) ve zaman seçer.
 2. **Buldum:** Bulan kişi fotoğraf + açıklama + bina/zaman girer.
