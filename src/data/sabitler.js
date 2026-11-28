@@ -1,13 +1,14 @@
-// Kampüsteki binalar ve eşya kategorileri. Eşleştirmede konum filtresi için bina_id kullanılır.
+// Kampüsteki binalar. x/y: kütüphaneye göre metre cinsinden YAKLAŞIK konum (gerçek kampüs planıyla güncellenecek).
+// Kategoriler ve zaman aralıkları aşağıda. Eşleştirmede konum skoru bu x/y değerlerinden hesaplanır.
 export const BINALAR = [
-  { id: 'kutuphane', ad: 'Merkez Kütüphane' },
-  { id: 'muhendislik', ad: 'Mühendislik Fakültesi' },
-  { id: 'fen-edebiyat', ad: 'Fen-Edebiyat Fakültesi' },
-  { id: 'iibf', ad: 'İktisadi ve İdari Bilimler Fak.' },
-  { id: 'yemekhane', ad: 'Merkez Yemekhane' },
-  { id: 'spor', ad: 'Spor Salonu' },
-  { id: 'rektorluk', ad: 'Rektörlük' },
-  { id: 'yurt', ad: 'Öğrenci Yurtları' },
+  { id: 'kutuphane', x: 0, y: 0, ad: 'Merkez Kütüphane' },
+  { id: 'muhendislik', x: 250, y: 120, ad: 'Mühendislik Fakültesi' },
+  { id: 'fen-edebiyat', x: -220, y: 180, ad: 'Fen-Edebiyat Fakültesi' },
+  { id: 'iibf', x: -300, y: -150, ad: 'İktisadi ve İdari Bilimler Fak.' },
+  { id: 'yemekhane', x: 120, y: -200, ad: 'Merkez Yemekhane' },
+  { id: 'spor', x: 600, y: -350, ad: 'Spor Salonu' },
+  { id: 'rektorluk', x: -80, y: 420, ad: 'Rektörlük' },
+  { id: 'yurt', x: 1100, y: 800, ad: 'Öğrenci Yurtları' },
 ];
 
 export const KATEGORILER = ['Elektronik', 'Kimlik / Kart', 'Cüzdan / Para', 'Anahtar', 'Giyim', 'Çanta', 'Kitap / Defter', 'Diğer'];
@@ -22,3 +23,5 @@ export const ZAMAN_ARALIKLARI = [
 ];
 
 export const binaAdi = (id) => BINALAR.find((b) => b.id === id)?.ad ?? 'Bilinmeyen yer';
+
+export const binaBul = (id) => BINALAR.find((b) => b.id === id);
