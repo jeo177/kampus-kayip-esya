@@ -48,7 +48,7 @@ const KOK = new Map();
 for (const [kok, liste] of Object.entries(ES_ANLAM)) for (const k of liste) KOK.set(k, kok);
 
 // Kaba Türkçe ek atma: "kılıfı" -> "kilif", "anahtarları" -> "anahtar".
-const EKLER = ['lari', 'leri', 'lar', 'ler', 'si', 'su', 'in', 'un', 'da', 'de', 'ta', 'te', 'i', 'u', 'm'];
+const EKLER = ['lari', 'leri', 'lar', 'ler', 'li', 'lu', 'si', 'su', 'in', 'un', 'da', 'de', 'ta', 'te', 'i', 'u', 'm'];
 function kokBul(kelime) {
   if (KOK.has(kelime)) return KOK.get(kelime);
   let k = kelime;
