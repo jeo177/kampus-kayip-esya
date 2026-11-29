@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ilanlariDinle, ilanlariGetir } from '../data/ilanRepository';
+import { uzakIlanlariDinle, uzakIlanlariOku } from '../data/uzakDepo';
 import { binaBul } from '../data/sabitler';
 import { ESIK, ilanSkoru } from './benzerlik';
 import { eslesmeAnahtari, eslesmeDepoDinle, kararlariGetir, mesajlariGetir } from './eslestirmeDeposu';
@@ -30,7 +31,8 @@ export function onerileriHesapla(ilanlar, kararlar) {
 }
 
 export function useEslesmeler() {
-  const [ilanlar, setIlanlar] = useState([]);
+  const [yerel, setYerel] = useState([]);
+  const [uzak, setUzak] = useState([]);
   const [kararlar, setKararlar] = useState({});
   const [mesajlar, setMesajlar] = useState({});
 
@@ -40,19 +42,33 @@ export function useEslesmeler() {
       Promise.all([kararlariGetir(), mesajlariGetir()]).then(([k, m]) => {
         if (aktif) { setKararlar(k); setMesajlar(m); }
       });
-    ilanlariGetir().then((l) => aktif && setIlanlar(l));
+    ilanlariGetir().then((l) => aktif && setYerel(l));
+    uzakIlanlariOku().then((l) => aktif && setUzak(l));
     depoyuYenile();
-    const b1 = ilanlariDinle((l) => aktif && setIlanlar(l));
+    const b1 = ilanlariDinle((l) => aktif && setYerel(l));
     const b2 = eslesmeDepoDinle(depoyuYenile);
-    return () => { aktif = false; b1(); b2(); };
+    const b3 = uzakIlanlariDinle((l) => aktif && setUzak(l));
+    return () => { aktif = false; b1(); b2(); b3(); };
   }, []);
+
+  // Telefondaki ilanlar (benim + örnek) ve sunucudan gelen başkalarının ilanları.
+  // Aynı id iki yerde olamaz ama güvenlik için yerel olan önceliklidir.
+  const ilanlar = useMemo(() => {
+    const yerelIdler = new Set(yerel.map((i) => i.id));
+    return [...yerel, ...uzak.filter((i) => !yerelIdler.has(i.id))];
+  }, [yerel, uzak]);
 
   const oneriler = useMemo(() => onerileriHesapla(ilanlar, kararlar), [ilanlar, kararlar]);
   const tumOneriler = useMemo(
     () => Object.values(oneriler).flat().filter((o) => o.karar !== 'onaylandi').sort((a, b) => b.sonuc.skor - a.sonuc.skor),
     [oneriler],
   );
-  const onaylananlar = useMemo(() => Object.values(oneriler).flat().filter((o) => o.karar === 'onaylandi'), [oneriler]);
+  // Sohbet listesi: benim onayladıklarım + karşı tarafın bana yazdığı eşleşmeler
+  // (karşı taraf "Bu benim" deyip yazdıysa ben henüz onaylamamış olsam da mesajı görmeliyim).
+  const onaylananlar = useMemo(
+    () => Object.values(oneriler).flat().filter((o) => o.karar === 'onaylandi' || (mesajlar[o.anahtar] ?? []).some((m) => !m.benden)),
+    [oneriler, mesajlar],
+  );
 
   return { ilanlar, benimIlanlarim: ilanlar.filter(benimMi), oneriler, tumOneriler, onaylananlar, mesajlar };
 }

@@ -39,3 +39,15 @@ export function fotoyuSil(uri) {
     // silinemezse sadece yer kaplar, uygulamayı etkilemez
   }
 }
+
+// Sunucuya yüklemek için fotoğrafın baytlarını okur: { govde, tur }.
+export async function fotoOku(uri) {
+  if (Platform.OS === 'web') {
+    const blob = await (await fetch(uri)).blob(); // data: ya da http adresi
+    return { govde: blob, tur: blob.type || 'image/jpeg' };
+  }
+  const { File } = require('expo-file-system');
+  const govde = await new File(uri).arrayBuffer(); // React Native fetch'i ArrayBuffer gövdeyi destekler
+  const tur = /\.png$/i.test(uri) ? 'image/png' : /\.webp$/i.test(uri) ? 'image/webp' : 'image/jpeg';
+  return { govde, tur };
+}

@@ -7,12 +7,23 @@ import { ilanlarEkle, ilanlariGetir, ilanSil } from '../data/ilanRepository';
 import { ornekIlanlariUret } from '../data/ornekIlanlar';
 import { sunucuHazirMi } from '../data/api';
 import { eslesmeVerileriniSil } from '../eslestirme/eslestirmeDeposu';
+import { sonMesajZamaniniSil, sunucuyuYenile } from '../data/senkron';
+import { hataMesaji } from '../data/api';
 
 export default function ProfilScreen({ ilanlar }) {
   const [mesaj, setMesaj] = useState(null);
   const [silOnay, setSilOnay] = useState(false);
+  const [esitleniyor, setEsitleniyor] = useState(false);
   const ornekSayisi = ilanlar.filter((i) => i.sahip === 'ornek').length;
-  const benimSayim = ilanlar.length - ornekSayisi;
+  const uzakSayisi = ilanlar.filter((i) => i.sahip === 'uzak').length;
+  const benimSayim = ilanlar.length - ornekSayisi - uzakSayisi;
+
+  async function esitle() {
+    setEsitleniyor(true);
+    const s = await sunucuyuYenile();
+    setEsitleniyor(false);
+    setMesaj(s.hata ? hataMesaji(s.hata, s.durum) : `Eşitlendi: ${s.ilan.gonderilen} ilan gönderildi, kampüste ${s.uzakIlan} ilan var${s.yeniMesaj ? `, ${s.yeniMesaj} yeni mesaj` : ''}.`);
+  }
 
   async function ornekYukle() {
     await ilanlarEkle(ornekIlanlariUret());
@@ -27,6 +38,7 @@ export default function ProfilScreen({ ilanlar }) {
     const l = await ilanlariGetir();
     for (const i of l) await ilanSil(i.id);
     await eslesmeVerileriniSil();
+    await sonMesajZamaniniSil();
     setSilOnay(false);
     setMesaj('Tüm veriler silindi.');
   }
@@ -37,13 +49,20 @@ export default function ProfilScreen({ ilanlar }) {
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.kart}>
           <Satir etiket="İlanlarım" deger={String(benimSayim)} />
-          <Satir etiket="Sunucu" deger={sunucuHazirMi() ? 'Bağlı' : 'Bağlı değil (ilanlar telefonda)'} />
+          <Satir etiket="Kampüsteki diğer ilanlar" deger={String(uzakSayisi)} />
+          <Satir etiket="Sunucu" deger={sunucuHazirMi() ? 'Ayarlı' : 'Bağlı değil (ilanlar telefonda)'} />
           <Satir etiket="Sürüm" deger={Constants.expoConfig?.version ?? '-'} />
         </View>
 
+        {sunucuHazirMi() ? (
+          <Pressable style={[styles.ikincil, esitleniyor && { opacity: 0.5 }]} onPress={esitle} disabled={esitleniyor}>
+            <Text style={styles.ikincilYazi}>{esitleniyor ? 'Eşitleniyor…' : 'Sunucuyla şimdi eşitle'}</Text>
+          </Pressable>
+        ) : null}
+
         <Text style={styles.bolum}>Test: örnek ilanlar</Text>
         <Text style={styles.aciklama}>
-          Sunucu bağlanana kadar eşleştirmeyi tek telefonda denemek için kampüsteki diğer kullanıcıları taklit eden {8} örnek ilan eklenir. Bunlar "Örnek ilan" etiketiyle görünür.
+          Eşleştirmeyi tek telefonda denemek için kampüsteki diğer kullanıcıları taklit eden {8} örnek ilan eklenir. Bunlar "Örnek ilan" etiketiyle görünür.
         </Text>
         {ornekSayisi === 0 ? (
           <Pressable style={styles.birincil} onPress={ornekYukle}><Text style={styles.birincilYazi}>Örnek ilanları yükle</Text></Pressable>

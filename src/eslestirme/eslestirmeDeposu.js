@@ -43,9 +43,47 @@ export function mesajGonder(anahtar, metin) {
   if (!temiz) return Promise.resolve();
   return sirala(async () => {
     const m = await oku(MESAJ);
-    m[anahtar] = [...(m[anahtar] ?? []), { id: `${Date.now()}`, metin: temiz.slice(0, 500), zaman: Date.now(), benden: true, senkron: 'bekliyor' }];
+    m[anahtar] = [...(m[anahtar] ?? []), { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, metin: temiz.slice(0, 500), zaman: Date.now(), benden: true, senkron: 'bekliyor' }];
     await AsyncStorage.setItem(MESAJ, JSON.stringify(m));
     bildir();
+  });
+}
+
+// Gönderilmeyi bekleyen mesajlar: [{ anahtar, id, metin }]
+export async function bekleyenMesajlar() {
+  const m = await oku(MESAJ);
+  return Object.entries(m).flatMap(([anahtar, l]) => l.filter((x) => x.benden && x.senkron === 'bekliyor').map((x) => ({ anahtar, ...x })));
+}
+
+export function mesajGonderildi(anahtar, id) {
+  return sirala(async () => {
+    const m = await oku(MESAJ);
+    m[anahtar] = (m[anahtar] ?? []).map((x) => (x.id === id ? { ...x, senkron: 'gonderildi' } : x));
+    await AsyncStorage.setItem(MESAJ, JSON.stringify(m));
+    bildir();
+  });
+}
+
+// Sunucudan gelen mesajları yerel listeye katar (aynı id varsa "gönderildi" yapar).
+export function sunucuMesajlariniBirlestir(gelenler) {
+  if (!gelenler.length) return Promise.resolve(0);
+  return sirala(async () => {
+    const m = await oku(MESAJ);
+    let yeni = 0;
+    for (const g of gelenler) {
+      const liste = m[g.anahtar] ?? [];
+      const i = liste.findIndex((x) => x.id === g.id);
+      if (i >= 0) {
+        if (liste[i].senkron !== 'gonderildi') liste[i] = { ...liste[i], senkron: 'gonderildi' };
+      } else {
+        liste.push({ id: g.id, metin: g.metin, zaman: g.zaman, benden: g.benden, senkron: 'gonderildi' });
+        if (!g.benden) yeni++;
+      }
+      m[g.anahtar] = liste.sort((a, b) => a.zaman - b.zaman);
+    }
+    await AsyncStorage.setItem(MESAJ, JSON.stringify(m));
+    bildir();
+    return yeni;
   });
 }
 

@@ -1,59 +1,229 @@
-// Supabase REST bağlantısı. Adres ve anahtar .env dosyasından gelir (Git'e konmaz):
+// Supabase REST bağlantısı (kütüphane yok, doğrudan fetch). Adres ve anahtar .env'den gelir:
 //   EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-//   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
+//   EXPO_PUBLIC_SUPABASE_ANON_KEY=...   (anon anahtar: uygulamaya gömülür, gizli değildir;
+//                                        verileri koruyan şey sunucudaki RLS kurallarıdır – supabase/sema.sql)
 // Anahtar yoksa ilanlar telefonda 'bekliyor' durumunda kalır, hiçbir veri kaybolmaz.
-const URL = process.env.EXPO_PUBLIC_SUPABASE_URL;
+//
+// Bu dosya React Native'e bağımlı değildir (Node ile test edilir). Telefona özgü iki şey dışarıdan verilir:
+//   depo:     oturumu saklamak için { getItem, setItem, removeItem } (AsyncStorage)
+//   fotoOku:  fotoğraf adresinden { govde, tur } üretir (fotoKaydet.js)
+const URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const ZAMAN_ASIMI_MS = 10000;
+const FOTO_ZAMAN_ASIMI_MS = 30000;
+const OTURUM = 'sunucu-oturumu:v1';
 
 export const sunucuHazirMi = () => Boolean(URL && KEY);
+
+let ayar = { depo: null, fotoOku: null };
+export function apiAyarla(yeni) {
+  ayar = { ...ayar, ...yeni };
+}
 
 // Ağ hataları ham metinle ("Network request failed") değil, koduyla taşınır;
 // ekranlar bu kodu hataMesaji() ile kullanıcının anlayacağı cümleye çevirir.
 export class SunucuHatasi extends Error {
   constructor(kod, durum) {
     super(kod);
-    this.kod = kod; // 'zaman-asimi' | 'ag' | 'sunucu' | 'reddedildi'
+    this.kod = kod; // 'sunucu-yok' | 'zaman-asimi' | 'ag' | 'sunucu' | 'reddedildi' | 'oturum'
     this.durum = durum ?? null; // HTTP durum kodu
     // 4xx: istek hatalı, tekrar denemek düzeltmez. 408/429 ise geçicidir.
     this.kalici = kod === 'reddedildi';
   }
 }
 
-export async function sunucuyaGonder(ilan) {
+async function ham(yol, { method = 'GET', govde, basliklar = {}, token, sure = ZAMAN_ASIMI_MS } = {}) {
   if (!sunucuHazirMi()) throw new SunucuHatasi('sunucu-yok');
   const kontrol = new AbortController();
-  const zamanlayici = setTimeout(() => kontrol.abort(), ZAMAN_ASIMI_MS);
-  let yanit;
+  const zamanlayici = setTimeout(() => kontrol.abort(), sure);
   try {
-    yanit = await fetch(`${URL}/rest/v1/ilanlar`, {
-      method: 'POST',
+    return await fetch(`${URL}${yol}`, {
+      method,
       signal: kontrol.signal,
-      headers: {
-        apikey: KEY,
-        Authorization: `Bearer ${KEY}`,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal',
-      },
-      body: JSON.stringify({
-        yerel_id: ilan.id,
-        tur: ilan.tur,
-        aciklama: ilan.aciklama,
-        kategori: ilan.kategori,
-        bina_id: ilan.binaId,
-        zaman_baslangic: new Date(ilan.zamanBaslangic).toISOString(),
-        zaman_bitis: new Date(ilan.zamanBitis).toISOString(),
-      }),
+      headers: { apikey: KEY, Authorization: `Bearer ${token ?? KEY}`, ...basliklar },
+      body: govde,
     });
   } catch (e) {
-    throw new SunucuHatasi(e.name === 'AbortError' ? 'zaman-asimi' : 'ag');
+    throw new SunucuHatasi(e?.name === 'AbortError' ? 'zaman-asimi' : 'ag');
   } finally {
     clearTimeout(zamanlayici);
   }
-  // 409: aynı yerel_id zaten kayıtlı -> önceki deneme aslında ulaşmış, başarılı say.
-  if (yanit.ok || yanit.status === 409) return;
+}
+
+function hataFirlat(yanit) {
   const gecici = yanit.status >= 500 || yanit.status === 408 || yanit.status === 429;
   throw new SunucuHatasi(gecici ? 'sunucu' : 'reddedildi', yanit.status);
+}
+
+// ───────────── Oturum: her telefon anonim bir kullanıcıdır (şifre/e-posta yok) ─────────────
+let bellekOturum = null;
+let oturumSozu = null;
+
+async function oturumOku() {
+  if (bellekOturum) return bellekOturum;
+  try {
+    const v = await ayar.depo?.getItem(OTURUM);
+    bellekOturum = v ? JSON.parse(v) : null;
+  } catch {
+    bellekOturum = null;
+  }
+  return bellekOturum;
+}
+
+async function oturumYaz(yanitJson) {
+  bellekOturum = {
+    token: yanitJson.access_token,
+    yenileme: yanitJson.refresh_token,
+    bitis: Date.now() + (yanitJson.expires_in ?? 3600) * 1000,
+    kullaniciId: yanitJson.user?.id,
+  };
+  try { await ayar.depo?.setItem(OTURUM, JSON.stringify(bellekOturum)); } catch { /* bellekte kalır */ }
+  return bellekOturum;
+}
+
+async function oturumKur() {
+  const mevcut = await oturumOku();
+  // Süresi bitmeye 1 dakikadan az kaldıysa yenile.
+  if (mevcut?.token && mevcut.bitis - Date.now() > 60000) return mevcut;
+  const json = { 'Content-Type': 'application/json' };
+  if (mevcut?.yenileme) {
+    const y = await ham('/auth/v1/token?grant_type=refresh_token', { method: 'POST', basliklar: json, govde: JSON.stringify({ refresh_token: mevcut.yenileme }) });
+    if (y.ok) return oturumYaz(await y.json());
+    if (y.status >= 500) hataFirlat(y);
+    // Yenileme anahtarı geçersizse yeni anonim kullanıcı açılır (eski ilanlar sunucuda kalır).
+  }
+  const y = await ham('/auth/v1/signup', { method: 'POST', basliklar: json, govde: JSON.stringify({ data: {} }) });
+  if (!y.ok) {
+    if (y.status >= 500 || y.status === 429) hataFirlat(y);
+    throw new SunucuHatasi('oturum', y.status); // ör. panelde anonim giriş kapalı
+  }
+  return oturumYaz(await y.json());
+}
+
+// Aynı anda gelen çağrılar tek bir oturum isteği paylaşsın.
+export function oturumAl() {
+  if (!oturumSozu) oturumSozu = oturumKur().finally(() => { oturumSozu = null; });
+  return oturumSozu;
+}
+
+export async function oturumuSifirla() {
+  bellekOturum = null;
+  try { await ayar.depo?.removeItem(OTURUM); } catch { /* yok say */ }
+}
+
+// Oturumlu istek; token reddedilirse (401) bir kez yenileyip tekrar dener.
+async function istek(yol, secenek = {}) {
+  let oturum = await oturumAl();
+  let yanit = await ham(yol, { ...secenek, token: oturum.token });
+  if (yanit.status === 401) {
+    bellekOturum = { ...oturum, bitis: 0 };
+    oturum = await oturumAl();
+    yanit = await ham(yol, { ...secenek, token: oturum.token });
+  }
+  return { yanit, oturum };
+}
+
+// ───────────── İlanlar ─────────────
+async function fotoYukle(ilan, kullaniciId) {
+  if (!ayar.fotoOku) return null;
+  const { govde, tur } = await ayar.fotoOku(ilan.fotoUri);
+  const uzanti = tur === 'image/png' ? 'png' : tur === 'image/webp' ? 'webp' : 'jpg';
+  const yol = `${kullaniciId}/${encodeURIComponent(ilan.id)}.${uzanti}`;
+  const { yanit } = await istek(`/storage/v1/object/fotograflar/${yol}`, {
+    method: 'POST',
+    govde,
+    basliklar: { 'Content-Type': tur, 'x-upsert': 'true' },
+    sure: FOTO_ZAMAN_ASIMI_MS,
+  });
+  if (!yanit.ok) hataFirlat(yanit);
+  return `${URL}/storage/v1/object/public/fotograflar/${yol}`;
+}
+
+// İlanı (varsa önce fotoğrafını) gönderir. Dönen fotoUrl yerelde saklanır ki tekrar denemede yeniden yüklenmesin.
+export async function sunucuyaGonder(ilan) {
+  const oturum = await oturumAl();
+  let fotoUrl = ilan.fotoUrl ?? null;
+  if (!fotoUrl && ilan.fotoUri) fotoUrl = await fotoYukle(ilan, oturum.kullaniciId);
+  const { yanit } = await istek('/rest/v1/ilanlar', {
+    method: 'POST',
+    basliklar: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    govde: JSON.stringify({
+      yerel_id: ilan.id,
+      tur: ilan.tur,
+      aciklama: ilan.aciklama,
+      kategori: ilan.kategori,
+      bina_id: ilan.binaId,
+      zaman_baslangic: new Date(ilan.zamanBaslangic).toISOString(),
+      zaman_bitis: new Date(ilan.zamanBitis).toISOString(),
+      foto_url: fotoUrl,
+    }),
+  });
+  // 409: aynı yerel_id zaten kayıtlı -> önceki deneme aslında ulaşmış, başarılı say.
+  if (yanit.ok || yanit.status === 409) return { fotoUrl };
+  hataFirlat(yanit);
+}
+
+// Sunucudaki satırı telefondaki ilan biçimine çevirir.
+export function satirdanIlan(s, benimId) {
+  return {
+    id: s.yerel_id,
+    tur: s.tur,
+    aciklama: s.aciklama,
+    kategori: s.kategori,
+    binaId: s.bina_id,
+    zamanBaslangic: Date.parse(s.zaman_baslangic),
+    zamanBitis: Date.parse(s.zaman_bitis),
+    fotoUri: s.foto_url,
+    durum: s.durum,
+    olusturma: Date.parse(s.olusturma),
+    sahip: s.sahip === benimId ? 'ben' : 'uzak',
+    senkron: 'gonderildi',
+  };
+}
+
+// Başkalarının aktif ilanlarını getirir (eşleştirme telefonda yapılır).
+export async function uzakIlanlariGetir() {
+  const oturum = await oturumAl();
+  const sorgu = `select=yerel_id,sahip,tur,aciklama,kategori,bina_id,zaman_baslangic,zaman_bitis,foto_url,durum,olusturma`
+    + `&durum=eq.aktif&sahip=neq.${oturum.kullaniciId}&order=olusturma.desc&limit=300`;
+  const { yanit } = await istek(`/rest/v1/ilanlar?${sorgu}`);
+  if (!yanit.ok) hataFirlat(yanit);
+  return (await yanit.json()).map((s) => satirdanIlan(s, oturum.kullaniciId));
+}
+
+export async function sunucudanIlanSil(yerelId) {
+  const { yanit } = await istek(`/rest/v1/ilanlar?yerel_id=eq.${encodeURIComponent(yerelId)}`, { method: 'DELETE' });
+  if (!yanit.ok && yanit.status !== 404) hataFirlat(yanit);
+}
+
+// ───────────── Mesajlar ─────────────
+export async function mesajiSunucuyaGonder({ id, anahtar, metin }) {
+  const [kayipId, bulunanId] = anahtar.split('|');
+  const { yanit } = await istek('/rest/v1/mesajlar', {
+    method: 'POST',
+    basliklar: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    govde: JSON.stringify({ yerel_id: id, eslesme: anahtar, kayip_id: kayipId, bulunan_id: bulunanId, metin }),
+  });
+  if (yanit.ok || yanit.status === 409) return;
+  hataFirlat(yanit);
+}
+
+// Kullanıcının taraf olduğu mesajları getirir (süzmeyi sunucudaki RLS yapar).
+// sonra: yalnızca bu andan (ISO) sonra yazılanlar -> her seferinde tüm geçmiş inmez.
+export async function mesajlariSunucudanGetir(sonra) {
+  const oturum = await oturumAl();
+  const filtre = sonra ? `&olusturma=gt.${encodeURIComponent(sonra)}` : '';
+  const { yanit } = await istek(`/rest/v1/mesajlar?select=yerel_id,eslesme,gonderen,metin,olusturma${filtre}&order=olusturma.asc&limit=500`);
+  if (!yanit.ok) hataFirlat(yanit);
+  return (await yanit.json()).map((m) => ({
+    id: m.yerel_id,
+    anahtar: m.eslesme,
+    metin: m.metin,
+    zaman: Date.parse(m.olusturma),
+    olusturma: m.olusturma,
+    benden: m.gonderen === oturum.kullaniciId,
+    senkron: 'gonderildi',
+  }));
 }
 
 // Kuyruk sonucunu ekranda gösterilecek Türkçe cümleye çevirir.
@@ -61,8 +231,9 @@ export function hataMesaji(kod, durum) {
   switch (kod) {
     case 'cevrimdisi': return 'İnternet yok. İlanların telefonda güvende, bağlantı gelince otomatik gönderilecek.';
     case 'sunucu-yok': return 'Sunucu henüz bağlı değil. İlanların telefonda güvende.';
-    case 'zaman-asimi': return 'Sunucu 10 saniyede yanıt vermedi. Bağlantın zayıf olabilir, birazdan tekrar denenecek.';
+    case 'zaman-asimi': return 'Sunucu zamanında yanıt vermedi. Bağlantın zayıf olabilir, birazdan tekrar denenecek.';
     case 'ag': return 'Sunucuya ulaşılamadı. Kampüs Wi-Fi\'si giriş istiyor olabilir; bağlantını kontrol et.';
+    case 'oturum': return 'Sunucuya giriş yapılamadı. Biraz sonra tekrar denenecek.';
     case 'sunucu': return `Sunucuda geçici bir sorun var${durum ? ` (${durum})` : ''}. İlanın kaybolmadı, sonra tekrar denenecek.`;
     case 'reddedildi': return `Sunucu bir ilanı kabul etmedi${durum ? ` (${durum})` : ''}. Diğer ilanlar gönderilmeye devam ediyor.`;
     default: return 'Beklenmeyen bir sorun oldu, ilanın telefonda duruyor.';

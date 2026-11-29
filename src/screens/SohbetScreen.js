@@ -4,9 +4,10 @@ import { colors } from '../theme';
 import Baslik from '../components/Baslik';
 import { binaAdi } from '../data/sabitler';
 import { mesajGonder } from '../eslestirme/eslestirmeDeposu';
+import { sunucuyuYenile } from '../data/senkron';
 
 // Ekran 7: onaylanan eşleşme için mesajlaşma + güvenli teslim noktası önerisi.
-// Mesajlar şimdilik telefonda kuyrukta; sunucu bağlanınca karşı tarafa iletilecek.
+// Mesaj önce telefona yazılır ("gönderilmeyi bekliyor"), sunucuya gidince karşı telefona ulaşır.
 export default function SohbetScreen({ oneri, mesajlar, onGeri }) {
   const [metin, setMetin] = useState('');
   const { karsi, bulunan, anahtar } = oneri;
@@ -16,6 +17,7 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri }) {
     const m = metin;
     setMetin('');
     await mesajGonder(anahtar, m);
+    sunucuyuYenile(); // internet varsa hemen gitsin; yoksa kuyrukta bekler
   }
 
   return (

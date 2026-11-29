@@ -3,6 +3,7 @@ import { ZAMAN_ARALIKLARI } from './sabitler';
 import { kelimeler } from '../eslestirme/benzerlik';
 import { siraliYazici } from './siraliYazma';
 import { fotoyuKaliciYap, fotoyuSil } from './fotoKaydet';
+import { silinecekEkle } from './uzakDepo';
 
 const sirala = siraliYazici();
 
@@ -95,8 +96,11 @@ export function ilanGuncelle(id, degisiklik) {
 export function ilanSil(id) {
   return sirala(async () => {
     const liste = await ilanlariGetir();
-    fotoyuSil(liste.find((i) => i.id === id)?.fotoUri);
+    const ilan = liste.find((i) => i.id === id);
+    fotoyuSil(ilan?.fotoUri);
     await kaydet(liste.filter((i) => i.id !== id));
+    // Sunucuya gitmiş ilan oradan da silinmeli; internet yoksa kuyruğa alınır (senkron.js işler).
+    if (ilan && ilan.senkron !== 'bekliyor' && ilan.sahip !== 'ornek') await silinecekEkle(id);
   });
 }
 

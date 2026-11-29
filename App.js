@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { AppState, BackHandler, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
 import SplashScreen from './src/screens/SplashScreen';
 import HomeScreen from './src/screens/HomeScreen';
@@ -12,9 +13,15 @@ import MesajlarScreen from './src/screens/MesajlarScreen';
 import ProfilScreen from './src/screens/ProfilScreen';
 import TabBar from './src/components/TabBar';
 import HataSiniri from './src/components/HataSiniri';
-import { senkronuBaslat } from './src/data/senkron';
+import { senkronuBaslat, sunucuyuYenile } from './src/data/senkron';
+import { apiAyarla, sunucuHazirMi } from './src/data/api';
+import { fotoOku } from './src/data/fotoKaydet';
 import { useEslesmeler } from './src/eslestirme/useEslesmeler';
 import { colors } from './src/theme';
+
+// Sunucu katmanına telefona özgü parçaları ver: oturum AsyncStorage'da, fotoğraf dosyadan okunur.
+apiAyarla({ depo: AsyncStorage, fotoOku });
+const ESITLEME_ARALIGI_MS = 30000;
 
 // Ekran yönetimi: alt sekmeler + üstüne açılan ekran yığını (form, eşleşmeler, detay, sohbet).
 export default function App() {
@@ -31,6 +38,21 @@ export default function App() {
 
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
+
+  // Uygulama açıkken 30 sn'de bir sunucuyla eşitle (yeni ilan ve mesajlar). Arka plandayken durur.
+  useEffect(() => {
+    if (!sunucuHazirMi()) return undefined;
+    let zamanlayici = null;
+    const baslat = () => {
+      if (zamanlayici) return;
+      sunucuyuYenile();
+      zamanlayici = setInterval(sunucuyuYenile, ESITLEME_ARALIGI_MS);
+    };
+    const durdur = () => { clearInterval(zamanlayici); zamanlayici = null; };
+    baslat();
+    const abonelik = AppState.addEventListener('change', (d) => (d === 'active' ? baslat() : durdur()));
+    return () => { durdur(); abonelik.remove(); };
+  }, []);
 
   // Android geri tuşu önce açık ekranı kapatsın, uygulamadan çıkmasın.
   useEffect(() => {
