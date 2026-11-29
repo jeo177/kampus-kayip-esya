@@ -46,3 +46,25 @@ Bulunan 3 sorun aşağıda. Her biri ayrı bir commit ile düzeltildi.
 - **Sonra:** `fotoyuKaliciYap()` (`src/data/fotoKaydet.js`) fotoğrafı `Paths.document/fotograflar/` klasörüne kopyalıyor, web'de data URL'ye çeviriyor. Kopyalama başarısız olursa ilan yine kaydediliyor. İlan silinince fotoğraf dosyası da siliniyor.
 - **Henüz test edilmedi:** Native kopyalama yalnızca gerçek cihazda doğrulanabilir (Expo Go testi bekliyor).
 - **Commit:** `795afaf`
+
+---
+
+## Ek: Hata yönetimi ve offline davranış incelemesi
+
+Aynı yöntemle `src/data/api.js` ve `src/data/senkron.js` da incelendi (*Hata durumunda ne oluyor? Ağ kesilince ne oluyor?*). Uygulama çökmüyordu ama 3 davranış hatası bulundu:
+
+| Sorun | Neden sorun | Düzeltme |
+|---|---|---|
+| Hata ham metinle gösteriliyordu: "Gönderilemedi: Network request failed" | Kullanıcı ne yapacağını anlamıyor | Hatalar koda çevrildi (`SunucuHatasi`), `hataMesaji()` Türkçe ve yönlendirici cümle üretiyor |
+| Sunucu bir ilanı reddederse (4xx) `break` ile kuyruk sonsuza dek tıkanıyordu | Arkadaki doğru ilanlar hiç gönderilmiyor | 4xx kalıcı sayılıyor, ilan "Sunucu kabul etmedi" olarak işaretlenip sıradakine geçiliyor; 409 başarılı sayılıyor |
+| Kayıt başarılı, gönderim başarısızsa form "İlan kaydedilemedi" diyordu | Kullanıcı tekrar basınca aynı ilan iki kez oluşuyordu | Kayıt ve gönderim ayrıldı; mesaj "İlan telefona kaydedildi. …" |
+
+Ayrıca kampüs Wi-Fi'sinin giriş sayfası durumu (`isInternetReachable === false`) çevrimdışı sayılıyor.
+
+**Kanıt (tarayıcı, mobil görünüm, sahte sunucu ile):**
+
+| Çevrimdışı kayıt | Sunucuya ulaşılamadı | Bağlantı gelince gönderildi |
+|---|---|---|
+| ![](gorseller/h4-offline-kayit.jpg) | ![](gorseller/h4-sunucuya-ulasilamadi.png) | ![](gorseller/h4-baglanti-gelince-gonderildi.jpg) |
+
+Testler: `tests/api.test.mjs` (başarılı, 409, 500, 400, ulaşılamayan sunucu, mesajlar). Commit'ler: `b4e78a2`, `12da8ae`.
