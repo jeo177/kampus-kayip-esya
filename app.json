@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kampüs Kayıp Eşya",
     "slug": "kampus-kayip-esya",
-    "version": "0.1.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -24,6 +24,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8c332dde-75f2-4d01-bcab-ea18e4528e4b"
+      }
+    },
+    "owner": "jihat"
   }
 }
