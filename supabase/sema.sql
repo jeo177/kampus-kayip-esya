@@ -99,3 +99,9 @@ drop policy if exists "kendi fotosunu siler" on storage.objects;
 create policy "kendi fotosunu siler" on storage.objects
   for delete to authenticated
   using (bucket_id = 'fotograflar' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- x-upsert ile yükleme (aynı ilanın fotoğrafını yeniden göndermek) SELECT izni de ister.
+drop policy if exists "kendi fotosunu gorur" on storage.objects;
+create policy "kendi fotosunu gorur" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'fotograflar' and (storage.foldername(name))[1] = auth.uid()::text);

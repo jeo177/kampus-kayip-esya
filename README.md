@@ -25,9 +25,13 @@ Eşyayı bulan kişi ise kime teslim edeceğini bilmediği için genelde bırak�
 - Profil: örnek (demo) ilanları yükle/kaldır, tüm verileri sil
 - Hata yönetimi: ağ yokken, sunucuya ulaşılamazken ya da sunucu hata verince anlamlı Türkçe mesaj; ilan kaybolmaz
 - İmzalı Android sürümü: EAS Build ile AAB (mağaza) ve APK (demo); keystore EAS'ta, Git'te değil
-- Testler: `npm test` (17 test: benzerlik, veri yarışı, sunucu hata senaryoları)
+- Testler: `npm test` (22 test: benzerlik, veri yarışı, iki telefon arası ilan/fotoğraf/mesaj, güvenlik kuralları, hata senaryoları)
 
-Henüz yok: gerçek sunucu (Supabase) bağlantısı, push bildirim, Play Console iç test yüklemesi.
+- **Sunucu (Supabase):** her telefon şifresiz anonim kullanıcı; ilanlar + fotoğraflar sunucuya gider, başkalarının ilanları
+  çekilip telefonda eşleştirilir, mesajlar karşı telefona ulaşır (30 sn'de bir eşitleme). Güvenlik RLS ile: herkes yalnızca
+  kendi ilanını değiştirir/siler, mesajları yalnızca eşleşmenin iki tarafı görür. Şema: [supabase/sema.sql](supabase/sema.sql)
+
+Henüz yok: push bildirim, Play Console iç test yüklemesi.
 
 ## Nasıl çalışır
 
@@ -56,6 +60,9 @@ npx expo start --web  # tarayıcıda dene
 npm test              # birim testleri
 ```
 
+**Gerçek sunucu:** `.env` dosyasına Supabase adresi ve publishable anahtar yazılır (imzalı sürümde `eas.json` → `env`).
+Sunucuyu uçtan uca kontrol: `node --env-file=.env scripts/sunucu-dogrula.mjs` (iki telefon + ilgisiz kişi senaryosu, deneme verisini siler).
+
 **Sunucu olmadan gönderimi denemek:** `.env` dosyasına
 `EXPO_PUBLIC_SUPABASE_URL=http://localhost:54321` ve `EXPO_PUBLIC_SUPABASE_ANON_KEY=gelistirme` yazıp
 `npm run sahte-sunucu` çalıştır (modlar: `ok`, `hata500`, `ret400`, `yavas`).
@@ -77,7 +84,8 @@ src/data/           ilan deposu, offline kuyruk, sunucu (api.js)
 src/eslestirme/     benzerlik motoru ve eşleşme kararları
 src/theme.js        renkler ve ortak stiller
 tests/              node --test birim testleri
-scripts/            geliştirme araçları (sahte sunucu)
+scripts/            sahte sunucu ve gerçek sunucu doğrulama betiği
+supabase/           veritabanı şeması ve güvenlik kuralları (RLS)
 docs/               hafta hafta tasarım ve mimari belgeleri, AI günlüğü
 raporlar/           haftalık PDF raporlar
 ```

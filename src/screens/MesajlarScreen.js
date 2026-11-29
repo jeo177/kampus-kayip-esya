@@ -7,7 +7,7 @@ import { binaAdi } from '../data/sabitler';
 export default function MesajlarScreen({ onaylananlar, mesajlar, onAc }) {
   return (
     <View style={styles.container}>
-      <Baslik baslik="Mesajlar" alt="Onayladığın eşleşmeler" />
+      <Baslik baslik="Mesajlar" alt="Eşleşmelerinle ilgili konuşmalar" />
       <FlatList
         data={onaylananlar}
         keyExtractor={(o) => o.anahtar}
@@ -19,7 +19,7 @@ export default function MesajlarScreen({ onaylananlar, mesajlar, onAc }) {
             <Pressable style={styles.kart} onPress={() => onAc(item)}>
               <Text style={styles.baslik} numberOfLines={1}>{item.karsi.aciklama}</Text>
               <Text style={styles.meta}>Teslim: {binaAdi(item.bulunan.binaId)} güvenlik masası</Text>
-              <Text style={styles.son} numberOfLines={1}>{son ? `Sen: ${son.metin}` : 'Henüz mesaj yok'}</Text>
+              <Text style={styles.son} numberOfLines={1}>{son ? `${son.benden ? 'Sen' : 'Karşı taraf'}: ${son.metin}` : 'Henüz mesaj yok'}</Text>
             </Pressable>
           );
         }}

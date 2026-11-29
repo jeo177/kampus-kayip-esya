@@ -44,6 +44,12 @@ export function sahteSunucu(mod = 'ok') {
         return uid ? json(200, oturumVer(uid)) : json(400, { error: 'invalid_grant' });
       }
 
+      // Herkese açık fotoğraf adresi giriş istemez (Image bileşeni başlık gönderemez).
+      if (url.pathname.startsWith('/storage/v1/object/public/fotograflar/') && istek.method === 'GET') {
+        const f = fotolar.get(url.pathname.slice('/storage/v1/object/public/fotograflar/'.length));
+        return f ? yanit.writeHead(200, { 'Content-Type': f.tur }).end(f.govde) : json(404);
+      }
+
       const uid = kullanici(istek);
       if (!uid) return json(401, { message: 'JWT gerekli' });
       if (mod === 'hata500') return json(500);
@@ -56,10 +62,6 @@ export function sahteSunucu(mod = 'ok') {
         if (decodeURIComponent(yol.split('/')[0]) !== uid) return json(403, { message: 'RLS' });
         fotolar.set(yol, { govde, tur: istek.headers['content-type'] });
         return json(200, { Key: yol });
-      }
-      if (url.pathname.startsWith('/storage/v1/object/public/fotograflar/') && istek.method === 'GET') {
-        const f = fotolar.get(url.pathname.slice('/storage/v1/object/public/fotograflar/'.length));
-        return f ? yanit.writeHead(200, { 'Content-Type': f.tur }).end(f.govde) : json(404);
       }
 
       // ── İlanlar ──

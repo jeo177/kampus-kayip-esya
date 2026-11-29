@@ -40,7 +40,8 @@ async function ham(yol, { method = 'GET', govde, basliklar = {}, token, sure = Z
     return await fetch(`${URL}${yol}`, {
       method,
       signal: kontrol.signal,
-      headers: { apikey: KEY, Authorization: `Bearer ${token ?? KEY}`, ...basliklar },
+      // Yeni 'publishable' anahtar JWT değildir: Authorization'a yalnızca kullanıcı oturumu konur.
+      headers: { apikey: KEY, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...basliklar },
       body: govde,
     });
   } catch (e) {
@@ -192,8 +193,15 @@ export async function uzakIlanlariGetir() {
 }
 
 export async function sunucudanIlanSil(yerelId) {
-  const { yanit } = await istek(`/rest/v1/ilanlar?yerel_id=eq.${encodeURIComponent(yerelId)}`, { method: 'DELETE' });
+  const { yanit, oturum } = await istek(`/rest/v1/ilanlar?yerel_id=eq.${encodeURIComponent(yerelId)}`, { method: 'DELETE' });
   if (!yanit.ok && yanit.status !== 404) hataFirlat(yanit);
+  // Fotoğrafı da sil (yalnızca kendi klasörü silinebilir – RLS). Başarısız olursa ilan yine silinmiş sayılır.
+  const ad = `${oturum.kullaniciId}/${encodeURIComponent(yerelId)}`;
+  await istek('/storage/v1/object/fotograflar', {
+    method: 'DELETE',
+    basliklar: { 'Content-Type': 'application/json' },
+    govde: JSON.stringify({ prefixes: [`${ad}.jpg`, `${ad}.png`, `${ad}.webp`] }),
+  }).catch(() => {});
 }
 
 // ───────────── Mesajlar ─────────────
