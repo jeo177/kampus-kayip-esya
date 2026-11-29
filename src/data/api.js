@@ -6,7 +6,7 @@
 //
 // Bu dosya React Native'e bağımlı değildir (Node ile test edilir). Telefona özgü iki şey dışarıdan verilir:
 //   depo:     oturumu saklamak için { getItem, setItem, removeItem } (AsyncStorage)
-//   fotoOku:  fotoğraf adresinden { govde, tur } üretir (fotoKaydet.js)
+//   fotoGonder: (uri, url, başlıklar) -> { status }  fotoğrafı yükler (fotoKaydet.js)
 const URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
 const KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const ZAMAN_ASIMI_MS = 10000;
@@ -15,7 +15,7 @@ const OTURUM = 'sunucu-oturumu:v1';
 
 export const sunucuHazirMi = () => Boolean(URL && KEY);
 
-let ayar = { depo: null, fotoOku: null };
+let ayar = { depo: null, fotoGonder: null };
 export function apiAyarla(yeni) {
   ayar = { ...ayar, ...yeni };
 }
@@ -117,7 +117,10 @@ async function istek(yol, secenek = {}) {
   let oturum = await oturumAl();
   let yanit = await ham(yol, { ...secenek, token: oturum.token });
   if (yanit.status === 401) {
-    bellekOturum = { ...oturum, bitis: 0 };
+    // Yalnızca hâlâ aynı (reddedilen) token kullanılıyorsa geçersiz say. Aynı anda 401 alan başka bir istek
+    // oturumu zaten yenilediyse, eski kopyayı geri yazmak kullanılmış yenileme anahtarını tekrar gönderir;
+    // sunucu bunu reddeder (400) ve telefon yeni bir kullanıcı olur — kendi ilanlarının sahipliğini kaybeder.
+    if (bellekOturum?.token === oturum.token) bellekOturum = { ...bellekOturum, bitis: 0 };
     oturum = await oturumAl();
     yanit = await ham(yol, { ...secenek, token: oturum.token });
   }
@@ -125,18 +128,30 @@ async function istek(yol, secenek = {}) {
 }
 
 // ───────────── İlanlar ─────────────
-async function fotoYukle(ilan, kullaniciId) {
-  if (!ayar.fotoOku) return null;
-  const { govde, tur } = await ayar.fotoOku(ilan.fotoUri);
-  const uzanti = tur === 'image/png' ? 'png' : tur === 'image/webp' ? 'webp' : 'jpg';
-  const yol = `${kullaniciId}/${encodeURIComponent(ilan.id)}.${uzanti}`;
-  const { yanit } = await istek(`/storage/v1/object/fotograflar/${yol}`, {
-    method: 'POST',
-    govde,
-    basliklar: { 'Content-Type': tur, 'x-upsert': 'true' },
-    sure: FOTO_ZAMAN_ASIMI_MS,
-  });
-  if (!yanit.ok) hataFirlat(yanit);
+async function fotoYukle(ilan, oturum) {
+  if (!ayar.fotoGonder) return null;
+  const uzanti = /.png$/i.test(ilan.fotoUri) ? 'png' : /.webp$/i.test(ilan.fotoUri) ? 'webp' : 'jpg';
+  const yol = `${oturum.kullaniciId}/${encodeURIComponent(ilan.id)}.${uzanti}`;
+  const gonder = async (o) => {
+    try {
+      const { status } = await ayar.fotoGonder(ilan.fotoUri, `${URL}/storage/v1/object/fotograflar/${yol}`, {
+        apikey: KEY, Authorization: `Bearer ${o.token}`, 'x-upsert': 'true',
+      });
+      return status;
+    } catch (e) {
+      throw Object.assign(new SunucuHatasi('foto'), { ayrinti: String(e?.message ?? e) });
+    }
+  };
+  let durum = await gonder(oturum);
+  if (durum === 401) {
+    // Oturum süresi dolmuş: istek() ile aynı kural, bir kez yenileyip tekrar dene.
+    if (bellekOturum?.token === oturum.token) bellekOturum = { ...bellekOturum, bitis: 0 };
+    durum = await gonder(await oturumAl());
+  }
+  if (durum < 200 || durum >= 300) {
+    const gecici = durum >= 500 || durum === 408 || durum === 429;
+    throw new SunucuHatasi(gecici ? 'sunucu' : 'reddedildi', durum);
+  }
   return `${URL}/storage/v1/object/public/fotograflar/${yol}`;
 }
 
@@ -144,7 +159,7 @@ async function fotoYukle(ilan, kullaniciId) {
 export async function sunucuyaGonder(ilan) {
   const oturum = await oturumAl();
   let fotoUrl = ilan.fotoUrl ?? null;
-  if (!fotoUrl && ilan.fotoUri) fotoUrl = await fotoYukle(ilan, oturum.kullaniciId);
+  if (!fotoUrl && ilan.fotoUri) fotoUrl = await fotoYukle(ilan, oturum);
   const { yanit } = await istek('/rest/v1/ilanlar', {
     method: 'POST',
     basliklar: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
@@ -241,6 +256,7 @@ export function hataMesaji(kod, durum) {
     case 'sunucu-yok': return 'Sunucu henüz bağlı değil. İlanların telefonda güvende.';
     case 'zaman-asimi': return 'Sunucu zamanında yanıt vermedi. Bağlantın zayıf olabilir, birazdan tekrar denenecek.';
     case 'ag': return 'Sunucuya ulaşılamadı. Kampüs Wi-Fi\'si giriş istiyor olabilir; bağlantını kontrol et.';
+    case 'foto': return 'Fotoğraf yüklenemedi. İlanın telefonda duruyor, tekrar denenecek.';
     case 'oturum': return 'Sunucuya giriş yapılamadı. Biraz sonra tekrar denenecek.';
     case 'sunucu': return `Sunucuda geçici bir sorun var${durum ? ` (${durum})` : ''}. İlanın kaybolmadı, sonra tekrar denenecek.`;
     case 'reddedildi': return `Sunucu bir ilanı kabul etmedi${durum ? ` (${durum})` : ''}. Diğer ilanlar gönderilmeye devam ediyor.`;

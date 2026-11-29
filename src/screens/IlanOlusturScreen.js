@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { colors } from '../theme';
 import Secici from '../components/Secici';
 import Baslik from '../components/Baslik';
 import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
 import { ilanEkle } from '../data/ilanRepository';
-import { kuyruguIsle } from '../data/senkron';
+import { sunucuyuYenile } from '../data/senkron';
 import { hataMesaji } from '../data/api';
 
 // Çekirdek özellik 1: "Kaybettim" / "Buldum" ilanı oluşturma.
@@ -66,15 +66,18 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
     }
     // İlan artık telefonda. Gönderim başarısız olsa bile kullanıcıya "kaydedilemedi" denmemeli,
     // yoksa tekrar basar ve aynı ilan iki kez oluşur.
-    let sonuc = {};
-    try { sonuc = await kuyruguIsle(); } catch { /* kuyruk sonra tekrar dener */ }
+    // Hemen gönder ve karşı tarafın ilanlarını çek: eşleşme 10 sn'lik eşitlemeyi beklemeden görünsün.
+    let sonuc = { ilan: {} };
+    try { sonuc = await sunucuyuYenile(); } catch { /* kuyruk sonra tekrar dener */ }
     setKaydediliyor(false);
-    onKaydedildi?.(sonuc.gonderilen > 0 ? 'İlan gönderildi.' : `İlan telefona kaydedildi. ${hataMesaji(sonuc.hata ?? 'sunucu-yok', sonuc.durum)}`);
+    const hata = sonuc.ilan?.hata ?? sonuc.hata;
+    onKaydedildi?.(sonuc.ilan?.gonderilen > 0 && !hata ? 'İlan gönderildi, eşleşmeler aranıyor.' : `İlan telefona kaydedildi. ${hataMesaji(hata ?? 'sunucu-yok', sonuc.ilan?.durum ?? sonuc.durum)}`);
   }
 
   return (
     <View style={styles.container}>
       <Baslik baslik="Yeni ilan" alt={bulundu ? 'Bulduğun eşyayı bildir' : 'Kaybettiğin eşyayı anlat'} onGeri={onGeri} />
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.segment}>
           {[['kayip', 'Kaybettim'], ['bulundu', 'Buldum']].map(([id, ad]) => (
@@ -123,15 +126,13 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
         </Pressable>
         <Text style={styles.not}>İnternet yoksa ilan telefona kaydedilir, bağlantı gelince otomatik gönderilir.</Text>
       </ScrollView>
+      </KeyboardAvoidingView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  header: { backgroundColor: colors.navy, paddingTop: 52, paddingBottom: 16, paddingHorizontal: 20 },
-  headerTitle: { fontSize: 20, fontWeight: '700', color: colors.white },
-  headerSub: { fontSize: 13, color: colors.subtitle, marginTop: 4 },
   body: { padding: 20, gap: 14, paddingBottom: 40 },
   segment: { flexDirection: 'row', backgroundColor: colors.light, borderRadius: 12, padding: 4, gap: 4 },
   segmentBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 9 },

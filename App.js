@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import SplashScreen from './src/screens/SplashScreen';
 import HomeScreen from './src/screens/HomeScreen';
 import IlanOlusturScreen from './src/screens/IlanOlusturScreen';
@@ -15,16 +16,26 @@ import TabBar from './src/components/TabBar';
 import HataSiniri from './src/components/HataSiniri';
 import { senkronuBaslat, sunucuyuYenile } from './src/data/senkron';
 import { apiAyarla, sunucuHazirMi } from './src/data/api';
-import { fotoOku } from './src/data/fotoKaydet';
+import { fotoGonder } from './src/data/fotoKaydet';
 import { useEslesmeler } from './src/eslestirme/useEslesmeler';
 import { colors } from './src/theme';
 
 // Sunucu katmanına telefona özgü parçaları ver: oturum AsyncStorage'da, fotoğraf dosyadan okunur.
-apiAyarla({ depo: AsyncStorage, fotoOku });
-const ESITLEME_ARALIGI_MS = 30000;
+apiAyarla({ depo: AsyncStorage, fotoGonder });
+const ESITLEME_ARALIGI_MS = 10000;
+
+// Safe area: tüm uygulama SafeAreaProvider içinde; üst boşluğu Baslik, alt boşluğu TabBar,
+// yanları (yatay çentik) her ikisi alır. Böylece hiçbir buton durum/gezinme çubuğunun altında kalmaz.
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Uygulama />
+    </SafeAreaProvider>
+  );
+}
 
 // Ekran yönetimi: alt sekmeler + üstüne açılan ekran yığını (form, eşleşmeler, detay, sohbet).
-export default function App() {
+function Uygulama() {
   const [acilis, setAcilis] = useState(true);
   const [sekme, setSekme] = useState('anasayfa');
   const [yigin, setYigin] = useState([]); // [{ ekran, veri }]
@@ -39,7 +50,7 @@ export default function App() {
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
 
-  // Uygulama açıkken 30 sn'de bir sunucuyla eşitle (yeni ilan ve mesajlar). Arka plandayken durur.
+  // Uygulama açıkken 10 sn'de bir sunucuyla eşitle (yeni ilan ve mesajlar). Arka plandayken durur.
   useEffect(() => {
     if (!sunucuHazirMi()) return undefined;
     let zamanlayici = null;

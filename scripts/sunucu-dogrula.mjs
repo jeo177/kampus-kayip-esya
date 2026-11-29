@@ -5,7 +5,7 @@ async function telefon(ad) {
   const api = await import(`../src/data/api.js?t=${ad}`);
   // 1x1 piksel JPEG
   const jpeg = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==', 'base64');
-  api.apiAyarla({ depo: bellek(), fotoOku: async () => ({ govde: jpeg, tur: 'image/jpeg' }) });
+  api.apiAyarla({ depo: bellek(), fotoGonder: async (uri, url, b) => ({ status: (await fetch(url, { method: 'POST', headers: { ...b, 'Content-Type': 'image/jpeg' }, body: jpeg })).status }) });
   return api;
 }
 const adim = (ad, ok) => console.log(`${ok ? 'OK  ' : 'HATA'} ${ad}`);

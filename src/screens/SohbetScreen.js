@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { colors } from '../theme';
 import Baslik from '../components/Baslik';
 import { binaAdi } from '../data/sabitler';
@@ -21,7 +21,8 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri }) {
   }
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // Android'de uygulama kenardan kenara çizildiği için pencere klavyeyle küçülmez: iki platformda da padding.
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <Baslik
         baslik={karsi.tur === 'bulundu' ? 'Bulan kişi' : 'Kaybeden kişi'}
         alt={`Eşleşme onaylandı · ${karsi.aciklama}`}

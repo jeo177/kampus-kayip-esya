@@ -44,9 +44,12 @@ export async function kuyruguIsle() {
       } catch (e) {
         hata = e.kod ?? 'bilinmiyor';
         durum = e.durum ?? null;
+        // Hatayı sessizce yutma: geliştirme kaydında görünsün, ilanın üstünde ayrıntısı saklansın.
+        console.warn('[senkron] ilan gönderilemedi', ilan.id, hata, durum ?? '', e.ayrinti ?? e.message);
         await ilanGuncelle(ilan.id, {
           denemeSayisi: (ilan.denemeSayisi ?? 0) + 1,
           sonHata: hata,
+          sonHataAyrinti: String(e.ayrinti ?? (e.kod ? '' : e.message ?? '')).slice(0, 200),
           // Kalıcı ret: sonsuza dek yeniden denenmesin, kullanıcıya gösterilsin.
           ...(e.kalici ? { senkron: 'reddedildi' } : {}),
         });
@@ -103,6 +106,7 @@ async function yenile() {
   } catch (e) {
     sonuc.hata = e.kod ?? 'bilinmiyor';
     sonuc.durum = e.durum ?? null;
+    console.warn('[senkron] eşitleme yarıda kaldı', sonuc.hata, sonuc.durum ?? '', e.ayrinti ?? e.message);
   }
   return sonuc;
 }

@@ -10,7 +10,8 @@ export function sahteSunucu(mod = 'ok') {
   const gelenler = []; // ilan satırları
   const mesajlar = [];
   const fotolar = new Map();
-  const tokenlar = new Map(); // token -> kullanıcı id
+  const tokenlar = new Map(); // erişim token -> kullanıcı id
+  const yenilemeler = new Map(); // yenileme anahtarı -> kullanıcı id (tek kullanımlık, Supabase gibi)
   let saat = 0;
   const simdi = () => new Date(Date.now() + saat++).toISOString(); // sıralı, benzersiz zaman
 
@@ -20,6 +21,7 @@ export function sahteSunucu(mod = 'ok') {
   const oturumVer = (uid) => {
     const token = randomUUID();
     tokenlar.set(token, uid);
+    yenilemeler.set(`r-${token}`, uid);
     return { access_token: token, refresh_token: `r-${token}`, expires_in: 3600, user: { id: uid } };
   };
 
@@ -39,8 +41,9 @@ export function sahteSunucu(mod = 'ok') {
       // ── Oturum ──
       if (url.pathname === '/auth/v1/signup' && istek.method === 'POST') return json(200, oturumVer(randomUUID()));
       if (url.pathname === '/auth/v1/token' && istek.method === 'POST') {
-        const eski = jsonGovde().refresh_token?.replace(/^r-/, '');
-        const uid = tokenlar.get(eski);
+        const r = jsonGovde().refresh_token;
+        const uid = yenilemeler.get(r);
+        yenilemeler.delete(r); // kullanılmış anahtar bir daha geçmez
         return uid ? json(200, oturumVer(uid)) : json(400, { error: 'invalid_grant' });
       }
 
@@ -103,7 +106,7 @@ export function sahteSunucu(mod = 'ok') {
       return json(404);
     });
   });
-  return { sunucu, gelenler, mesajlar, fotolar };
+  return { sunucu, gelenler, mesajlar, fotolar, tokenlariGecersizYap: () => tokenlar.clear() };
 }
 
 if (process.argv[1]?.endsWith('sahte-sunucu.mjs')) {

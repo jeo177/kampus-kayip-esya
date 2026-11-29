@@ -25,5 +25,8 @@
     "test": "node --test tests/benzerlik.test.mjs tests/siraliYazma.test.mjs tests/api.test.mjs",
     "sahte-sunucu": "node scripts/sahte-sunucu.mjs"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@expo/ngrok": "^4.1.3"
+  }
 }

@@ -4,7 +4,7 @@ import { colors } from '../theme';
 import Baslik from '../components/Baslik';
 import { zamanYazi } from '../components/EslesmeKarti';
 import { ilanSil } from '../data/ilanRepository';
-import { kuyruguIsle } from '../data/senkron';
+import { sunucuyuYenile } from '../data/senkron';
 import { hataMesaji } from '../data/api';
 import { binaAdi } from '../data/sabitler';
 
@@ -33,10 +33,11 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
   const oneriSayisi = (id) => (oneriler[id] ?? []).filter((o) => o.karar !== 'onaylandi').length;
 
   async function simdiGonder() {
-    const sonuc = await kuyruguIsle();
-    if (sonuc.atlandi) setMesaj('Gönderim zaten sürüyor.');
-    else if (sonuc.hata) setMesaj((sonuc.gonderilen ? `${sonuc.gonderilen} ilan gönderildi. ` : '') + hataMesaji(sonuc.hata, sonuc.durum));
-    else setMesaj(sonuc.gonderilen ? `${sonuc.gonderilen} ilan gönderildi.` : 'Gönderilecek ilan yok.');
+    const s = await sunucuyuYenile();
+    const hata = s.ilan?.hata ?? s.hata;
+    const gonderilen = s.ilan?.gonderilen ?? 0;
+    if (hata) setMesaj((gonderilen ? `${gonderilen} ilan gönderildi. ` : '') + hataMesaji(hata, s.ilan?.durum ?? s.durum));
+    else setMesaj(gonderilen ? `${gonderilen} ilan gönderildi.` : 'Gönderilecek ilan yok, eşleşmeler güncellendi.');
   }
 
   return (
@@ -68,6 +69,11 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
               <Text style={styles.meta}>
                 {item.tur === 'kayip' ? 'Kaybettim' : 'Buldum'} · {binaAdi(item.binaId)} · {zamanYazi(item.olusturma)}
               </Text>
+              {item.senkron !== 'gonderildi' && item.sonHata ? (
+                <Text style={styles.hataAyrinti}>
+                  {hataMesaji(item.sonHata)}{item.sonHataAyrinti ? ` (${item.sonHataAyrinti})` : ''}
+                </Text>
+              ) : null}
               {silinecek === item.id ? (
                 <View style={styles.onay}>
                   <Text style={styles.onayYazi}>Silinsin mi?</Text>
@@ -108,6 +114,7 @@ const styles = StyleSheet.create({
   resim: { width: 56, height: 56, borderRadius: 10, backgroundColor: colors.light },
   baslik: { fontSize: 14, fontWeight: '600', color: colors.text },
   meta: { fontSize: 12, color: colors.gray },
+  hataAyrinti: { fontSize: 11, color: '#B91C1C' },
   cip: { fontSize: 11, fontWeight: '600', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, overflow: 'hidden', alignSelf: 'flex-start' },
   sil: { fontSize: 12, color: '#DC2626', fontWeight: '600' },
   vazgec: { fontSize: 12, color: colors.gray, fontWeight: '600' },

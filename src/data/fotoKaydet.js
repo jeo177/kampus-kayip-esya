@@ -40,14 +40,17 @@ export function fotoyuSil(uri) {
   }
 }
 
-// Sunucuya yüklemek için fotoğrafın baytlarını okur: { govde, tur }.
-export async function fotoOku(uri) {
+// Fotoğrafı verilen adrese yükler ve HTTP durum kodunu döndürür.
+// Telefonda dosya yerel yükleyiciyle (expo-file-system File.upload) gönderilir: dosyayı JS'e okuyup
+// fetch gövdesine koymak React Native'de güvenilir değil (ilk sürümde gönderim burada takılıyordu).
+export async function fotoGonder(uri, url, basliklar) {
   if (Platform.OS === 'web') {
     const blob = await (await fetch(uri)).blob(); // data: ya da http adresi
-    return { govde: blob, tur: blob.type || 'image/jpeg' };
+    const y = await fetch(url, { method: 'POST', headers: { ...basliklar, 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
+    return { status: y.status };
   }
   const { File } = require('expo-file-system');
-  const govde = await new File(uri).arrayBuffer(); // React Native fetch'i ArrayBuffer gövdeyi destekler
-  const tur = /\.png$/i.test(uri) ? 'image/png' : /\.webp$/i.test(uri) ? 'image/webp' : 'image/jpeg';
-  return { govde, tur };
+  const tur = /.png$/i.test(uri) ? 'image/png' : /.webp$/i.test(uri) ? 'image/webp' : 'image/jpeg';
+  const sonuc = await new File(uri).upload(url, { httpMethod: 'POST', headers: { ...basliklar, 'Content-Type': tur } });
+  return { status: sonuc.status };
 }

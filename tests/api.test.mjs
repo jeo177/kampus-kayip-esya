@@ -19,7 +19,13 @@ async function telefon(adres, ad, depo = bellekDepo()) {
   process.env.EXPO_PUBLIC_SUPABASE_URL = adres;
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'test';
   const api = await import(`../src/data/api.js?cihaz=${ad}`);
-  api.apiAyarla({ depo, fotoOku: async () => ({ govde: Buffer.from('jpeg-baytlari'), tur: 'image/jpeg' }) });
+  api.apiAyarla({
+    depo,
+    fotoGonder: async (uri, url, basliklar) => {
+      const y = await fetch(url, { method: 'POST', headers: { ...basliklar, 'Content-Type': 'image/jpeg' }, body: Buffer.from('jpeg-baytlari') });
+      return { status: y.status };
+    },
+  });
   return api;
 }
 
@@ -46,6 +52,15 @@ test('oturum depoda saklanır: uygulama yeniden açılınca aynı kullanıcı ka
   const ilk = await (await telefon(adres, 'D1', depo)).oturumAl();
   const ikinci = await (await telefon(adres, 'D2', depo)).oturumAl();
   assert.equal(ikinci.kullaniciId, ilk.kullaniciId);
+});
+
+test('aynı anda 401 alan istekler oturumu bir kez yeniler, kullanıcı değişmez', async () => {
+  const depo = bellekDepo();
+  const T = await telefon(adres, 'yaris', depo);
+  const ilk = await T.oturumAl();
+  sunucular.ok.tokenlariGecersizYap(); // sunucu tüm erişim tokenlarını reddetsin (süresi dolmuş gibi)
+  await Promise.all([T.uzakIlanlariGetir(), T.uzakIlanlariGetir(), T.mesajlariSunucudanGetir(null)]);
+  assert.equal((await T.oturumAl()).kullaniciId, ilk.kullaniciId);
 });
 
 test('ilan gönderilir; aynı ilan ikinci kez gelirse (409) başarılı sayılır', async () => {
