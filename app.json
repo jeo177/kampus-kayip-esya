@@ -2,7 +2,7 @@
   "expo": {
     "name": "Kampüs Kayıp Eşya",
     "slug": "kampus-kayip-esya",
-    "version": "0.4.2",
+    "version": "0.4.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.jihatoruc.kampuskayipesya",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#1E3A8A",
         "foregroundImage": "./assets/android-icon-foreground.png",
