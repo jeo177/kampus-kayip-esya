@@ -16,6 +16,10 @@ export function normalize(metin) {
 const DURAK = new Set([
   've', 'ile', 'bir', 'bu', 'su', 'cok', 'gibi', 'olan', 'var', 'yok', 'de', 'da', 'mi', 'icin',
   'uzerinde', 'icinde', 'renk', 'renkli', 'rengi', 'marka', 'model', 'tane', 'adet', 'biraz', 'en',
+  // İlan cümlelerinde geçen ama eşyayı anlatmayan kelimeler ("fare buldum", "cüzdanımı kaybettim")
+  'buldum', 'bulundu', 'bulunan', 'bulmustum', 'kaybettim', 'kaybetim', 'kayboldu', 'kaybolan', 'kayip', 'unuttum',
+  'dustu', 'dusurdum', 'galiba', 'sanirim', 'herhalde', 'benim', 'bende', 'yerde', 'masada', 'masasinda', 'sirada',
+  'yaninda', 'gibi', 'olabilir', 'lutfen', 'acil', 'yardim', 'eden', 'varsa', 'gordu', 'goren', 'bir', 'iki',
 ]);
 
 // Eş anlamlı / aynı nesneyi anlatan kelimeler tek bir köke bağlanır.
@@ -43,6 +47,20 @@ const ES_ANLAM = {
   sarj: ['sarj', 'powerbank', 'kablo', 'adaptor'],
   defter: ['defter', 'ajanda', 'not'],
   kilif: ['kilif', 'kapak'],
+  // Elektronik
+  fare: ['fare', 'mouse', 'maus'],
+  klavye: ['klavye', 'keyboard'],
+  tablet: ['tablet', 'ipad'],
+  saat: ['saat', 'watch', 'smartwatch'],
+  bellek: ['bellek', 'usb', 'flash', 'flas', 'harddisk', 'disk'],
+  hesap: ['hesap', 'hesapmakinesi', 'calculator'],
+  // Kişisel eşya
+  semsiye: ['semsiye', 'umbrella'],
+  atki: ['atki', 'bere', 'eldiven', 'sal', 'boyunluk'],
+  yuzuk: ['yuzuk', 'kolye', 'bilezik', 'bileklik', 'kupe', 'taki'],
+  kitap: ['kitap', 'roman', 'ders'],
+  kalem: ['kalem', 'kalemlik', 'kursun', 'tukenmez', 'dolmakalem'],
+  dosya: ['dosya', 'klasor', 'fotokopi'],
 };
 const KOK = new Map();
 for (const [kok, liste] of Object.entries(ES_ANLAM)) for (const k of liste) KOK.set(k, kok);

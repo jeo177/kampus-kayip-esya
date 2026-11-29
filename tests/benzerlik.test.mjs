@@ -50,3 +50,11 @@ test('boş açıklama çökertmez', () => {
   assert.equal(metinBenzerligi('', 'kulaklık').skor, 0);
   assert.equal(metinBenzerligi(undefined, null).skor, 0);
 });
+
+test('mouse = fare; "buldum/kaybettim" eşyayı anlatan kelime sayılmaz', () => {
+  assert.ok(metinBenzerligi('Mouse', 'Fare buldum').skor >= 0.9);
+  assert.deepEqual(kelimeler('Fare buldum'), ['fare']);
+  const kayip = { aciklama: 'Mouse', kategori: 'Kimlik / Kart', binaId: 'muhendislik', zamanBaslangic: 2 * 3600e3, zamanBitis: 3 * 3600e3 };
+  const bulunan = { aciklama: 'Fare buldum', kategori: 'Elektronik', binaId: 'kutuphane', zamanBaslangic: 0, zamanBitis: 3 * 3600e3 };
+  assert.ok(ilanSkoru(kayip, bulunan, binaBul).skor >= ESIK, 'telefondaki gerçek örnek eşleşmeli');
+});
