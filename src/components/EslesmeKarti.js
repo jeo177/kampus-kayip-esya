@@ -1,37 +1,73 @@
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, kart, TUR } from '../theme';
 import { binaAdi } from '../data/sabitler';
 
 export function zamanYazi(ms) {
   const dk = Math.round((Date.now() - ms) / 60000);
   if (dk < 1) return 'az önce';
   if (dk < 60) return `${dk} dk önce`;
-  if (dk < 1440) return `${Math.round(dk / 60)} saat önce`;
+  if (dk < 1440) return `${Math.round(dk / 60)} sa önce`;
   return `${Math.round(dk / 1440)} gün önce`;
+}
+
+// Fotoğraf yoksa ilan türünün ikonunu gösteren küçük kutu (listelerde ortak).
+export function IlanFoto({ ilan, boyut = 56, yaricap = 14 }) {
+  const t = TUR[ilan.tur] ?? TUR.kayip;
+  if (ilan.fotoUri) return <Image source={{ uri: ilan.fotoUri }} style={{ width: boyut, height: boyut, borderRadius: yaricap, backgroundColor: colors.light }} />;
+  return (
+    <View style={{ width: boyut, height: boyut, borderRadius: yaricap, backgroundColor: t.zemin, alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={t.ikon} size={boyut * 0.42} color={t.renk} />
+    </View>
+  );
+}
+
+// Benzerlik yüzdesi rozeti: yüksek eşleşme yeşil, orta eşleşme kehribar.
+export function Yuzde({ skor }) {
+  const yuksek = skor >= 0.75;
+  return (
+    <View style={[styles.yuzde, { backgroundColor: yuksek ? colors.greenLight : colors.amberLight }]}>
+      <Text style={[styles.yuzdeYazi, { color: yuksek ? colors.greenDark : colors.amberDark }]}>%{Math.round(skor * 100)}</Text>
+    </View>
+  );
 }
 
 // Bir eşleşme önerisini gösteren kart: karşı ilan + benzerlik yüzdesi + isteğe bağlı butonlar.
 export default function EslesmeKarti({ oneri, onPress, onBenim, onDegil }) {
   const { karsi, sonuc } = oneri;
-  const fiil = karsi.tur === 'bulundu' ? 'Bulundu' : 'Kaybedildi';
+  const t = TUR[karsi.tur] ?? TUR.kayip;
   return (
-    <Pressable style={styles.kart} onPress={onPress} accessibilityRole="button">
-      {karsi.fotoUri ? <Image source={{ uri: karsi.fotoUri }} style={styles.foto} /> : <View style={[styles.foto, styles.fotoBos]}><Text style={styles.fotoYazi}>Fotoğraf yok</Text></View>}
+    <Pressable style={({ pressed }) => [styles.kart, pressed && { opacity: 0.9 }]} onPress={onPress} accessibilityRole="button">
       <View style={styles.ust}>
-        <Text style={styles.baslik} numberOfLines={2}>{karsi.aciklama}</Text>
-        <Text style={styles.yuzde}>%{Math.round(sonuc.skor * 100)}</Text>
+        <IlanFoto ilan={karsi} boyut={64} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={styles.etiketSatir}>
+            <View style={[styles.tur, { backgroundColor: t.zemin }]}>
+              <Text style={[styles.turYazi, { color: t.renk }]}>{t.ad}</Text>
+            </View>
+            {karsi.sahip === 'ornek' ? <Text style={styles.ornek}>Örnek ilan</Text> : null}
+          </View>
+          <Text style={styles.baslik} numberOfLines={2}>{karsi.aciklama}</Text>
+          <View style={styles.meta}>
+            <Ionicons name="location-outline" size={13} color={colors.gray} />
+            <Text style={styles.metaYazi} numberOfLines={1}>{binaAdi(karsi.binaId)} · {zamanYazi(karsi.olusturma)}</Text>
+          </View>
+        </View>
+        <Yuzde skor={sonuc.skor} />
       </View>
-      <Text style={styles.meta}>
-        {fiil}: {binaAdi(karsi.binaId)} · {zamanYazi(karsi.olusturma)}
-        {karsi.sahip === 'ornek' ? '  ·  Örnek ilan' : ''}
-      </Text>
       {onBenim || onDegil ? (
         <View style={styles.butonlar}>
-          {onBenim ? (
-            <Pressable style={[styles.buton, styles.birincil]} onPress={onBenim}><Text style={styles.birincilYazi}>Bu benim</Text></Pressable>
-          ) : null}
           {onDegil ? (
-            <Pressable style={[styles.buton, styles.ikincil]} onPress={onDegil}><Text style={styles.ikincilYazi}>Hayır, bu değil</Text></Pressable>
+            <Pressable style={[styles.buton, styles.ikincil]} onPress={onDegil} accessibilityRole="button">
+              <Ionicons name="close" size={16} color={colors.red} />
+              <Text style={styles.ikincilYazi}>Bu değil</Text>
+            </Pressable>
+          ) : null}
+          {onBenim ? (
+            <Pressable style={[styles.buton, styles.birincil]} onPress={onBenim} accessibilityRole="button">
+              <Ionicons name="eye-outline" size={16} color={colors.white} />
+              <Text style={styles.birincilYazi}>İncele</Text>
+            </Pressable>
           ) : null}
         </View>
       ) : null}
@@ -40,18 +76,21 @@ export default function EslesmeKarti({ oneri, onPress, onBenim, onDegil }) {
 }
 
 const styles = StyleSheet.create({
-  kart: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 14, gap: 8 },
-  foto: { width: '100%', height: 110, borderRadius: 10 },
-  fotoBos: { backgroundColor: colors.light, alignItems: 'center', justifyContent: 'center' },
-  fotoYazi: { color: colors.gray, fontSize: 12 },
-  ust: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  baslik: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
-  yuzde: { backgroundColor: colors.amberLight, color: '#92400E', fontWeight: '700', fontSize: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, overflow: 'hidden' },
-  meta: { fontSize: 12, color: colors.gray },
+  kart: { ...kart, gap: 12 },
+  ust: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  etiketSatir: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  tur: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99 },
+  turYazi: { fontSize: 11, fontWeight: '700' },
+  ornek: { fontSize: 11, color: colors.grayLight, fontWeight: '600' },
+  baslik: { fontSize: 15, fontWeight: '600', color: colors.text, lineHeight: 20 },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  metaYazi: { fontSize: 12, color: colors.gray, flexShrink: 1 },
+  yuzde: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 99 },
+  yuzdeYazi: { fontWeight: '800', fontSize: 13 },
   butonlar: { flexDirection: 'row', gap: 8 },
-  buton: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10 },
+  buton: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 10, borderRadius: 12 },
   birincil: { backgroundColor: colors.navy },
-  birincilYazi: { color: colors.white, fontWeight: '600', fontSize: 13 },
-  ikincil: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
-  ikincilYazi: { color: '#DC2626', fontWeight: '600', fontSize: 13 },
+  birincilYazi: { color: colors.white, fontWeight: '700', fontSize: 13 },
+  ikincil: { backgroundColor: colors.redLight },
+  ikincilYazi: { color: colors.red, fontWeight: '700', fontSize: 13 },
 });

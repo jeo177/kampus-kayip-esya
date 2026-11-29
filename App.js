@@ -44,6 +44,8 @@ function Uygulama() {
   const es = useEslesmeler();
 
   const acilisBitti = useCallback(() => setAcilis(false), []);
+  const okunmamisToplam = Object.values(es.okunmamis).reduce((a, b) => a + b, 0);
+  const sekmeyeGit = (s) => { setYigin([]); setBildirim(null); setSekme(s); };
   const ac = (ekran, veri) => setYigin((y) => [...y, { ekran, veri }]);
   const geri = () => setYigin((y) => y.slice(0, -1));
 
@@ -111,12 +113,14 @@ function Uygulama() {
       />
     );
   } else if (ust?.ekran === 'sohbet') {
-    ekran = <SohbetScreen oneri={ust.veri} mesajlar={es.mesajlar} onGeri={geri} />;
+    ekran = <SohbetScreen oneri={guncelOneri(ust.veri)} mesajlar={es.mesajlar} onGeri={geri} />;
   } else if (sekme === 'anasayfa') {
     ekran = (
       <HomeScreen
         ilanlar={es.benimIlanlarim}
         tumOneriler={es.tumOneriler}
+        okunmamisToplam={okunmamisToplam}
+        onSekme={sekmeyeGit}
         cevrimici={cevrimici}
         bildirim={bildirim}
         onSelect={(tur) => ac('form', tur)}
@@ -131,10 +135,11 @@ function Uygulama() {
         cevrimici={cevrimici}
         bildirim={bildirim}
         onEslesmeler={(ilan) => ac('eslesmeler', ilan)}
+        onYeni={() => ac('form', 'kayip')}
       />
     );
   } else if (sekme === 'mesajlar') {
-    ekran = <MesajlarScreen onaylananlar={es.onaylananlar} mesajlar={es.mesajlar} onAc={(o) => ac('sohbet', o)} />;
+    ekran = <MesajlarScreen onaylananlar={es.onaylananlar} mesajlar={es.mesajlar} okunmamis={es.okunmamis} onAc={(o) => ac('sohbet', o)} onSekme={sekmeyeGit} />;
   } else {
     ekran = <ProfilScreen ilanlar={es.ilanlar} />;
   }
@@ -145,14 +150,7 @@ function Uygulama() {
       <HataSiniri key={`${sekme}-${yigin.length}`} onSifirla={() => { setYigin([]); setSekme('anasayfa'); }}>
         <View style={{ flex: 1 }}>{ekran}</View>
       </HataSiniri>
-      <TabBar
-        aktif={yigin.length ? null : sekme}
-        onSec={(s) => {
-          setYigin([]);
-          setBildirim(null);
-          setSekme(s);
-        }}
-      />
+      <TabBar aktif={yigin.length ? null : sekme} onSec={sekmeyeGit} rozetler={{ mesajlar: okunmamisToplam }} />
     </View>
   );
 }

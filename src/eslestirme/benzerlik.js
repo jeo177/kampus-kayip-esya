@@ -88,6 +88,18 @@ export function kelimeler(metin) {
   return [...sonuc];
 }
 
+// Kökten, metinde geçen asıl Türkçe yazılışa (kulaklik -> "kulaklık") eşlem: ekranda gösterim için.
+function yazilislar(metin) {
+  const m = new Map();
+  for (const ham of (metin ?? '').toLocaleLowerCase('tr-TR').split(/[^a-z0-9çğıöşüâîû]+/)) {
+    const n = normalize(ham);
+    if (!n || DURAK.has(n) || /^d+$/.test(n)) continue;
+    const kok = kokBul(n);
+    if (!m.has(kok)) m.set(kok, ham);
+  }
+  return m;
+}
+
 // Yazım hatalarına dayanıklılık: harf üçlüleri (trigram) ile Dice benzerliği.
 function ucluler(k) {
   const s = `  ${k} `;
@@ -114,6 +126,8 @@ export function metinBenzerligi(m1, m2) {
   let toplam = 0;
   const ortak = [];
   const [kucuk, buyuk] = A.length <= B.length ? [A, B] : [B, A];
+  const yazilisA = yazilislar(m1);
+  const yazilisB = yazilislar(m2);
   for (const a of kucuk) {
     let enIyi = 0;
     let enIyiKelime = null;
@@ -121,7 +135,8 @@ export function metinBenzerligi(m1, m2) {
       const s = kelimeBenzerligi(a, b);
       if (s > enIyi) { enIyi = s; enIyiKelime = b; }
     }
-    if (enIyi > 0) ortak.push(enIyiKelime);
+    // Ortak kelime ilk metindeki (kaybedilen) yazılışıyla gösterilir.
+    if (enIyi > 0) ortak.push(yazilisA.get(a) ?? yazilisA.get(enIyiKelime) ?? yazilisB.get(enIyiKelime) ?? enIyiKelime);
     toplam += enIyi;
   }
   // Küçük kümenin ne kadarı karşılandı (ağırlık 0.7) + genel örtüşme (0.3)

@@ -28,7 +28,7 @@ export function sahteSunucu(mod = 'ok') {
   const sunucu = http.createServer((istek, yanit) => {
     yanit.setHeader('Access-Control-Allow-Origin', '*');
     yanit.setHeader('Access-Control-Allow-Headers', 'apikey, authorization, content-type, prefer, x-upsert');
-    yanit.setHeader('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    yanit.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (istek.method === 'OPTIONS') return yanit.writeHead(204).end();
     const url = new URL(istek.url, 'http://x');
     const parcalar = [];
@@ -80,6 +80,12 @@ export function sahteSunucu(mod = 'ok') {
         if (istek.method === 'GET') {
           const haric = url.searchParams.get('sahip')?.replace('neq.', '');
           return json(200, gelenler.filter((g) => g.durum === 'aktif' && g.sahip !== haric).sort((a, b) => b.olusturma.localeCompare(a.olusturma)));
+        }
+        if (istek.method === 'PATCH') {
+          const id = url.searchParams.get('yerel_id')?.replace('eq.', '');
+          const ilan = gelenler.find((g) => g.yerel_id === id && g.sahip === uid); // RLS: yalnızca kendi ilanı
+          if (ilan) Object.assign(ilan, { durum: jsonGovde().durum });
+          return json(204);
         }
         if (istek.method === 'DELETE') {
           const id = url.searchParams.get('yerel_id')?.replace('eq.', '');

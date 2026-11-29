@@ -3,7 +3,7 @@ import { ZAMAN_ARALIKLARI } from './sabitler';
 import { kelimeler } from '../eslestirme/benzerlik';
 import { siraliYazici } from './siraliYazma';
 import { fotoyuKaliciYap, fotoyuSil } from './fotoKaydet';
-import { silinecekEkle } from './uzakDepo';
+import { silinecekEkle, teslimEkle } from './uzakDepo';
 
 const sirala = siraliYazici();
 
@@ -101,6 +101,20 @@ export function ilanSil(id) {
     await kaydet(liste.filter((i) => i.id !== id));
     // Sunucuya gitmiş ilan oradan da silinmeli; internet yoksa kuyruğa alınır (senkron.js işler).
     if (ilan && ilan.senkron !== 'bekliyor' && ilan.sahip !== 'ornek') await silinecekEkle(id);
+  });
+}
+
+// "Eşya sahibine teslim edildi": ilan yayından kalkar (eşleştirmeye girmez), geçmişte "Teslim edilenler"de durur.
+// Sunucuya gitmiş ilan orada da kapatılır; internet yoksa kuyruğa alınır (senkron.js işler).
+export function ilanTeslimEt(id) {
+  return sirala(async () => {
+    const liste = await ilanlariGetir();
+    const ilan = liste.find((i) => i.id === id);
+    if (!ilan || ilan.durum === 'teslim-edildi') return;
+    // Hiç gönderilmemiş ilan artık gönderilmesin.
+    const senkron = ilan.senkron === 'bekliyor' ? 'iptal' : ilan.senkron;
+    await kaydet(liste.map((i) => (i.id === id ? { ...i, durum: 'teslim-edildi', teslimZamani: Date.now(), senkron } : i)));
+    if (ilan.senkron === 'gonderildi' && ilan.sahip !== 'ornek') await teslimEkle(id);
   });
 }
 

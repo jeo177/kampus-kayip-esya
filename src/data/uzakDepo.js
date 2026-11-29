@@ -6,6 +6,8 @@ import { siraliYazici } from './siraliYazma';
 const UZAK = 'uzak-ilanlar:v1';
 // Telefonda silinen ama sunucudan henüz silinemeyen ilanların yerel id'leri (offline silme kuyruğu).
 const SILINECEK = 'silinecek-ilanlar:v1';
+// Telefonda "teslim edildi" yapılan ama sunucuda henüz kapatılamayan ilanlar.
+const TESLIM = 'teslim-edilecek-ilanlar:v1';
 const sirala = siraliYazici();
 
 const dinleyiciler = new Set();
@@ -48,9 +50,25 @@ export function silinecektenCikar(id) {
   });
 }
 
+export const teslimleriOku = () => oku(TESLIM);
+
+export function teslimEkle(id) {
+  return sirala(async () => {
+    const l = await oku(TESLIM);
+    if (!l.includes(id)) await AsyncStorage.setItem(TESLIM, JSON.stringify([...l, id]));
+  });
+}
+
+export function teslimdenCikar(id) {
+  return sirala(async () => {
+    const l = await oku(TESLIM);
+    await AsyncStorage.setItem(TESLIM, JSON.stringify(l.filter((x) => x !== id)));
+  });
+}
+
 export function uzakVerileriSil() {
   return sirala(async () => {
-    await AsyncStorage.multiRemove([UZAK, SILINECEK]);
+    await AsyncStorage.multiRemove([UZAK, SILINECEK, TESLIM]);
     dinleyiciler.forEach((fn) => fn([]));
   });
 }

@@ -36,6 +36,9 @@ try {
   adim('ilgisiz kişi mesajı göremiyor', !(await C.mesajlariSunucudanGetir(null)).some((m) => m.anahtar === anahtar));
   try { await C.mesajiSunucuyaGonder({ id: `dogrula-m2-${s}`, anahtar, metin: 'araya giriyorum' }); adim('ilgisiz kişi yazamamalı', false); }
   catch (e) { adim(`ilgisiz kişi mesaj yazamıyor (${e.durum})`, e.kod === 'reddedildi'); }
+  await B.ilanDurumGuncelle(bulunan.id, 'teslim-edildi');
+  adim('teslim edilen ilan başkalarının listesinden kalktı', !(await A.uzakIlanlariGetir()).some((i) => i.id === bulunan.id));
+  await B.ilanDurumGuncelle(bulunan.id, 'aktif');
   await A.sunucudanIlanSil(bulunan.id);
   adim('başkasının ilanı silinemiyor', (await A.uzakIlanlariGetir()).some((i) => i.id === bulunan.id));
 } finally {

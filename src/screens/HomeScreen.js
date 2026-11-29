@@ -1,61 +1,130 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, golge, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
-import EslesmeKarti from '../components/EslesmeKarti';
+import EslesmeKarti, { IlanFoto, zamanYazi } from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
 
-// Ana sayfa: iki ana aksiyon + sistemin bulduğu en iyi eşleşmeler + son ilanlar.
-export default function HomeScreen({ ilanlar, tumOneriler, onSelect, onDetay, cevrimici, bildirim }) {
-  const bekleyen = ilanlar.filter((i) => i.senkron === 'bekliyor').length;
+function Sayac({ ikon, sayi, ad, onPress }) {
+  return (
+    <Pressable style={styles.sayac} onPress={onPress} accessibilityRole="button" accessibilityLabel={`${sayi} ${ad}`}>
+      <Ionicons name={ikon} size={18} color={colors.amber} />
+      <Text style={styles.sayacSayi}>{sayi}</Text>
+      <Text style={styles.sayacAd}>{ad}</Text>
+    </Pressable>
+  );
+}
+
+function Bolum({ baslik, link, onLink }) {
+  return (
+    <View style={styles.bolum}>
+      <Text style={styles.bolumBaslik}>{baslik}</Text>
+      {link ? (
+        <Pressable onPress={onLink} hitSlop={8} accessibilityRole="button">
+          <Text style={styles.bolumLink}>{link}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+const ADIMLAR = [
+  { ikon: 'create-outline', metin: 'Kaybettiğin ya da bulduğun eşyayı birkaç kelimeyle yaz.' },
+  { ikon: 'git-compare-outline', metin: 'Sistem açıklama, bina ve zamana göre benzer ilanları bulur.' },
+  { ikon: 'chatbubbles-outline', metin: 'Eşleşmeyi onayla, mesajlaş ve güvenlik masasında buluş.' },
+];
+
+// Ana sayfa: özet sayılar, iki ana eylem, en iyi eşleşmeler ve son ilanlar.
+export default function HomeScreen({ ilanlar, tumOneriler, okunmamisToplam, onSelect, onDetay, onSekme, cevrimici, bildirim }) {
+  const aktifler = ilanlar.filter((i) => (i.durum ?? 'aktif') === 'aktif');
+  const bekleyen = aktifler.filter((i) => i.senkron === 'bekliyor').length;
 
   return (
     <View style={styles.container}>
-      <Baslik baslik="Merhaba" alt="Bugün kampüste ne oldu?" />
-      <ScrollView contentContainerStyle={styles.body}>
+      <Baslik baslik="Merhaba" alt="Bugün kampüste ne oldu?">
+        <View style={styles.sayaclar}>
+          <Sayac ikon="albums" sayi={aktifler.length} ad="Aktif ilan" onPress={() => onSekme('ilanlarim')} />
+          <Sayac ikon="git-compare" sayi={tumOneriler.length} ad="Eşleşme" onPress={() => onSekme('ilanlarim')} />
+          <Sayac ikon="chatbubbles" sayi={okunmamisToplam} ad="Yeni mesaj" onPress={() => onSekme('mesajlar')} />
+        </View>
+      </Baslik>
+
+      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         {!cevrimici || bekleyen > 0 ? (
           <View style={styles.banner}>
-            <View style={styles.nokta} />
+            <Ionicons name={cevrimici ? 'cloud-upload-outline' : 'cloud-offline-outline'} size={18} color={colors.amberDark} />
             <Text style={styles.bannerYazi}>
-              {!cevrimici ? 'Çevrimdışısın · ' : ''}
-              {bekleyen > 0 ? `${bekleyen} ilan gönderilmeyi bekliyor` : 'Yeni ilanlar telefona kaydedilir'}
+              {!cevrimici ? 'Çevrimdışısın. ' : ''}
+              {bekleyen > 0 ? `${bekleyen} ilan gönderilmeyi bekliyor.` : 'Yeni ilanlar telefona kaydedilir.'}
             </Text>
           </View>
         ) : null}
-        {bildirim ? <Text style={styles.bildirim}>{bildirim}</Text> : null}
+        {bildirim ? (
+          <View style={styles.bildirim}>
+            <Ionicons name="checkmark-circle" size={18} color={colors.greenDark} />
+            <Text style={styles.bildirimYazi}>{bildirim}</Text>
+          </View>
+        ) : null}
 
         <View style={styles.row}>
-          <Pressable style={[styles.actionCard, { backgroundColor: colors.amber }]} onPress={() => onSelect('kayip')}>
-            <Text style={styles.actionTitle}>Kaybettim</Text>
-            <Text style={styles.actionText}>Kaybettiğin eşya için ilan oluştur</Text>
-          </Pressable>
-          <Pressable style={[styles.actionCard, { backgroundColor: colors.green }]} onPress={() => onSelect('bulundu')}>
-            <Text style={styles.actionTitle}>Buldum</Text>
-            <Text style={styles.actionText}>Bulduğun eşyayı fotoğrafla bildir</Text>
-          </Pressable>
+          {['kayip', 'bulundu'].map((tur) => {
+            const kayip = tur === 'kayip';
+            return (
+              <Pressable
+                key={tur}
+                style={({ pressed }) => [styles.eylem, { backgroundColor: kayip ? colors.amber : colors.green }, pressed && { opacity: 0.9 }]}
+                onPress={() => onSelect(tur)}
+                accessibilityRole="button"
+              >
+                <View style={styles.eylemIkon}>
+                  <Ionicons name={kayip ? 'search' : 'camera'} size={22} color={kayip ? colors.amberDark : colors.greenDark} />
+                </View>
+                <Text style={styles.eylemBaslik}>{kayip ? 'Kaybettim' : 'Buldum'}</Text>
+                <Text style={styles.eylemMetin}>{kayip ? 'Eşyanı anlat, biz arayalım' : 'Fotoğrafla, sahibine ulaşsın'}</Text>
+              </Pressable>
+            );
+          })}
         </View>
 
         {tumOneriler.length > 0 ? (
           <>
-            <Text style={styles.sectionTitle}>Sana uygun eşleşmeler ({tumOneriler.length})</Text>
+            <Bolum baslik="Sana uygun eşleşmeler" link={tumOneriler.length > 2 ? 'Tümü' : null} onLink={() => onSekme('ilanlarim')} />
             {tumOneriler.slice(0, 2).map((o) => (
               <EslesmeKarti key={o.anahtar} oneri={o} onPress={() => onDetay(o)} />
             ))}
           </>
         ) : null}
 
-        <Text style={styles.sectionTitle}>Son ilanların</Text>
-        {ilanlar.length === 0 ? (
-          <Text style={styles.bos}>Henüz ilan yok. Yukarıdaki kartlardan biriyle başla.</Text>
-        ) : (
-          ilanlar.slice(0, 3).map((e) => (
-            <View key={e.id} style={styles.card}>
-              <View style={styles.thumb} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle} numberOfLines={1}>{e.aciklama}</Text>
-                <Text style={styles.cardMeta}>{e.tur === 'kayip' ? 'Kaybettim' : 'Buldum'} · {binaAdi(e.binaId)}</Text>
+        {aktifler.length === 0 ? (
+          <View style={styles.nasil}>
+            <Text style={styles.nasilBaslik}>Nasıl çalışır?</Text>
+            {ADIMLAR.map((a, i) => (
+              <View key={a.ikon} style={styles.adim}>
+                <View style={styles.adimNo}><Text style={styles.adimNoYazi}>{i + 1}</Text></View>
+                <Ionicons name={a.ikon} size={18} color={colors.navy} />
+                <Text style={styles.adimMetin}>{a.metin}</Text>
               </View>
-            </View>
-          ))
+            ))}
+          </View>
+        ) : (
+          <>
+            <Bolum baslik="Son ilanların" link="Tümü" onLink={() => onSekme('ilanlarim')} />
+            {aktifler.slice(0, 3).map((e) => {
+              const t = TUR[e.tur] ?? TUR.kayip;
+              return (
+                <Pressable key={e.id} style={styles.ilan} onPress={() => onSekme('ilanlarim')} accessibilityRole="button">
+                  <IlanFoto ilan={e} boyut={46} yaricap={12} />
+                  <View style={{ flex: 1, gap: 3 }}>
+                    <Text style={styles.ilanBaslik} numberOfLines={1}>{e.aciklama}</Text>
+                    <Text style={styles.ilanMeta} numberOfLines={1}>
+                      <Text style={{ color: t.renk, fontWeight: '700' }}>{t.ad}</Text> · {binaAdi(e.binaId)} · {zamanYazi(e.olusturma)}
+                    </Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={colors.grayLight} />
+                </Pressable>
+              );
+            })}
+          </>
         )}
       </ScrollView>
     </View>
@@ -64,19 +133,30 @@ export default function HomeScreen({ ilanlar, tumOneriler, onSelect, onDetay, ce
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  body: { padding: 20, gap: 12 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.amberLight, padding: 10, borderRadius: 10 },
-  nokta: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.amber },
-  bannerYazi: { fontSize: 12, fontWeight: '500', color: '#92400E' },
-  bildirim: { fontSize: 13, color: '#166534', backgroundColor: '#DCFCE7', padding: 10, borderRadius: 10 },
+  sayaclar: { flexDirection: 'row', gap: 10 },
+  sayac: { flex: 1, backgroundColor: 'rgba(255,255,255,0.10)', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },
+  sayacSayi: { fontSize: 20, fontWeight: '800', color: colors.white },
+  sayacAd: { fontSize: 11, color: colors.subtitle, fontWeight: '500' },
+  body: { padding: 20, gap: 12, paddingBottom: 28 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.amberLight, padding: 12, borderRadius: 14 },
+  bannerYazi: { fontSize: 13, fontWeight: '500', color: colors.amberDark, flex: 1 },
+  bildirim: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.greenLight, padding: 12, borderRadius: 14 },
+  bildirimYazi: { fontSize: 13, color: colors.greenDark, flex: 1, fontWeight: '500' },
   row: { flexDirection: 'row', gap: 12 },
-  actionCard: { flex: 1, borderRadius: 16, padding: 16, minHeight: 120 },
-  actionTitle: { fontSize: 18, fontWeight: '700', color: colors.white },
-  actionText: { fontSize: 12, color: colors.white, marginTop: 6 },
-  sectionTitle: { fontSize: 15, fontWeight: '600', color: colors.text, marginTop: 8 },
-  bos: { fontSize: 13, color: colors.gray },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 12 },
-  thumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: colors.light },
-  cardTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
-  cardMeta: { fontSize: 12, color: colors.gray, marginTop: 4 },
+  eylem: { flex: 1, borderRadius: 20, padding: 16, minHeight: 138, gap: 6, ...golge },
+  eylemIkon: { width: 42, height: 42, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
+  eylemBaslik: { fontSize: 18, fontWeight: '800', color: colors.white },
+  eylemMetin: { fontSize: 12, color: colors.white, opacity: 0.95, lineHeight: 16 },
+  bolum: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  bolumBaslik: { fontSize: 16, fontWeight: '700', color: colors.text },
+  bolumLink: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  nasil: { ...kart, gap: 12, marginTop: 4 },
+  nasilBaslik: { fontSize: 16, fontWeight: '700', color: colors.text },
+  adim: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  adimNo: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
+  adimNoYazi: { color: colors.white, fontSize: 12, fontWeight: '700' },
+  adimMetin: { flex: 1, fontSize: 13, color: colors.text, lineHeight: 18 },
+  ilan: { ...kart, flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  ilanBaslik: { fontSize: 14, fontWeight: '600', color: colors.text },
+  ilanMeta: { fontSize: 12, color: colors.gray },
 });

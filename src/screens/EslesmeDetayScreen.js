@@ -1,29 +1,49 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
+import { Yuzde } from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
 import { kararVer } from '../eslestirme/eslestirmeDeposu';
 
-function Foto({ uri, etiket }) {
+function Foto({ ilan, etiket }) {
+  const t = TUR[ilan.tur] ?? TUR.kayip;
   return (
     <View style={{ flex: 1, gap: 6 }}>
-      {uri ? <Image source={{ uri }} style={styles.foto} /> : <View style={[styles.foto, styles.fotoBos]}><Text style={styles.fotoYazi}>Fotoğraf yok</Text></View>}
+      {ilan.fotoUri ? (
+        <Image source={{ uri: ilan.fotoUri }} style={styles.foto} />
+      ) : (
+        <View style={[styles.foto, { backgroundColor: t.zemin, alignItems: 'center', justifyContent: 'center', gap: 4 }]}>
+          <Ionicons name={t.ikon} size={28} color={t.renk} />
+          <Text style={[styles.fotoYok, { color: t.renk }]}>Fotoğraf yok</Text>
+        </View>
+      )}
       <Text style={styles.etiket}>{etiket}</Text>
     </View>
   );
 }
 
-// Ekran 6: neden eşleştiğini açıklar; kullanıcı onaylar ya da reddeder.
+// Bir eşleşme parçasının çubuğu: ad, açıklama ve 0–100 doluluk.
+function Parca({ ikon, ad, aciklama, deger }) {
+  const yuzde = Math.round(deger * 100);
+  const renk = deger >= 0.75 ? colors.green : deger >= 0.4 ? colors.amber : colors.grayLight;
+  return (
+    <View style={styles.parca}>
+      <View style={styles.parcaUst}>
+        <Ionicons name={ikon} size={16} color={colors.navy} />
+        <Text style={styles.parcaAd}>{ad}</Text>
+        <Text style={styles.parcaYuzde}>%{yuzde}</Text>
+      </View>
+      <View style={styles.cubuk}><View style={[styles.cubukDolu, { width: `${Math.max(yuzde, 3)}%`, backgroundColor: renk }]} /></View>
+      <Text style={styles.parcaAciklama}>{aciklama}</Text>
+    </View>
+  );
+}
+
+// Neden eşleştiğini açıklar; kullanıcı onaylar ya da reddeder.
 export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi }) {
   const { kayip, bulunan, sonuc, benim, anahtar } = oneri;
   const p = sonuc.parcalar;
-  const yuzde = (x) => `%${Math.round(x * 100)}`;
-  const nedenler = [
-    `Açıklama benzerliği: ${yuzde(p.metin)}${sonuc.ortakKelimeler.length ? ` (ortak: ${sonuc.ortakKelimeler.join(', ')})` : ''}`,
-    `Konum: ${binaAdi(kayip.binaId)} ↔ ${binaAdi(bulunan.binaId)}${sonuc.mesafe ? ` (~${sonuc.mesafe} m)` : ' (aynı bina)'}`,
-    `Zaman: ${sonuc.farkSaat ? `kaybettikten ~${sonuc.farkSaat} saat sonra bulunmuş` : 'aynı zaman aralığı'}`,
-    `Kategori: ${p.kategori ? `aynı (${kayip.kategori})` : `farklı (${kayip.kategori} / ${bulunan.kategori})`}`,
-  ];
 
   async function onayla() {
     await kararVer(anahtar, 'onaylandi');
@@ -36,30 +56,59 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi }) {
 
   return (
     <View style={styles.container}>
-      <Baslik baslik="Eşleşme detayı" alt={`Toplam benzerlik ${yuzde(sonuc.skor)}`} onGeri={onGeri} />
-      <ScrollView contentContainerStyle={styles.body}>
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <Foto uri={kayip.fotoUri} etiket={benim.tur === 'kayip' ? 'Senin ilanın' : 'Kaybedilen'} />
-          <Foto uri={bulunan.fotoUri} etiket={benim.tur === 'bulundu' ? 'Senin ilanın' : 'Bulunan eşya'} />
+      <Baslik baslik="Eşleşme detayı" alt="Sistem bu iki ilanı neden eşleştirdi?" onGeri={onGeri} sag={<Yuzde skor={sonuc.skor} />} />
+      <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        <View style={styles.fotolar}>
+          <Foto ilan={kayip} etiket={benim.tur === 'kayip' ? 'Senin ilanın' : 'Kaybedilen eşya'} />
+          <View style={styles.ok}><Ionicons name="swap-horizontal" size={18} color={colors.navy} /></View>
+          <Foto ilan={bulunan} etiket={benim.tur === 'bulundu' ? 'Senin ilanın' : 'Bulunan eşya'} />
         </View>
+
         <View style={styles.kart}>
-          <Text style={styles.kartBaslik}>Kaybedilen</Text>
+          <Text style={styles.kucukBaslik}>KAYBEDİLEN</Text>
           <Text style={styles.metin}>{kayip.aciklama}</Text>
-          <Text style={[styles.kartBaslik, { marginTop: 8 }]}>Bulunan</Text>
+          <View style={styles.ayirici} />
+          <Text style={styles.kucukBaslik}>BULUNAN</Text>
           <Text style={styles.metin}>{bulunan.aciklama}</Text>
         </View>
+
         <View style={styles.kart}>
           <Text style={styles.kartBaslik}>Neden eşleşti?</Text>
-          {nedenler.map((n) => (
-            <View key={n} style={styles.neden}>
-              <View style={styles.nokta} />
-              <Text style={styles.metin}>{n}</Text>
-            </View>
-          ))}
+          <Parca
+            ikon="text-outline"
+            ad="Açıklama"
+            deger={p.metin}
+            aciklama={sonuc.ortakKelimeler.length ? `Ortak kelimeler: ${sonuc.ortakKelimeler.join(', ')}` : 'Ortak kelime bulunamadı'}
+          />
+          <Parca
+            ikon="location-outline"
+            ad="Konum"
+            deger={p.konum}
+            aciklama={kayip.binaId === bulunan.binaId ? `Aynı bina: ${binaAdi(kayip.binaId)}` : `${binaAdi(kayip.binaId)} ↔ ${binaAdi(bulunan.binaId)}${sonuc.mesafe ? ` (~${sonuc.mesafe} m)` : ''}`}
+          />
+          <Parca
+            ikon="time-outline"
+            ad="Zaman"
+            deger={p.zaman}
+            aciklama={sonuc.farkSaat ? `Kaybedildikten yaklaşık ${sonuc.farkSaat} saat sonra bulunmuş` : 'Aynı zaman aralığında'}
+          />
+          <Parca
+            ikon="pricetag-outline"
+            ad="Kategori"
+            deger={p.kategori}
+            aciklama={p.kategori ? `Aynı kategori: ${kayip.kategori}` : `Farklı: ${kayip.kategori} / ${bulunan.kategori}`}
+          />
         </View>
-        <Pressable style={styles.birincil} onPress={onayla}><Text style={styles.birincilYazi}>Onayla ve mesajlaş</Text></Pressable>
-        <Pressable style={styles.ikincil} onPress={reddet}><Text style={styles.ikincilYazi}>Hayır, bu benim değil</Text></Pressable>
-        <Text style={styles.not}>Onaylarsan karşı tarafla uygulama içinden mesajlaşırsın. Telefon numaran paylaşılmaz.</Text>
+
+        <Pressable style={styles.birincil} onPress={onayla} accessibilityRole="button">
+          <Ionicons name="chatbubbles" size={18} color={colors.white} />
+          <Text style={styles.birincilYazi}>Onayla ve mesajlaş</Text>
+        </Pressable>
+        <Pressable style={styles.ikincil} onPress={reddet} accessibilityRole="button">
+          <Ionicons name="close-circle-outline" size={18} color={colors.red} />
+          <Text style={styles.ikincilYazi}>Hayır, bu değil</Text>
+        </Pressable>
+        <Text style={styles.not}>Onaylarsan karşı tarafla uygulama içinden mesajlaşırsın; telefon numaran paylaşılmaz. “Hayır, bu değil” dediğin eşleşme bir daha önerilmez.</Text>
       </ScrollView>
     </View>
   );
@@ -67,19 +116,27 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  body: { padding: 20, gap: 12, paddingBottom: 40 },
-  foto: { width: '100%', height: 110, borderRadius: 10 },
-  fotoBos: { backgroundColor: colors.light, alignItems: 'center', justifyContent: 'center' },
-  fotoYazi: { color: colors.gray, fontSize: 12 },
-  etiket: { fontSize: 12, color: colors.gray, fontWeight: '500' },
-  kart: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 14, padding: 14, gap: 6 },
-  kartBaslik: { fontSize: 14, fontWeight: '600', color: colors.text },
-  metin: { fontSize: 13, color: colors.text, flex: 1, lineHeight: 18 },
-  neden: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  nokta: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.green, marginTop: 6 },
-  birincil: { backgroundColor: colors.navy, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
-  birincilYazi: { color: colors.white, fontWeight: '600', fontSize: 15 },
-  ikincil: { borderWidth: 1.5, borderColor: colors.navy, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
-  ikincilYazi: { color: colors.navy, fontWeight: '600', fontSize: 15 },
-  not: { fontSize: 11, color: colors.gray },
+  body: { padding: 20, gap: 12, paddingBottom: 32 },
+  fotolar: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ok: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  foto: { width: '100%', height: 130, borderRadius: 16, backgroundColor: colors.light },
+  fotoYok: { fontSize: 11, fontWeight: '600' },
+  etiket: { fontSize: 12, color: colors.gray, fontWeight: '600', textAlign: 'center' },
+  kart: { ...kart, gap: 10 },
+  kucukBaslik: { fontSize: 11, fontWeight: '700', color: colors.grayLight, letterSpacing: 0.6 },
+  kartBaslik: { fontSize: 16, fontWeight: '700', color: colors.text },
+  metin: { fontSize: 15, color: colors.text, lineHeight: 21 },
+  ayirici: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  parca: { gap: 5 },
+  parcaUst: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  parcaAd: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },
+  parcaYuzde: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  cubuk: { height: 6, borderRadius: 3, backgroundColor: colors.light, overflow: 'hidden' },
+  cubukDolu: { height: 6, borderRadius: 3 },
+  parcaAciklama: { fontSize: 12, color: colors.gray, lineHeight: 17 },
+  birincil: { flexDirection: 'row', gap: 8, backgroundColor: colors.navy, borderRadius: 14, paddingVertical: 15, alignItems: 'center', justifyContent: 'center' },
+  birincilYazi: { color: colors.white, fontWeight: '700', fontSize: 15 },
+  ikincil: { flexDirection: 'row', gap: 8, backgroundColor: colors.redLight, borderRadius: 14, paddingVertical: 14, alignItems: 'center', justifyContent: 'center' },
+  ikincilYazi: { color: colors.red, fontWeight: '700', fontSize: 15 },
+  not: { fontSize: 12, color: colors.gray, lineHeight: 17, textAlign: 'center' },
 });

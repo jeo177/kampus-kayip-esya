@@ -5,9 +5,13 @@ import { siraliYazici } from '../data/siraliYazma';
 // Anahtar: `${kayipId}|${bulunanId}`
 const KARAR = 'eslesme-kararlari:v1';
 const MESAJ = 'eslesme-mesajlari:v1';
+const OKUNAN = 'okunan-sohbetler:v1'; // anahtar -> en son okunan mesaj zamanı
 const sirala = siraliYazici(); // ilan deposundaki yarış hatasını burada baştan önlüyoruz
 
 export const eslesmeAnahtari = (kayipId, bulunanId) => `${kayipId}|${bulunanId}`;
+
+// Sohbete düşen özel mesaj: "eşya sahibine teslim edildi". Karşı telefon bunu görünce kendi ilanını da kapatır.
+export const TESLIM_ISARETI = '§teslim-edildi§';
 
 const dinleyiciler = new Set();
 const bildir = () => dinleyiciler.forEach((fn) => fn());
@@ -28,6 +32,18 @@ async function oku(anahtar) {
 
 export const kararlariGetir = () => oku(KARAR);
 export const mesajlariGetir = () => oku(MESAJ);
+export const okunanlariGetir = () => oku(OKUNAN);
+
+// Sohbet açıldığında çağrılır: o ana kadarki mesajlar okunmuş sayılır (sekmedeki rozet için).
+export function sohbetOkundu(anahtar, zaman = Date.now()) {
+  return sirala(async () => {
+    const o = await oku(OKUNAN);
+    if ((o[anahtar] ?? 0) >= zaman) return;
+    o[anahtar] = zaman;
+    await AsyncStorage.setItem(OKUNAN, JSON.stringify(o));
+    bildir();
+  });
+}
 
 export function kararVer(anahtar, karar) {
   return sirala(async () => {
@@ -89,7 +105,7 @@ export function sunucuMesajlariniBirlestir(gelenler) {
 
 export function eslesmeVerileriniSil() {
   return sirala(async () => {
-    await AsyncStorage.multiRemove([KARAR, MESAJ]);
+    await AsyncStorage.multiRemove([KARAR, MESAJ, OKUNAN]);
     bildir();
   });
 }

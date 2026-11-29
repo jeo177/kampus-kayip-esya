@@ -3,19 +3,21 @@ import { ilanlariDinle, ilanlariGetir } from '../data/ilanRepository';
 import { uzakIlanlariDinle, uzakIlanlariOku } from '../data/uzakDepo';
 import { binaBul } from '../data/sabitler';
 import { ESIK, ilanSkoru } from './benzerlik';
-import { eslesmeAnahtari, eslesmeDepoDinle, kararlariGetir, mesajlariGetir } from './eslestirmeDeposu';
+import { eslesmeAnahtari, eslesmeDepoDinle, kararlariGetir, mesajlariGetir, okunanlariGetir } from './eslestirmeDeposu';
 
 const benimMi = (i) => (i.sahip ?? 'ben') === 'ben';
+const aktifMi = (i) => (i.durum ?? 'aktif') === 'aktif';
 
 // Kullanıcının her ilanı için karşı türdeki (kayıp <-> bulundu) ilanlarla benzerlik hesaplar.
 // Reddedilen eşleşmeler bir daha önerilmez. Konum + zaman filtresi skorun içinde.
 export function onerileriHesapla(ilanlar, kararlar) {
   const sonuc = {};
-  for (const benim of ilanlar.filter(benimMi)) {
+  // Teslim edilen ilanlar artık eşleştirmeye girmez.
+  for (const benim of ilanlar.filter((i) => benimMi(i) && aktifMi(i))) {
     const karsiTur = benim.tur === 'kayip' ? 'bulundu' : 'kayip';
     const liste = [];
     for (const diger of ilanlar) {
-      if (diger.tur !== karsiTur || benimMi(diger)) continue; // kendi ilanını kendine eşleştirme
+      if (diger.tur !== karsiTur || benimMi(diger) || !aktifMi(diger)) continue; // kendi ilanını kendine eşleştirme
       const [kayip, bulunan] = benim.tur === 'kayip' ? [benim, diger] : [diger, benim];
       const anahtar = eslesmeAnahtari(kayip.id, bulunan.id);
       const karar = kararlar[anahtar]?.karar;
@@ -35,12 +37,13 @@ export function useEslesmeler() {
   const [uzak, setUzak] = useState([]);
   const [kararlar, setKararlar] = useState({});
   const [mesajlar, setMesajlar] = useState({});
+  const [okunanlar, setOkunanlar] = useState({});
 
   useEffect(() => {
     let aktif = true;
     const depoyuYenile = () =>
-      Promise.all([kararlariGetir(), mesajlariGetir()]).then(([k, m]) => {
-        if (aktif) { setKararlar(k); setMesajlar(m); }
+      Promise.all([kararlariGetir(), mesajlariGetir(), okunanlariGetir()]).then(([k, m, o]) => {
+        if (aktif) { setKararlar(k); setMesajlar(m); setOkunanlar(o); }
       });
     ilanlariGetir().then((l) => aktif && setYerel(l));
     uzakIlanlariOku().then((l) => aktif && setUzak(l));
@@ -70,5 +73,14 @@ export function useEslesmeler() {
     [oneriler, mesajlar],
   );
 
-  return { ilanlar, benimIlanlarim: ilanlar.filter(benimMi), oneriler, tumOneriler, onaylananlar, mesajlar };
+  // Sohbet başına okunmamış (karşı taraftan gelen, son okumadan sonraki) mesaj sayısı.
+  const okunmamis = useMemo(() => {
+    const s = {};
+    for (const o of onaylananlar) {
+      s[o.anahtar] = (mesajlar[o.anahtar] ?? []).filter((m) => !m.benden && m.zaman > (okunanlar[o.anahtar] ?? 0)).length;
+    }
+    return s;
+  }, [onaylananlar, mesajlar, okunanlar]);
+
+  return { ilanlar, benimIlanlarim: ilanlar.filter(benimMi), oneriler, tumOneriler, onaylananlar, mesajlar, okunmamis };
 }

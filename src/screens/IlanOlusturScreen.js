@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { colors } from '../theme';
+import { colors, golge, kart, TUR } from '../theme';
 import Secici from '../components/Secici';
 import Baslik from '../components/Baslik';
 import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
 import { ilanEkle } from '../data/ilanRepository';
 import { sunucuyuYenile } from '../data/senkron';
 import { hataMesaji } from '../data/api';
+
+// Kayıttan sonra gönderimi en fazla bu kadar bekle; uzarsa kullanıcıyı bekletmeden ilanlarına götür
+// (gönderim arka planda sürer, kuyruk ilanı kaybetmez).
+const GONDERIM_BEKLEME_MS = 4000;
 
 // Çekirdek özellik 1: "Kaybettim" / "Buldum" ilanı oluşturma.
 // Kişisel kısıt: fotoğraf kameradan çekilir; ilan önce telefona yazılır (offline kuyruk).
@@ -36,7 +41,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
       const izin = await ImagePicker.requestCameraPermissionsAsync();
       if (!izin.granted) {
         // İzin reddedilirse çökmek yerine galeriye yönlendir.
-        setMesaj('Kamera izni verilmedi. Galeriden seçebilirsin.');
+        setMesaj('Kamera izni verilmedi. Fotoğrafı galeriden seçebilirsin.');
         return galeridenSec();
       }
       const sonuc = await ImagePicker.launchCameraAsync({ quality: 0.6, allowsEditing: true, aspect: [4, 3] });
@@ -60,72 +65,105 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
       await ilanEkle({ tur, aciklama, kategori, binaId, zamanId, fotoUri });
     } catch (e) {
       setKaydediliyor(false);
-      if (e.hatalar) setHatalar(e.hatalar);
-      else setMesaj('İlan telefona kaydedilemedi (depolama dolu olabilir). Fotoğrafı kaldırıp tekrar dene.');
+      if (e.hatalar) {
+        setHatalar(e.hatalar);
+        setMesaj('Eksik alanları tamamla.');
+      } else setMesaj('İlan telefona kaydedilemedi (depolama dolu olabilir). Fotoğrafı kaldırıp tekrar dene.');
       return;
     }
     // İlan artık telefonda. Gönderim başarısız olsa bile kullanıcıya "kaydedilemedi" denmemeli,
     // yoksa tekrar basar ve aynı ilan iki kez oluşur.
-    // Hemen gönder ve karşı tarafın ilanlarını çek: eşleşme 10 sn'lik eşitlemeyi beklemeden görünsün.
-    let sonuc = { ilan: {} };
-    try { sonuc = await sunucuyuYenile(); } catch { /* kuyruk sonra tekrar dener */ }
+    const zamanAsimi = new Promise((coz) => setTimeout(() => coz(null), GONDERIM_BEKLEME_MS));
+    let sonuc = null;
+    try { sonuc = await Promise.race([sunucuyuYenile(), zamanAsimi]); } catch { /* kuyruk sonra tekrar dener */ }
     setKaydediliyor(false);
+    if (!sonuc) return onKaydedildi?.('İlan kaydedildi, arka planda gönderiliyor.');
     const hata = sonuc.ilan?.hata ?? sonuc.hata;
-    onKaydedildi?.(sonuc.ilan?.gonderilen > 0 && !hata ? 'İlan gönderildi, eşleşmeler aranıyor.' : `İlan telefona kaydedildi. ${hataMesaji(hata ?? 'sunucu-yok', sonuc.ilan?.durum ?? sonuc.durum)}`);
+    onKaydedildi?.(sonuc.ilan?.gonderilen > 0 && !hata ? 'İlan yayında, eşleşmeler aranıyor.' : `İlan telefona kaydedildi. ${hataMesaji(hata ?? 'sunucu-yok', sonuc.ilan?.durum ?? sonuc.durum)}`);
   }
 
   return (
     <View style={styles.container}>
-      <Baslik baslik="Yeni ilan" alt={bulundu ? 'Bulduğun eşyayı bildir' : 'Kaybettiğin eşyayı anlat'} onGeri={onGeri} />
+      <Baslik baslik="Yeni ilan" alt={bulundu ? 'Bulduğun eşyayı sahibine ulaştır' : 'Kaybettiğin eşyayı anlat, biz arayalım'} onGeri={onGeri} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        <View style={styles.segment}>
-          {[['kayip', 'Kaybettim'], ['bulundu', 'Buldum']].map(([id, ad]) => (
-            <Pressable key={id} onPress={() => setTur(id)} style={[styles.segmentBtn, tur === id && styles.segmentAktif]}>
-              <Text style={[styles.segmentYazi, tur === id && { color: colors.white }]}>{ad}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <View style={styles.segment}>
+            {['kayip', 'bulundu'].map((id) => {
+              const aktif = tur === id;
+              const t = TUR[id];
+              return (
+                <Pressable key={id} onPress={() => setTur(id)} style={[styles.segmentBtn, aktif && { backgroundColor: id === 'kayip' ? colors.amber : colors.green }]} accessibilityRole="tab" accessibilityState={{ selected: aktif }}>
+                  <Ionicons name={t.ikon} size={16} color={aktif ? colors.white : colors.gray} />
+                  <Text style={[styles.segmentYazi, aktif && { color: colors.white }]}>{t.fiil}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-        <Pressable style={styles.foto} onPress={fotografCek} accessibilityLabel="Fotoğraf çek">
-          {fotoUri ? (
-            <Image source={{ uri: fotoUri }} style={styles.fotoResim} />
-          ) : (
-            <>
-              <Text style={styles.fotoBaslik}>Fotoğraf çek</Text>
-              <Text style={styles.fotoAlt}>{bulundu ? 'Zorunlu: sahibi eşyayı tanısın' : 'İsteğe bağlı'}</Text>
-            </>
-          )}
-        </Pressable>
-        {fotoUri ? (
-          <Pressable onPress={() => setFotoUri(null)}><Text style={styles.link}>Fotoğrafı kaldır</Text></Pressable>
-        ) : null}
-        {hatalar.fotoUri ? <Text style={styles.hata}>{hatalar.fotoUri}</Text> : null}
+          <View style={styles.kart}>
+            <Text style={styles.etiket}>Fotoğraf <Text style={styles.etiketNot}>{bulundu ? '· zorunlu' : '· isteğe bağlı'}</Text></Text>
+            {fotoUri ? (
+              <View>
+                <Image source={{ uri: fotoUri }} style={styles.fotoResim} />
+                <Pressable style={styles.fotoKaldir} onPress={() => setFotoUri(null)} accessibilityRole="button" accessibilityLabel="Fotoğrafı kaldır">
+                  <Ionicons name="close" size={18} color={colors.white} />
+                </Pressable>
+              </View>
+            ) : (
+              <View style={styles.fotoButonlar}>
+                <Pressable style={[styles.fotoBtn, hatalar.fotoUri && { borderColor: colors.red }]} onPress={fotografCek} accessibilityRole="button" accessibilityLabel="Fotoğraf çek">
+                  <Ionicons name="camera-outline" size={26} color={colors.navy} />
+                  <Text style={styles.fotoBtnYazi}>Fotoğraf çek</Text>
+                </Pressable>
+                <Pressable style={[styles.fotoBtn, hatalar.fotoUri && { borderColor: colors.red }]} onPress={galeridenSec} accessibilityRole="button" accessibilityLabel="Galeriden seç">
+                  <Ionicons name="images-outline" size={26} color={colors.navy} />
+                  <Text style={styles.fotoBtnYazi}>Galeriden seç</Text>
+                </Pressable>
+              </View>
+            )}
+            {hatalar.fotoUri ? <Text style={styles.hata}>{hatalar.fotoUri}</Text> : null}
+          </View>
 
-        <View style={{ gap: 6 }}>
-          <Text style={styles.etiket}>{bulundu ? 'Ne buldun?' : 'Ne kaybettin?'}</Text>
-          <TextInput
-            style={[styles.input, hatalar.aciklama && { borderColor: '#DC2626' }]}
-            value={aciklama}
-            onChangeText={temizle('aciklama', setAciklama)}
-            placeholder="ör. Siyah kablosuz kulaklık, kılıfı mavi"
-            maxLength={300}
-            multiline
-          />
-          {hatalar.aciklama ? <Text style={styles.hata}>{hatalar.aciklama}</Text> : null}
-        </View>
+          <View style={styles.kart}>
+            <Text style={styles.etiket}>{bulundu ? 'Ne buldun?' : 'Ne kaybettin?'}</Text>
+            <TextInput
+              style={[styles.input, hatalar.aciklama && { borderColor: colors.red }]}
+              value={aciklama}
+              onChangeText={temizle('aciklama', setAciklama)}
+              placeholder="ör. Siyah kablosuz kulaklık, kılıfı mavi"
+              placeholderTextColor={colors.grayLight}
+              maxLength={300}
+              multiline
+            />
+            <View style={styles.inputAlt}>
+              {hatalar.aciklama ? <Text style={[styles.hata, { flex: 1 }]}>{hatalar.aciklama}</Text> : <Text style={styles.ipucu}>Renk, marka ve ayırt edici özellik eşleşmeyi kolaylaştırır.</Text>}
+              <Text style={styles.sayac}>{aciklama.length}/300</Text>
+            </View>
+          </View>
 
-        <Secici etiket="Kategori" secenekler={KATEGORILER.map((k) => ({ id: k, ad: k }))} secili={kategori} onSec={temizle('kategori', setKategori)} hata={hatalar.kategori} />
-        <Secici etiket={bulundu ? 'Nerede buldun?' : 'Yaklaşık nerede?'} secenekler={BINALAR} secili={binaId} onSec={temizle('binaId', setBinaId)} hata={hatalar.binaId} />
-        <Secici etiket="Ne zaman?" secenekler={ZAMAN_ARALIKLARI} secili={zamanId} onSec={temizle('zamanId', setZamanId)} hata={hatalar.zamanId} />
+          <View style={[styles.kart, { gap: 16 }]}>
+            <Secici etiket="Kategori" ikon="pricetag-outline" secenekler={KATEGORILER.map((k) => ({ id: k, ad: k }))} secili={kategori} onSec={temizle('kategori', setKategori)} hata={hatalar.kategori} />
+            <Secici etiket={bulundu ? 'Nerede buldun?' : 'Yaklaşık nerede?'} ikon="location-outline" secenekler={BINALAR} secili={binaId} onSec={temizle('binaId', setBinaId)} hata={hatalar.binaId} />
+            <Secici etiket="Ne zaman?" ikon="time-outline" secenekler={ZAMAN_ARALIKLARI} secili={zamanId} onSec={temizle('zamanId', setZamanId)} hata={hatalar.zamanId} />
+          </View>
 
-        {mesaj ? <Text style={styles.bilgi}>{mesaj}</Text> : null}
+          {mesaj ? (
+            <View style={styles.bilgi}>
+              <Ionicons name="information-circle" size={18} color={colors.amberDark} />
+              <Text style={styles.bilgiYazi}>{mesaj}</Text>
+            </View>
+          ) : null}
 
-        <Pressable style={[styles.buton, kaydediliyor && { opacity: 0.6 }]} onPress={gonder} disabled={kaydediliyor}>
-          {kaydediliyor ? <ActivityIndicator color={colors.white} /> : <Text style={styles.butonYazi}>İlanı gönder</Text>}
-        </Pressable>
-        <Text style={styles.not}>İnternet yoksa ilan telefona kaydedilir, bağlantı gelince otomatik gönderilir.</Text>
-      </ScrollView>
+          <Pressable style={[styles.buton, kaydediliyor && { opacity: 0.7 }]} onPress={gonder} disabled={kaydediliyor} accessibilityRole="button">
+            {kaydediliyor ? <ActivityIndicator color={colors.white} /> : (
+              <>
+                <Ionicons name="paper-plane" size={18} color={colors.white} />
+                <Text style={styles.butonYazi}>İlanı yayınla</Text>
+              </>
+            )}
+          </Pressable>
+          <Text style={styles.not}>İnternet yoksa ilan telefona kaydedilir, bağlantı gelince otomatik gönderilir.</Text>
+        </ScrollView>
       </KeyboardAvoidingView>
     </View>
   );
@@ -134,20 +172,25 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
   body: { padding: 20, gap: 14, paddingBottom: 40 },
-  segment: { flexDirection: 'row', backgroundColor: colors.light, borderRadius: 12, padding: 4, gap: 4 },
-  segmentBtn: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 9 },
-  segmentAktif: { backgroundColor: colors.navy },
-  segmentYazi: { fontSize: 14, fontWeight: '600', color: colors.gray },
-  foto: { height: 140, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.gray, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  fotoResim: { width: '100%', height: '100%' },
-  fotoBaslik: { fontSize: 15, fontWeight: '600', color: colors.navy },
-  fotoAlt: { fontSize: 12, color: colors.gray, marginTop: 4 },
-  link: { fontSize: 13, color: colors.navy, fontWeight: '600' },
-  etiket: { fontSize: 12, fontWeight: '500', color: colors.gray },
-  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line, borderRadius: 10, padding: 12, fontSize: 15, minHeight: 70, textAlignVertical: 'top' },
-  hata: { fontSize: 12, color: '#DC2626' },
-  bilgi: { fontSize: 13, color: '#92400E', backgroundColor: colors.amberLight, padding: 10, borderRadius: 10 },
-  buton: { backgroundColor: colors.navy, borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
-  butonYazi: { color: colors.white, fontSize: 16, fontWeight: '600' },
-  not: { fontSize: 11, color: colors.gray },
+  segment: { flexDirection: 'row', backgroundColor: colors.white, borderRadius: 16, padding: 5, gap: 5, ...golge },
+  segmentBtn: { flex: 1, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingVertical: 11, borderRadius: 12 },
+  segmentYazi: { fontSize: 14, fontWeight: '700', color: colors.gray },
+  kart: { ...kart, gap: 10 },
+  etiket: { fontSize: 13, fontWeight: '700', color: colors.text },
+  etiketNot: { fontWeight: '500', color: colors.gray },
+  fotoButonlar: { flexDirection: 'row', gap: 10 },
+  fotoBtn: { flex: 1, height: 96, borderRadius: 14, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.subtitle, backgroundColor: colors.navySoft, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  fotoBtnYazi: { fontSize: 13, fontWeight: '700', color: colors.navy },
+  fotoResim: { width: '100%', height: 190, borderRadius: 14, backgroundColor: colors.light },
+  fotoKaldir: { position: 'absolute', top: 8, right: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(15,23,42,0.6)', alignItems: 'center', justifyContent: 'center' },
+  input: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12, fontSize: 15, minHeight: 84, textAlignVertical: 'top', color: colors.text },
+  inputAlt: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
+  ipucu: { flex: 1, fontSize: 12, color: colors.gray, lineHeight: 16 },
+  sayac: { fontSize: 11, color: colors.grayLight },
+  hata: { fontSize: 12, color: colors.red },
+  bilgi: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.amberLight, padding: 12, borderRadius: 14 },
+  bilgiYazi: { flex: 1, fontSize: 13, color: colors.amberDark, fontWeight: '500' },
+  buton: { flexDirection: 'row', gap: 8, backgroundColor: colors.navy, borderRadius: 16, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', ...golge },
+  butonYazi: { color: colors.white, fontSize: 16, fontWeight: '700' },
+  not: { fontSize: 12, color: colors.gray, textAlign: 'center' },
 });

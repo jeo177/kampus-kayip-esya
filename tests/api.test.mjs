@@ -103,6 +103,15 @@ test('yalnızca yeni mesajlar iner (son zamandan sonrası)', async () => {
   assert.deepEqual(yeni.map((m) => m.id), ['m3']);
 });
 
+test('teslim edilen ilan başkalarının listesinden kalkar; başkası teslim yapamaz', async () => {
+  const ek = { ...bulunan, id: 'b2' };
+  await B.sunucuyaGonder(ek);
+  await A.ilanDurumGuncelle('b2', 'teslim-edildi'); // A, B'nin ilanını kapatamaz
+  assert.ok((await A.uzakIlanlariGetir()).some((i) => i.id === 'b2'));
+  await B.ilanDurumGuncelle('b2', 'teslim-edildi');
+  assert.ok(!(await A.uzakIlanlariGetir()).some((i) => i.id === 'b2'));
+});
+
 test('başkasının ilanı silinemez; kendi ilanı silinir', async () => {
   await A.sunucudanIlanSil('b1');
   assert.equal((await A.uzakIlanlariGetir()).length, 1);

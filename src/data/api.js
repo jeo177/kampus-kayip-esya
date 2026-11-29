@@ -207,6 +207,16 @@ export async function uzakIlanlariGetir() {
   return (await yanit.json()).map((s) => satirdanIlan(s, oturum.kullaniciId));
 }
 
+// İlanı "teslim edildi" yapar: artık başkalarının listesine gelmez (yalnızca kendi ilanı – RLS).
+export async function ilanDurumGuncelle(yerelId, durum) {
+  const { yanit } = await istek(`/rest/v1/ilanlar?yerel_id=eq.${encodeURIComponent(yerelId)}`, {
+    method: 'PATCH',
+    basliklar: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    govde: JSON.stringify({ durum }),
+  });
+  if (!yanit.ok && yanit.status !== 404) hataFirlat(yanit);
+}
+
 export async function sunucudanIlanSil(yerelId) {
   const { yanit, oturum } = await istek(`/rest/v1/ilanlar?yerel_id=eq.${encodeURIComponent(yerelId)}`, { method: 'DELETE' });
   if (!yanit.ok && yanit.status !== 404) hataFirlat(yanit);

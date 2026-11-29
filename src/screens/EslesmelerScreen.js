@@ -1,27 +1,29 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme';
 import Baslik from '../components/Baslik';
+import BosDurum from '../components/BosDurum';
 import EslesmeKarti from '../components/EslesmeKarti';
 import { kararVer } from '../eslestirme/eslestirmeDeposu';
 
-// Ekran 5: bir ilan için olası eşleşmeler. "Hayır, bu değil" öneriyi gizler ve bir daha önermez.
+// Bir ilan için olası eşleşmeler. "Bu değil" öneriyi gizler ve bir daha önermez.
 export default function EslesmelerScreen({ ilan, oneriler, onGeri, onDetay }) {
   const bekleyen = (oneriler ?? []).filter((o) => o.karar !== 'onaylandi');
   return (
     <View style={styles.container}>
-      <Baslik baslik="Olası eşleşmeler" alt={`"${ilan?.aciklama ?? ''}" ilanın için`} onGeri={onGeri} />
+      <Baslik baslik="Olası eşleşmeler" alt={ilan?.aciklama ?? ''} onGeri={onGeri} />
       <FlatList
         data={bekleyen}
         keyExtractor={(o) => o.anahtar}
         contentContainerStyle={styles.liste}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <Text style={styles.bos}>
-            Şimdilik benzer bir ilan yok. Yeni ilan geldiğinde sistem otomatik karşılaştırıp burada gösterecek.
-          </Text>
+          <BosDurum
+            ikon="search-outline"
+            baslik="Şimdilik benzer ilan yok"
+            metin="Yeni bir ilan geldiğinde sistem otomatik karşılaştırıp burada gösterecek."
+          />
         }
-        ListFooterComponent={
-          bekleyen.length ? <Text style={styles.not}>"Hayır, bu değil" dediğin öneriler gizlenir ve bir daha önerilmez.</Text> : null
-        }
+        ListFooterComponent={bekleyen.length ? <Text style={styles.not}>“Bu değil” dediğin öneriler gizlenir ve bir daha önerilmez.</Text> : null}
         renderItem={({ item }) => (
           <EslesmeKarti
             oneri={item}
@@ -37,7 +39,6 @@ export default function EslesmelerScreen({ ilan, oneriler, onGeri, onDetay }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.bg },
-  liste: { padding: 20, gap: 12 },
-  bos: { textAlign: 'center', color: colors.gray, marginTop: 40, lineHeight: 20 },
-  not: { fontSize: 11, color: colors.gray, marginTop: 4 },
+  liste: { padding: 20, gap: 12, paddingBottom: 28 },
+  not: { fontSize: 12, color: colors.gray, textAlign: 'center', marginTop: 4 },
 });

@@ -1,11 +1,11 @@
 import NetInfo from '@react-native-community/netinfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ilanlariGetir, ilanGuncelle } from './ilanRepository';
+import { ilanlariGetir, ilanGuncelle, ilanTeslimEt } from './ilanRepository';
 import {
-  mesajiSunucuyaGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
+  ilanDurumGuncelle, mesajiSunucuyaGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
 } from './api';
-import { silinecekleriOku, silinecekEkle, silinecektenCikar, uzakIlanlariYaz } from './uzakDepo';
-import { bekleyenMesajlar, mesajGonderildi, sunucuMesajlariniBirlestir } from '../eslestirme/eslestirmeDeposu';
+import { silinecekleriOku, silinecekEkle, silinecektenCikar, teslimdenCikar, teslimleriOku, uzakIlanlariYaz } from './uzakDepo';
+import { bekleyenMesajlar, mesajGonderildi, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
 
 // Offline kuyruk: 'bekliyor' durumundaki ilanları internet gelince sırayla gönderir.
 let calisiyor = false;
@@ -32,7 +32,7 @@ export async function kuyruguIsle() {
     hata = await onKontrol();
     if (hata) return { gonderilen, hata };
 
-    const bekleyenler = (await ilanlariGetir()).filter((i) => i.senkron === 'bekliyor');
+    const bekleyenler = (await ilanlariGetir()).filter((i) => i.senkron === 'bekliyor' && (i.durum ?? 'aktif') === 'aktif');
     // En eski ilan önce gitsin.
     for (const ilan of bekleyenler.reverse()) {
       try {
@@ -83,6 +83,10 @@ async function yenile() {
       await sunucudanIlanSil(id);
       await silinecektenCikar(id);
     }
+    for (const id of await teslimleriOku()) {
+      await ilanDurumGuncelle(id, 'teslim-edildi');
+      await teslimdenCikar(id);
+    }
 
     // Mesaj yazma kuralı (RLS) kullanıcının ilanının sunucuda olmasını ister; ilanlar önce gitti.
     for (const m of await bekleyenMesajlar()) {
@@ -102,6 +106,11 @@ async function yenile() {
     const son = await AsyncStorage.getItem(SON_MESAJ).catch(() => null);
     const gelen = await mesajlariSunucudanGetir(son);
     sonuc.yeniMesaj = await sunucuMesajlariniBirlestir(gelen);
+    // Karşı taraf "teslim edildi" dediyse bu telefondaki ilgili ilan da kapanır.
+    const aktifIdler = new Set((await ilanlariGetir()).filter((i) => (i.durum ?? 'aktif') === 'aktif').map((i) => i.id));
+    for (const m of gelen.filter((x) => !x.benden && x.metin === TESLIM_ISARETI)) {
+      for (const id of m.anahtar.split('|')) if (aktifIdler.has(id)) await ilanTeslimEt(id);
+    }
     if (gelen.length) await AsyncStorage.setItem(SON_MESAJ, gelen[gelen.length - 1].olusturma);
   } catch (e) {
     sonuc.hata = e.kod ?? 'bilinmiyor';
