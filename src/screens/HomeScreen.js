@@ -17,7 +17,7 @@ export default function HomeScreen({ ilanlar, tumOneriler, onSelect, onDetay, ce
             <View style={styles.nokta} />
             <Text style={styles.bannerYazi}>
               {!cevrimici ? 'Çevrimdışısın · ' : ''}
-              {bekleyen} ilan gönderilmeyi bekliyor
+              {bekleyen > 0 ? `${bekleyen} ilan gönderilmeyi bekliyor` : 'Yeni ilanlar telefona kaydedilir'}
             </Text>
           </View>
         ) : null}

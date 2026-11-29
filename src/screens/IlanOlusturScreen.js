@@ -7,6 +7,7 @@ import Baslik from '../components/Baslik';
 import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
 import { ilanEkle } from '../data/ilanRepository';
 import { kuyruguIsle } from '../data/senkron';
+import { hataMesaji } from '../data/api';
 
 // Çekirdek özellik 1: "Kaybettim" / "Buldum" ilanı oluşturma.
 // Kişisel kısıt: fotoğraf kameradan çekilir; ilan önce telefona yazılır (offline kuyruk).
@@ -57,14 +58,18 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
     setHatalar({});
     try {
       await ilanEkle({ tur, aciklama, kategori, binaId, zamanId, fotoUri });
-      const sonuc = await kuyruguIsle();
-      onKaydedildi?.(sonuc.gonderilen > 0 ? 'İlan gönderildi.' : 'İlan telefona kaydedildi, bağlantı gelince gönderilecek.');
     } catch (e) {
-      if (e.hatalar) setHatalar(e.hatalar);
-      else setMesaj('İlan kaydedilemedi, tekrar dene.');
-    } finally {
       setKaydediliyor(false);
+      if (e.hatalar) setHatalar(e.hatalar);
+      else setMesaj('İlan telefona kaydedilemedi (depolama dolu olabilir). Fotoğrafı kaldırıp tekrar dene.');
+      return;
     }
+    // İlan artık telefonda. Gönderim başarısız olsa bile kullanıcıya "kaydedilemedi" denmemeli,
+    // yoksa tekrar basar ve aynı ilan iki kez oluşur.
+    let sonuc = {};
+    try { sonuc = await kuyruguIsle(); } catch { /* kuyruk sonra tekrar dener */ }
+    setKaydediliyor(false);
+    onKaydedildi?.(sonuc.gonderilen > 0 ? 'İlan gönderildi.' : `İlan telefona kaydedildi. ${hataMesaji(sonuc.hata ?? 'sunucu-yok', sonuc.durum)}`);
   }
 
   return (

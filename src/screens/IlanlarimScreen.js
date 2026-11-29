@@ -5,6 +5,7 @@ import Baslik from '../components/Baslik';
 import { zamanYazi } from '../components/EslesmeKarti';
 import { ilanSil } from '../data/ilanRepository';
 import { kuyruguIsle } from '../data/senkron';
+import { hataMesaji } from '../data/api';
 import { binaAdi } from '../data/sabitler';
 
 // Senkron durumu ve eşleşme durumu birbirinden bağımsız: eşleştirme telefonda da çalıştığı için
@@ -12,7 +13,8 @@ import { binaAdi } from '../data/sabitler';
 function DurumCipleri({ ilan, oneriSayisi, onayliSayisi, onPress }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, flex: 1 }}>
-      {ilan.senkron === 'bekliyor' ? <Text style={[styles.cip, { backgroundColor: '#FEE2E2', color: '#B91C1C' }]}>Gönderilmeyi bekliyor</Text> : null}
+      {ilan.senkron === 'bekliyor' ? <Text style={[styles.cip, { backgroundColor: '#FEE2E2', color: '#B91C1C' }]}>{ilan.denemeSayisi ? `Gönderilemedi · ${ilan.denemeSayisi} deneme` : 'Gönderilmeyi bekliyor'}</Text> : null}
+      {ilan.senkron === 'reddedildi' ? <Text style={[styles.cip, { backgroundColor: '#FEE2E2', color: '#B91C1C' }]}>Sunucu kabul etmedi</Text> : null}
       {oneriSayisi > 0 ? (
         <Pressable onPress={onPress} accessibilityRole="button">
           <Text style={[styles.cip, { backgroundColor: colors.amberLight, color: '#92400E' }]}>{oneriSayisi} olası eşleşme ›</Text>
@@ -33,10 +35,8 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
   async function simdiGonder() {
     const sonuc = await kuyruguIsle();
     if (sonuc.atlandi) setMesaj('Gönderim zaten sürüyor.');
-    else if (sonuc.hata === 'cevrimdisi') setMesaj('İnternet yok. Bağlantı gelince otomatik gönderilecek.');
-    else if (sonuc.hata === 'sunucu-yok') setMesaj('Sunucu henüz bağlı değil, ilanlar telefonda güvende.');
-    else if (sonuc.hata) setMesaj(`Gönderilemedi: ${sonuc.hata}`);
-    else setMesaj(`${sonuc.gonderilen} ilan gönderildi.`);
+    else if (sonuc.hata) setMesaj((sonuc.gonderilen ? `${sonuc.gonderilen} ilan gönderildi. ` : '') + hataMesaji(sonuc.hata, sonuc.durum));
+    else setMesaj(sonuc.gonderilen ? `${sonuc.gonderilen} ilan gönderildi.` : 'Gönderilecek ilan yok.');
   }
 
   return (
@@ -47,7 +47,7 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
         <View style={styles.banner}>
           <Text style={styles.bannerYazi}>
             {!cevrimici ? 'Çevrimdışısın · ' : ''}
-            {bekleyen} ilan gönderilmeyi bekliyor
+            {bekleyen > 0 ? `${bekleyen} ilan gönderilmeyi bekliyor` : 'Yeni ilanlar telefona kaydedilir'}
           </Text>
           {bekleyen > 0 ? <Pressable onPress={simdiGonder}><Text style={styles.bannerLink}>Şimdi dene</Text></Pressable> : null}
         </View>
