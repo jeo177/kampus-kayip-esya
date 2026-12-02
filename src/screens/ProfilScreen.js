@@ -9,6 +9,7 @@ import { ornekIlanlariUret } from '../data/ornekIlanlar';
 import { hataMesaji, sunucuHazirMi } from '../data/api';
 import { eslesmeVerileriniSil } from '../eslestirme/eslestirmeDeposu';
 import { sonMesajZamaniniSil, sunucuyuYenile } from '../data/senkron';
+import { KAMPUS } from '../data/sabitler';
 
 function Satir({ ikon, renk = colors.navy, baslik, alt, sag, onPress, tehlike }) {
   const icerik = (
@@ -45,7 +46,7 @@ export default function ProfilScreen({ ilanlar }) {
     const s = await sunucuyuYenile();
     setEsitleniyor(false);
     const hata = s.ilan?.hata ?? s.hata;
-    setMesaj(hata ? hataMesaji(hata, s.durum) : `Eşitlendi. Kampüste ${s.uzakIlan ?? 0} ilan var${s.yeniMesaj ? `, ${s.yeniMesaj} yeni mesajın var` : ''}.`);
+    setMesaj(hata ? hataMesaji(hata, s.durum) : `Eşitlendi. ${KAMPUS.kisa}'de ${s.uzakIlan ?? 0} ilan var${s.yeniMesaj ? `, ${s.yeniMesaj} yeni mesajın var` : ''}.`);
   }
   async function ornekYukle() {
     await ilanlarEkle(ornekIlanlariUret());
@@ -74,13 +75,14 @@ export default function ProfilScreen({ ilanlar }) {
             <Ionicons name="person" size={28} color={colors.navy} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.ad}>Kampüs kullanıcısı</Text>
+            <Text style={styles.ad}>{KAMPUS.kisa} öğrencisi</Text>
+            <Text style={styles.altYazi}>{KAMPUS.ad} · {KAMPUS.yerleske}</Text>
             <Text style={styles.altYazi}>Şifre gerekmez. Telefon numaran ve adın kimseyle paylaşılmaz.</Text>
           </View>
         </View>
 
         <View style={styles.istatistikler}>
-          {[[aktif, 'Aktif ilan'], [teslim, 'Teslim edilen'], [kampus, 'Kampüste ilan']].map(([sayi, ad]) => (
+          {[[aktif, 'Aktif ilan'], [teslim, 'Teslim edilen'], [kampus, `${KAMPUS.kisa}'de ilan`]].map(([sayi, ad]) => (
             <View key={ad} style={styles.istatistik}>
               <Text style={styles.istatistikSayi}>{sayi}</Text>
               <Text style={styles.istatistikAd}>{ad}</Text>
@@ -122,6 +124,8 @@ export default function ProfilScreen({ ilanlar }) {
 
         <Text style={styles.bolum}>Hakkında</Text>
         <View style={styles.grup}>
+          <Satir ikon="school-outline" baslik="Kapsam" alt={`Uygulama yalnızca ${KAMPUS.ad} yerleşkesi için hazırlandı; bina listesi ve eşleştirme bu yerleşkeye göre çalışır.`} />
+          <View style={styles.ayirici} />
           <Satir ikon="shield-checkmark-outline" baslik="Gizlilik" alt="Eşleştirmede yalnızca açıklama, bina, zaman ve kategori kullanılır. Fotoğrafı yalnızca eşleştiğin kişi görür." />
           <View style={styles.ayirici} />
           <Satir ikon="information-circle-outline" baslik="Sürüm" sag={<Text style={styles.surum}>{Constants.expoConfig?.version ?? '-'}</Text>} />

@@ -2,7 +2,7 @@
 
 # Kampüs Kayıp Eşya
 
-Kampüste kaybolan eşyayı, onu bulan kişiyle buluşturan mobil uygulama.
+Muş Alparslan Üniversitesi yerleşkesinde kaybolan eşyayı, onu bulan kişiyle buluşturan mobil uygulama.
 
 ![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-1E3A8A?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-1E3A8A?logo=react&logoColor=white)
@@ -25,7 +25,11 @@ Kampüste bir şey kaybettiğimizde genelde aynı yolu izliyoruz: önce son bulu
 
 Bu uygulama o boşluğu kapatmak için yazıldı. Kaybeden kişi eşyasını birkaç kelimeyle anlatıyor, bulan kişi fotoğrafını çekip nerede bulduğunu işaretliyor. Uygulama iki ilanı açıklama, bina ve zamana göre karşılaştırıyor ve benzer olanları yüzdesiyle birlikte öneriyor. Kullanıcı öneriyi onaylarsa karşı tarafla telefon numarası paylaşmadan yazışıyor, eşya binanın güvenlik masasında teslim ediliyor. Teslimden sonra iki ilan da yayından kalkıyor.
 
-Uygulama tek bir kampüs için tasarlandı ve tamamen Türkçe.
+## Kapsam
+
+Uygulama yalnızca **Muş Alparslan Üniversitesi (MAÜ)** öğrencileri ve çalışanları için hazırlandı. Bina listesi MAÜ Külliye Yerleşkesi'ndeki fakülte ve birimlerden oluşuyor (Merkez Kütüphane, Mühendislik-Mimarlık, Fen-Edebiyat, Eğitim, İktisadi ve İdari Bilimler, Sağlık Bilimleri, Merkez Yemekhane, Rektörlük, Spor Salonu, KYK Öğrenci Yurdu); ayrı yerleşkedeki İslami İlimler Fakültesi de listede. Eşleştirmedeki konum puanı bu binalar arasındaki mesafeye göre hesaplandığı için uygulama başka bir kampüste anlamlı sonuç vermez. Bu bilinçli bir tercih: tek bir yerleşkeye odaklanınca ilanlar alakasız sonuçlarla dolmuyor ve teslim noktaları herkesin bildiği yerler oluyor.
+
+Şu an kullanıcı doğrulaması yok; uygulama MAÜ için tanıtılıyor ama bağlantısını bilen herkes kurabiliyor. Okul e-postasıyla (`@alparslan.edu.tr`) doğrulama ileride eklenebilir.
 
 ## Neler yapabiliyor?
 
@@ -171,7 +175,8 @@ raporlar/               haftalık raporlar
 ## Bilinen eksikler
 
 - Bildirim (push) yok. Yeni eşleşme ve mesajlar uygulama açıkken 10 saniyede bir kontrol ediliyor.
-- Bina konumları yaklaşık değerler; gerçek kampüs planına göre güncellenmeli.
+- Bina konumları yaklaşık değerler; MAÜ yerleşke planına göre güncellenmeli.
+- Okul e-postasıyla doğrulama yok; uygulamayı MAÜ dışından biri de kurabilir.
 - Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
 - Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.
 
@@ -184,6 +189,7 @@ Bu depo, **Mobil Uygulama Geliştirme** dersinin 6 haftalık final projesidir.
 | Öğrenci | JİHAT ORUÇ · 231903020 |
 | Paket adı | `com.jihatoruc.kampuskayipesya` |
 | Tasarım | [Figma ekran akışı](https://www.figma.com/design/iJAONnfhuE6SHnUwS7a0wy) |
+| Kapsam | Muş Alparslan Üniversitesi |
 | Kişisel kısıt | Kamera ve internetsiz çalışma (ayrıntılar yukarıda) |
 
 | Hafta | Konu | Durum |

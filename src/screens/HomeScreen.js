@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, golge, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
 import EslesmeKarti, { IlanFoto, zamanYazi } from '../components/EslesmeKarti';
-import { binaAdi } from '../data/sabitler';
+import { binaAdi, KAMPUS } from '../data/sabitler';
 
 function Sayac({ ikon, sayi, ad, onPress }) {
   return (
@@ -41,7 +41,7 @@ export default function HomeScreen({ ilanlar, tumOneriler, okunmamisToplam, onSe
 
   return (
     <View style={styles.container}>
-      <Baslik baslik="Merhaba" alt="Bugün kampüste ne oldu?">
+      <Baslik baslik="Merhaba" alt={`${KAMPUS.ad} · bugün kampüste ne oldu?`}>
         <View style={styles.sayaclar}>
           <Sayac ikon="albums" sayi={aktifler.length} ad="Aktif ilan" onPress={() => onSekme('ilanlarim')} />
           <Sayac ikon="git-compare" sayi={tumOneriler.length} ad="Eşleşme" onPress={() => onSekme('ilanlarim')} />

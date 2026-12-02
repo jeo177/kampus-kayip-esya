@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme';
+import { KAMPUS } from '../data/sabitler';
 
 // Açılış ekranı: logo yumuşakça belirir, kısa bir an görünür, sonra ekran solarak ana sayfaya geçer.
 // Toplam ~1,1 sn: marka görünsün ama kullanıcı beklemesin (eski sürüm 2 sn'lik yükleme çubuğuydu).
@@ -37,6 +38,10 @@ export default function SplashScreen({ onFinish }) {
       <Animated.View style={{ opacity: giris, transform: [{ translateY: kayma }], alignItems: 'center' }}>
         <Text style={styles.title}>Kampüs Kayıp Eşya</Text>
         <Text style={styles.subtitle}>Kaybettin mi, buldun mu? Gerisini biz eşleştirelim.</Text>
+        <View style={styles.kampus}>
+          <Ionicons name="school" size={14} color={colors.amber} />
+          <Text style={styles.kampusYazi}>{KAMPUS.ad}</Text>
+        </View>
       </Animated.View>
     </Animated.View>
   );
@@ -50,4 +55,6 @@ const styles = StyleSheet.create({
   rozet: { position: 'absolute', right: -6, bottom: -6, width: 30, height: 30, borderRadius: 15, backgroundColor: colors.green, borderWidth: 3, borderColor: colors.navy, alignItems: 'center', justifyContent: 'center' },
   title: { fontSize: 26, fontWeight: '800', color: colors.white, textAlign: 'center', letterSpacing: -0.3 },
   subtitle: { fontSize: 14, color: colors.subtitle, textAlign: 'center', marginTop: 8, lineHeight: 20 },
+  kampus: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 99, backgroundColor: 'rgba(255,255,255,0.08)' },
+  kampusYazi: { fontSize: 12, color: colors.white, fontWeight: '600' },
 });
