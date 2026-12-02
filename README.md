@@ -250,7 +250,7 @@ Seçim gerekçesi ve Firebase / REST / yerel veritabanı karşılaştırması: [
 | --- | --- | --- |
 | id | uuid PK | |
 | yerel_id | text unique | |
-| eslesme | text | `kayipId|bulunanId` |
+| eslesme | text | `kayipId` + `\|` + `bulunanId` |
 | kayip_id, bulunan_id | text | |
 | gonderen | uuid | `auth.uid()` |
 | metin | text | 1–500 karakter; teslim için özel işaret |
