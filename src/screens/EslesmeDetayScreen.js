@@ -90,7 +90,11 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi }) {
             ikon="time-outline"
             ad="Zaman"
             deger={p.zaman}
-            aciklama={sonuc.farkSaat ? `Kaybedildikten yaklaşık ${sonuc.farkSaat} saat sonra bulunmuş` : 'Aynı zaman aralığında'}
+            aciklama={
+              p.zaman >= 1 ? 'Aynı zaman aralığında'
+                : sonuc.farkSaat ? `Kaybedildikten yaklaşık ${sonuc.farkSaat} saat sonra bulunmuş`
+                  : 'Kaybedildikten kısa süre sonra bulunmuş'
+            }
           />
           <Parca
             ikon="pricetag-outline"

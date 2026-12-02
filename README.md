@@ -1,356 +1,206 @@
+<div align="center">
+
 # Kampüs Kayıp Eşya
 
-**Kampüste kaybedilen ve bulunan eşyaları otomatik eşleştiren, iki tarafı uygulama içinden buluşturan Türkçe mobil uygulama.**
+Kampüste kaybolan eşyayı, onu bulan kişiyle buluşturan mobil uygulama.
 
-Eşyasını kaybeden öğrenci binaların güvenlik birimlerini tek tek arar; eşyayı bulan kişi ise kime teslim edeceğini bilmediği için genelde bırakır ya da hiç bildirmez. Kampüs Kayıp Eşya iki tarafın ilanını **açıklama, bina ve zamana göre karşılaştırır**, olası eşleşmeyi **yüzdeyle ve gerekçesiyle** gösterir, onaylanınca **telefon numarası paylaşmadan mesajlaşmayı** ve **güvenlik masasında teslimi** sağlar. Eşya sahibine ulaşınca ilan kapanır.
+![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-1E3A8A?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React_Native-0.88-1E3A8A?logo=react&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-16A34A?logo=supabase&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-F59E0B)
+![Sürüm](https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.5.0-64748B)
 
-| Alan | Değer |
-| --- | --- |
-| Öğrenci | JİHAT ORUÇ · **231903020** |
-| Ders | Mobil Uygulama Geliştirme — Final (6 hafta) |
-| Uygulama adı | Kampüs Kayıp Eşya |
-| Depo | [github.com/jeo177/kampus-kayip-esya](https://github.com/jeo177/kampus-kayip-esya) |
-| Figma | [Wireframe ve ekran akışı](https://www.figma.com/design/iJAONnfhuE6SHnUwS7a0wy) |
-| Paket | `com.jihatoruc.kampuskayipesya` |
-| Platform | Android (öncelik) · iOS (Expo Go) · Expo SDK 58 |
-| Dil | JavaScript · React Native 0.88 · React 19 |
-| Yerel veri | AsyncStorage (offline kuyruk) |
-| Sunucu | Supabase (PostgreSQL + REST + Storage, RLS) |
-| Oturum | Anonim kullanıcı (şifre / e-posta yok) |
-| Sürüm | `0.5.0` (versionCode 5) |
-| Durum | Hafta 1–4 tamam · imzalı APK/AAB (EAS) hazır · Play iç test yüklemesi bekliyor |
+</div>
 
----
+<p align="center">
+  <img src="docs/gorseller/ekranlar/1-ana-sayfa.jpg" width="200" alt="Ana sayfa" />
+  <img src="docs/gorseller/ekranlar/3-eslesme-detayi.jpg" width="200" alt="Eşleşme detayı" />
+  <img src="docs/gorseller/ekranlar/4-sohbet.jpg" width="200" alt="Sohbet" />
+  <img src="docs/gorseller/ekranlar/2-ilanlarim.jpg" width="200" alt="İlanlarım" />
+</p>
 
-## İçindekiler
+## Proje hakkında
 
-1. [Neden](#neden)
-2. [Özellikler](#özellikler)
-3. [Ekranlar](#ekranlar)
-4. [Eşleştirme nasıl çalışır?](#eşleştirme-nasıl-çalışır)
-5. [Hızlı başlangıç](#hızlı-başlangıç)
-6. [Komutlar](#komutlar)
-7. [Proje yapısı](#proje-yapısı)
-8. [Mimari](#mimari)
-9. [Veri modeli](#veri-modeli)
-10. [Kişisel kısıt](#kişisel-kısıt)
-11. [Test ve kalite](#test-ve-kalite)
-12. [Play Console / EAS](#play-console--eas)
-13. [Dokümantasyon](#dokümantasyon)
-14. [Yol haritası](#yol-haritası)
-15. [Bilinen sınırlar](#bilinen-sınırlar)
-16. [Gizlilik ve güvenlik](#gizlilik-ve-güvenlik)
-17. [Akademik not](#akademik-not)
+Kampüste bir şey kaybettiğimizde genelde aynı yolu izliyoruz: önce son bulunduğumuz binanın güvenliğine soruyoruz, sonra bölüm sekreterliğine, en son da öğrenci gruplarına mesaj atıyoruz. Eşyayı bulan kişi ise çoğu zaman kime vereceğini bilmediği için onu bir masanın üstüne bırakıp gidiyor. İki taraf aynı kampüste olmasına rağmen birbirinden haberi olmuyor.
 
----
+Bu uygulama o boşluğu kapatmak için yazıldı. Kaybeden kişi eşyasını birkaç kelimeyle anlatıyor, bulan kişi fotoğrafını çekip nerede bulduğunu işaretliyor. Uygulama iki ilanı açıklama, bina ve zamana göre karşılaştırıyor ve benzer olanları yüzdesiyle birlikte öneriyor. Kullanıcı öneriyi onaylarsa karşı tarafla telefon numarası paylaşmadan yazışıyor, eşya binanın güvenlik masasında teslim ediliyor. Teslimden sonra iki ilan da yayından kalkıyor.
 
-## Neden
+Uygulama tek bir kampüs için tasarlandı ve tamamen Türkçe.
 
-| | Güvenlik birimini aramak / WhatsApp grubu | Kampüs Kayıp Eşya |
-| --- | --- | --- |
-| Eşleşme | Kişi tek tek sorar, mesajlar kaybolur | Sistem benzer ilanları kendisi bulur |
-| Güven | "Bu benim" demek kolay | Eşleşme yüzdesi + "neden eşleşti?" gerekçesi |
-| Yanlış eşleşme | Tekrar tekrar sorulur | "Bu değil" denen öneri bir daha gelmez |
-| İletişim | Telefon numarası paylaşılır | Uygulama içi mesaj, numara gizli |
-| Teslim | Belirsiz | Bina güvenlik masası önerilir, "teslim edildi" ile ilan kapanır |
-| İnternet yokken | Mesaj gitmez | İlan telefona yazılır, bağlantı gelince gider |
+## Neler yapabiliyor?
 
-**Tek cümlelik fark:** Elle aranan bir kayıp eşya panosu değil; **ilanları otomatik eşleştiren**, gerekçesini gösteren ve teslimi kapatan bir kampüs ağı.
+**İlan vermek**
+- "Kaybettim" ya da "Buldum" seçilip açıklama, kategori, bina ve zaman aralığı giriliyor.
+- Bulunan eşya için fotoğraf zorunlu; kamera izni verilmezse fotoğraf galeriden seçilebiliyor.
+- Anlamsız açıklamalar ("....", "aaaa") kabul edilmiyor, çünkü bu tür ilanlar hiçbir şeyle eşleşmiyor.
 
----
+**Eşleşmeleri görmek**
+- Her ilan için olası eşleşmeler yüzdeyle listeleniyor.
+- Detay ekranı eşleşmenin gerekçesini gösteriyor: ortak kelimeler, binalar arası mesafe, zaman farkı ve kategori.
+- "Hayır, bu değil" denen öneri bir daha gösterilmiyor.
 
-## Özellikler
+**Yazışmak ve teslim etmek**
+- Onaylanan eşleşme için uygulama içinden mesajlaşılıyor; numara ya da isim paylaşılmıyor.
+- Bulunan eşyanın binasındaki güvenlik masası teslim noktası olarak öneriliyor.
+- "Eşya teslim edildi" butonuyla ilan kapanıyor. Karşı tarafa bilgi mesajı gidiyor, onun ilanı da otomatik kapanıyor.
 
-### Çekirdek özellik 1 — İlan (Hafta 3)
+**İnternet olmadan çalışmak**
+- İlan, mesaj, silme ve teslim işlemleri önce telefona kaydediliyor, bağlantı gelince gönderiliyor.
+- Kampüs Wi-Fi'sinde giriş sayfası açılmadan internete çıkılamıyorsa bu durum da çevrimdışı sayılıyor.
+- Karşılaştırma telefonda yapıldığı için internet yokken de son görülen ilanlarla eşleşme önerilebiliyor.
 
-- **Kaybettim / Buldum** ilanı: açıklama, kategori, bina, zaman aralığı
-- **Kamera ile fotoğraf** (izin reddedilirse galeriden seçme); "Buldum" ilanında fotoğraf zorunlu
-- Form doğrulama: anlamsız açıklama ("....", "aaaaa") kabul edilmez
-- İlanlarım: **Aktif / Teslim edilen** sekmeleri, durum çipleri, silme onayı
+## Eşleşme puanı nasıl hesaplanıyor?
 
-### Çekirdek özellik 2 — Eşleştirme ve teslim (Hafta 4)
+Puan sunucuda değil telefonda hesaplanıyor (`src/eslestirme/benzerlik.js`). Sunucunun görevi yalnızca ilanları ve mesajları taşımak.
 
-- Telefonda çalışan Türkçe benzerlik motoru (eş anlam, ek atma, yazım hatası toleransı)
-- Konum ve zaman filtresi; "kaybedilmeden önce bulunmuş" eşya önerilmez
-- Eşleşme detayı: açıklama / konum / zaman / kategori çubukları ve ortak kelimeler
-- **"Onayla ve mesajlaş"** / **"Hayır, bu değil"**
-- Uygulama içi mesajlaşma: saatli balonlar, hazır cevaplar, okunmamış rozeti
-- **"Eşya teslim edildi"**: ilan yayından kalkar; karşı tarafın ilanı da kendiliğinden kapanır
+| Ölçüt | Ağırlık | Açıklama |
+| :-- | :-: | :-- |
+| Açıklama | %55 | Türkçe karakterler sadeleştirilir, "buldum / kaybettim" gibi eşyayı anlatmayan kelimeler ve ekler atılır. Eş anlamlılar aynı sayılır (mouse = fare, kara = siyah, bluetooth = kablosuz). Küçük yazım hataları harf üçlüleriyle tolere edilir. |
+| Konum | %15 | Aynı bina tam puan alır; binalar arası mesafe arttıkça puan düşer. |
+| Zaman | %15 | Eşya kaybolduktan kısa süre sonra bulunduysa puan yüksek, günler geçtikçe düşük. |
+| Kategori | %15 | Aynı kategori tam puan. |
 
-### Sunucu ve offline
+Toplam puan %50'yi geçen ilanlar öneri olarak gösteriliyor. İki kural öneriyi her durumda engelliyor: açıklamalar birbirine hiç benzemiyorsa ya da eşya, kaybolduğu saatten önce bulunmuş görünüyorsa. Fotoğraflar puana katılmıyor; kullanıcı fotoğrafa bakarak kararı kendisi veriyor.
 
-- Supabase: ilanlar ve fotoğraflar sunucuya gider, başkalarının ilanları çekilir, mesajlar karşı telefona ulaşır
-- 10 sn'de bir eşitleme (uygulama öndeyken); ilan kaydedilince hemen gönderim
-- Offline kuyruk: ilan, mesaj, silme ve teslim işlemleri internet gelince gönderilir
-- Anlamlı hata mesajları (çevrimdışı, sunucuya ulaşılamadı, zaman aşımı, sunucu reddi)
+## Teknik yapı
 
-### Arayüz
+| Katman | Kullanılan |
+| :-- | :-- |
+| Uygulama | React Native 0.88, React 19, Expo SDK 58 (JavaScript) |
+| Arayüz | Kendi bileşenleri, Ionicons, safe area desteği |
+| Telefonda veri | AsyncStorage (ilanlar, kararlar, mesajlar ve bekleyen işlemler) |
+| Bağlantı takibi | `@react-native-community/netinfo` |
+| Kamera / dosya | `expo-image-picker`, `expo-file-system` |
+| Sunucu | Supabase: anonim oturum, PostgreSQL (REST), fotoğraf deposu, satır düzeyi güvenlik (RLS) |
+| Derleme | EAS Build (imzalı APK ve AAB) |
 
-- Ionicons sekme ikonları, safe area (çentik ve gezinme çubuğu), ~1 sn açılış animasyonu
-- Kayıp = turuncu büyüteç, bulundu = yeşil çanta: her ekranda aynı renk ve ikon
-- Boş ekranlarda yönlendirici açıklama, Android geri tuşu, hata sınırı (çökme yerine kurtarma ekranı)
+```mermaid
+flowchart TD
+    A[Ekranlar] --> B[useEslesmeler<br/>öneri, sohbet, okunmamış]
+    B --> C[(Telefon deposu<br/>AsyncStorage)]
+    C --> D[Eşitleme<br/>10 sn'de bir veya bağlantı gelince]
+    D -->|ilan, fotoğraf, mesaj, teslim| E[api.js]
+    E --> F[(Supabase<br/>Auth · PostgreSQL · Storage)]
+    F -->|başkalarının ilanları, yeni mesajlar| D
+```
 
----
+Eşitleme sırası şöyle: önce telefonda bekleyen ilanlar (fotoğraflarıyla) gönderiliyor, sonra silme ve teslim işlemleri, sonra bekleyen mesajlar. Ardından diğer kullanıcıların aktif ilanları ve yeni mesajlar çekiliyor. Herhangi bir adım hata verirse uygulama çökmüyor; işlem telefonda bekliyor ve kullanıcıya ne olduğu Türkçe bir mesajla söyleniyor.
 
-## Ekranlar
+Mimari karşılaştırması (Firebase, REST API, yerel veritabanı) ve veri modelinin gerekçesi [docs/hafta2-mimari.md](docs/hafta2-mimari.md) dosyasında.
 
-| # | Ekran | Ne işe yarar |
-| --- | --- | --- |
-| 1 | Açılış | Logo animasyonu (~1 sn) |
-| 2 | Ana Sayfa | Özet sayaçlar, Kaybettim / Buldum, en iyi eşleşmeler, son ilanlar |
-| 3 | Yeni ilan | Fotoğraf (kamera/galeri), açıklama, kategori, bina, zaman |
-| 4 | İlanlarım | Aktif / Teslim edilen, eşleşmeler, teslim edildi, sil |
-| 5 | Olası eşleşmeler | Bir ilanın önerileri: İncele / Bu değil |
-| 6 | Eşleşme detayı | Yüzde, "neden eşleşti?", Onayla ve mesajlaş |
-| 7 | Sohbet | Teslim noktası, mesajlar, "Eşya teslim edildi" |
-| 8 | Mesajlar | Sohbet listesi, okunmamış sayısı |
-| 9 | Profil | İstatistikler, sunucu eşitleme, örnek ilanlar, verileri sil |
+## Veritabanı ve güvenlik
 
-Ekran görüntüleri: [docs/gorseller/](docs/gorseller/) · Figma akışı: [wireframe-akis.png](docs/gorseller/wireframe-akis.png)
+Sunucuda iki tablo ve bir fotoğraf deposu var. Şemanın tamamı [supabase/sema.sql](supabase/sema.sql) dosyasında.
 
----
+- **ilanlar:** tür (kayıp / bulundu), açıklama, kategori, bina, zaman aralığı, fotoğraf adresi, durum (aktif / teslim edildi). Telefonda üretilen kimlik benzersiz tutulduğu için aynı ilan iki kez gönderilirse kopya oluşmuyor.
+- **mesajlar:** hangi eşleşmeye ait olduğu, gönderen ve metin.
+- **fotograflar:** herkes okuyabiliyor, ama her kullanıcı yalnızca kendi klasörüne yükleyip silebiliyor.
 
-## Eşleştirme nasıl çalışır?
+Kullanıcıdan ad, e-posta, telefon ya da şifre istenmiyor. Her telefon sunucuya anonim bir kullanıcı olarak bağlanıyor. Uygulamanın içindeki Supabase anahtarı zaten herkese açık olacak türden; verileri koruyan sunucudaki kurallar:
 
-Puan telefonda hesaplanır (`src/eslestirme/benzerlik.js`); sunucu yalnızca ilanları taşır.
+- Herkes yalnızca kendi ilanını ekleyebiliyor, değiştirebiliyor ve silebiliyor.
+- Bir sohbeti yalnızca o eşleşmedeki iki ilanın sahipleri okuyup yazabiliyor.
+- Fotoğrafsız "Buldum" ilanını sunucu da reddediyor.
 
-| Parça | Ağırlık | Ölçüm |
-| --- | --- | --- |
-| Açıklama | %55 | Türkçe sadeleştirme, durak kelime atma, ek kesme, eş anlam (mouse = fare, kara = siyah), trigram ile yazım hatası toleransı |
-| Konum | %15 | Aynı bina tam puan; binalar arası mesafe arttıkça düşer |
-| Zaman | %15 | Kaybedildikten hemen sonra bulunduysa tam puan; günler geçtikçe düşer |
-| Kategori | %15 | Aynı kategori tam puan |
+`.env`, imza anahtarı ve benzeri dosyalar Git'e eklenmiyor.
 
-- Toplam **%50 ve üzeri** öneri olarak gösterilir.
-- Açıklamalar hiç benzemiyorsa (metin < %30) veya eşya kaybolmadan önce bulunmuşsa önerilmez.
-- Fotoğraflar puana katılmaz; kullanıcı fotoğrafa bakıp kendisi onaylar.
+## Kurulum
 
----
-
-## Hızlı başlangıç
-
-### Gereksinimler
-
-- Node.js 20+ ve npm
-- Telefonda **Expo Go** (SDK 58) ya da imzalı APK
-- (İsteğe bağlı) Supabase projesi
-
-### Kurulum
+Gerekenler: Node.js 20 veya üstü, telefonda Expo Go (SDK 58).
 
 ```bash
 git clone https://github.com/jeo177/kampus-kayip-esya.git
 cd kampus-kayip-esya
 npm install
+npx expo start
 ```
 
-Sunucu için proje köküne `.env` (Git'e girmez):
+Terminalde çıkan QR kodu Expo Go ile okutmak yeterli. Telefon ile bilgisayar aynı ağda değilse `npx expo start --tunnel` kullanılabilir.
+
+Sunucuya bağlanmak için proje klasörüne bir `.env` dosyası eklenmeli:
 
 ```bash
-EXPO_PUBLIC_SUPABASE_URL=https://<proje>.supabase.co
+EXPO_PUBLIC_SUPABASE_URL=https://<proje-adresi>.supabase.co
 EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable anahtar>
 ```
 
-Veritabanı: Supabase → SQL Editor → [supabase/sema.sql](supabase/sema.sql) çalıştır → Authentication → "Allow anonymous sign-ins" aç.
+Supabase tarafında `supabase/sema.sql` dosyası SQL Editor'de çalıştırılıyor ve Authentication ayarlarından anonim giriş açılıyor. `.env` dosyası yoksa uygulama yine açılır, ilanlar yalnızca telefonda tutulur.
+
+Sunucu kurmadan denemek isteyenler için Profil ekranında "Örnek ilanları yükle" seçeneği var. Örnek ilanlar ekranda ayrıca işaretleniyor.
+
+### İmzalı sürüm
 
 ```bash
-npx expo start           # QR kodu Expo Go ile okut
-npx expo start --tunnel  # telefon ve bilgisayar aynı ağda değilse
+npx eas-cli build -p android --profile preview      # telefona kurulabilen APK
+npx eas-cli build -p android --profile production   # Play Store için AAB
 ```
 
-`.env` yoksa uygulama yine çalışır; ilanlar telefonda kalır ("sunucu bağlı değil").
+İmza anahtarı EAS üzerinde tutuluyor. Adımlar ve karşılaşılan sorunlar [docs/imzalama-notu.md](docs/imzalama-notu.md) dosyasında.
 
----
+## Testler
 
-## Komutlar
-
-| Komut | Açıklama |
-| --- | --- |
-| `npm start` | Expo geliştirme sunucusu |
-| `npm run web` | Tarayıcıda önizleme |
-| `npm test` | 25 birim testi (benzerlik, veri yarışı, sunucu senaryoları) |
-| `npm run sahte-sunucu` | Supabase olmadan denemek için yerel sahte sunucu (`ok`, `hata500`, `ret400`, `yavas`) |
-| `node --env-file=.env scripts/sunucu-dogrula.mjs` | Gerçek sunucuda uçtan uca 12 kontrol (iki telefon + ilgisiz kişi) |
-| `npx eas-cli build -p android --profile preview` | İmzalı APK (telefona kurulur) |
-| `npx eas-cli build -p android --profile production` | İmzalı AAB (Play Store) |
-
----
-
-## Proje yapısı
-
-```
-App.js                    giriş: safe area, sekmeler, ekran yığını, 10 sn eşitleme
-src/
-  screens/                Splash, Home, IlanOlustur, Ilanlarim, Eslesmeler,
-                          EslesmeDetay, Sohbet, Mesajlar, Profil
-  components/             Baslik, TabBar, EslesmeKarti, Secici, BosDurum, HataSiniri
-  data/
-    ilanRepository.js     yerel ilan deposu, doğrulama, teslim/silme
-    senkron.js            offline kuyruk ve sunucu eşitlemesi
-    api.js                Supabase REST: oturum, ilan, fotoğraf, mesaj, hata kodları
-    uzakDepo.js           başkalarının ilanları + silme/teslim kuyrukları
-    fotoKaydet.js         fotoğrafı kalıcı klasöre kopyalama ve yükleme
-    siraliYazma.js        yazma sırası (veri yarışı düzeltmesi)
-    sabitler.js           binalar, kategoriler, zaman aralıkları
-  eslestirme/
-    benzerlik.js          Türkçe benzerlik motoru ve eşleşme puanı
-    useEslesmeler.js      önerileri, sohbetleri ve okunmamışları hesaplayan hook
-    eslestirmeDeposu.js   kararlar, mesajlar, okundu bilgisi
-  theme.js                renkler, kart gölgesi, kayıp/bulundu kimliği
-supabase/sema.sql         tablolar, RLS kuralları, fotoğraf deposu
-scripts/                  sahte sunucu, gerçek sunucu doğrulama
-tests/                    node --test birim testleri
-docs/                     haftalık belgeler, AI günlüğü, AI hataları, görseller
-raporlar/                 haftalık PDF raporlar (+ HTML kaynak)
+```bash
+npm test
 ```
 
----
+25 birim testi var. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
-## Mimari
+Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme verisini sonunda siliyor):
 
-```
-Ekranlar (React Native)
-   │  useEslesmeler (öneri, sohbet, okunmamış)
-   ▼
-Yerel depo (AsyncStorage) ── siraliYazici: yazmalar sırayla
-   │  ilanlar · kararlar · mesajlar · uzak ilanlar · kuyruklar
-   ▼
-senkron.js ── NetInfo (çevrimiçi mi?) ── 10 sn / bağlantı gelince
-   │  1) bekleyen ilanlar (+ fotoğraf)  2) silme / teslim kuyruğu
-   │  3) bekleyen mesajlar  4) başkalarının ilanları  5) yeni mesajlar
-   ▼
-api.js (fetch + anonim oturum + hata kodları)
-   ▼
-Supabase: Auth (anonim) · PostgREST (ilanlar, mesajlar) · Storage (fotograflar) · RLS
+```bash
+node --env-file=.env scripts/sunucu-dogrula.mjs
 ```
 
-Seçim gerekçesi ve Firebase / REST / yerel veritabanı karşılaştırması: [docs/hafta2-mimari.md](docs/hafta2-mimari.md)
+Sunucu olmadan hata durumlarını görmek için `npm run sahte-sunucu` komutu `ok`, `hata500`, `ret400` ve `yavas` modlarında çalıştırılabilir.
 
----
+## Klasör yapısı
 
-## Veri modeli
+```
+App.js                  uygulamanın girişi: sekmeler, ekran geçişleri, eşitleme
+src/screens/            ekranlar (ana sayfa, ilan formu, ilanlarım, eşleşmeler, sohbet, profil)
+src/components/         ortak bileşenler (başlık, sekme çubuğu, eşleşme kartı, seçiciler)
+src/data/               telefondaki depo, eşitleme, sunucu bağlantısı, fotoğraf işlemleri
+src/eslestirme/         benzerlik motoru ve eşleşme durumları
+supabase/               veritabanı şeması ve güvenlik kuralları
+tests/                  birim testleri
+scripts/                sahte sunucu ve sunucu doğrulama
+docs/                   tasarım ve mimari belgeleri, AI günlüğü, ekran görüntüleri
+raporlar/               haftalık raporlar
+```
 
-### Sunucu: `ilanlar`
+## Bilinen eksikler
 
-| Alan | Tip | Not |
-| --- | --- | --- |
-| id | uuid PK | |
-| yerel_id | text unique | telefonda üretilen id; tekrar gönderim 409 |
-| sahip | uuid | `auth.uid()` |
-| tur | text | `kayip` \| `bulundu` |
-| aciklama | text | 5–300 karakter |
-| kategori, bina_id | text | |
-| zaman_baslangic, zaman_bitis | timestamptz | |
-| foto_url | text? | "bulundu" ise zorunlu |
-| durum | text | `aktif` \| `teslim-edildi` |
-| olusturma | timestamptz | |
+- Bildirim (push) yok. Yeni eşleşme ve mesajlar uygulama açıkken 10 saniyede bir kontrol ediliyor.
+- Bina konumları yaklaşık değerler; gerçek kampüs planına göre güncellenmeli.
+- Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
+- Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.
 
-### Sunucu: `mesajlar`
+## Ders kapsamında
 
-| Alan | Tip | Not |
-| --- | --- | --- |
-| id | uuid PK | |
-| yerel_id | text unique | |
-| eslesme | text | `kayipId` + `\|` + `bulunanId` |
-| kayip_id, bulunan_id | text | |
-| gonderen | uuid | `auth.uid()` |
-| metin | text | 1–500 karakter; teslim için özel işaret |
-| olusturma | timestamptz | |
+Bu depo, **Mobil Uygulama Geliştirme** dersinin 6 haftalık final projesidir.
 
-### Sunucu: `fotograflar` (Storage)
+| | |
+| :-- | :-- |
+| Öğrenci | JİHAT ORUÇ · 231903020 |
+| Paket adı | `com.jihatoruc.kampuskayipesya` |
+| Tasarım | [Figma ekran akışı](https://www.figma.com/design/iJAONnfhuE6SHnUwS7a0wy) |
+| Kişisel kısıt | Kamera ve internetsiz çalışma (ayrıntılar yukarıda) |
 
-Herkese açık okunur; her kullanıcı yalnızca kendi klasörüne (`<kullanıcı id>/`) yazar ve siler.
+| Hafta | Konu | Durum |
+| :-: | :-- | :-- |
+| 1 | Problem, kullanıcılar, fikir, Git deposu | Tamamlandı |
+| 2 | Ekran akışı, mimari, rakip incelemesi, açılış ekranı | Tamamlandı |
+| 3 | İlan verme, kamera, internetsiz kayıt, imzalı sürüm | Tamamlandı, Play iç test yüklemesi bekliyor |
+| 4 | Eşleştirme, mesajlaşma, teslim, hata yönetimi, AI kodunu sorgulama | Tamamlandı |
+| 5 | Test planı, mağaza sayfası, gizlilik politikası | Planlandı |
+| 6 | Kod dondurma, final paketi, sunum | Planlandı |
 
-### Telefon (AsyncStorage)
+Belgeler:
 
-| Anahtar | İçerik |
-| --- | --- |
-| `ilanlar:v1` | kendi ilanlar (+ `senkron`: bekliyor / gönderildi / reddedildi) |
-| `uzak-ilanlar:v1` | başkalarının aktif ilanları (offline eşleştirme için) |
-| `eslesme-kararlari:v1` | onaylandı / reddedildi |
-| `eslesme-mesajlari:v1` | sohbetler |
-| `okunan-sohbetler:v1` | okunmamış rozeti |
-| `silinecek-ilanlar:v1`, `teslim-edilecek-ilanlar:v1` | offline işlem kuyrukları |
-| `sunucu-oturumu:v1` | anonim oturum (token + yenileme) |
+- [Personalar ve fikir tablosu](docs/hafta1-personalar-fikir.md)
+- [Mimari ve veri modeli](docs/hafta2-mimari.md)
+- [AI günlüğü](docs/ai-gunlugu.md) ve [AI'ın yaptığı hatalar](docs/ai-hatalari.md)
+- [İmzalama notları](docs/imzalama-notu.md)
+- Haftalık raporlar: [Hafta 1](raporlar/Hafta1-Rapor.pdf) · [Hafta 2](raporlar/Hafta2-Rapor.pdf) · [Hafta 3](raporlar/Hafta3-Rapor.pdf)
 
----
-
-## Kişisel kısıt
-
-Uygulama **kamera** ve **offline çalışma** yeteneklerini gerçekten kullanır:
-
-- **Kamera:** "Buldum" ilanında eşyanın fotoğrafı kameradan çekilir (`expo-image-picker`). İzin reddedilirse uygulama çökmez, galeriye yönlendirir. Fotoğraf geçici önbellekten kalıcı klasöre kopyalanır.
-- **Offline:** İlan, mesaj, silme ve teslim işlemleri önce telefona yazılır; NetInfo bağlantıyı algılayınca kuyruk gönderilir. Kampüs Wi-Fi'sinin giriş sayfası (`isInternetReachable = false`) da çevrimdışı sayılır. Eşleştirme telefonda yapıldığı için internet yokken de son görülen ilanlarla çalışır.
-
-Kanıt: [h4-offline-kayit.jpg](docs/gorseller/h4-offline-kayit.jpg) · [h4-sunucuya-ulasilamadi.png](docs/gorseller/h4-sunucuya-ulasilamadi.png) · [h4-baglanti-gelince-gonderildi.jpg](docs/gorseller/h4-baglanti-gelince-gonderildi.jpg)
-
----
-
-## Test ve kalite
-
-- `npm test` → **25 test**: Türkçe benzerlik (eş anlam, ek, zaman filtresi), yazma yarışı, iki telefon arası ilan/fotoğraf/mesaj, RLS (ilgisiz kişi göremez/yazamaz), teslim, oturum yenileme yarışı, 500/400/ulaşılamayan sunucu
-- `scripts/sunucu-dogrula.mjs` → gerçek Supabase'de 12 uçtan uca kontrol
-- Tarayıcıda iki "telefon" (localhost + 127.0.0.1) ile gerçek sunucu üzerinden eşleşme ve iki yönlü mesaj
-- AI'ın yazdığı koddaki hatalar ve düzeltmeleri: [docs/ai-hatalari.md](docs/ai-hatalari.md)
-
----
-
-## Play Console / EAS
-
-| Adım | Durum |
-| --- | --- |
-| `android.package` = `com.jihatoruc.kampuskayipesya` | Hazır |
-| `eas.json` preview → APK, production → AAB | Hazır |
-| Keystore | EAS bulutunda oluşturuldu; Git'te değil |
-| İmzalı AAB / APK | Başarılı (0.4.0 → 0.5.0) · ayrıntı [docs/imzalama-notu.md](docs/imzalama-notu.md) |
-| Play iç test yüklemesi + ekran görüntüsü | Bekliyor |
-
----
-
-## Dokümantasyon
-
-| Belge | İçerik |
-| --- | --- |
-| [docs/hafta1-personalar-fikir.md](docs/hafta1-personalar-fikir.md) · [PDF](raporlar/Hafta1-Rapor.pdf) | Problem, 3 persona, 20 fikir tablosu, kısıt planı |
-| [docs/hafta2-mimari.md](docs/hafta2-mimari.md) · [PDF](raporlar/Hafta2-Rapor.pdf) | Wireframe, rakip incelemesi, 3 mimari karşılaştırması, veri modeli |
-| [PDF](raporlar/Hafta3-Rapor.pdf) | Çekirdek özellik 1 + kısıt prototipi (taslak) |
-| [docs/ai-gunlugu.md](docs/ai-gunlugu.md) | AI günlüğü (eski satırlar silinmez) |
-| [docs/ai-hatalari.md](docs/ai-hatalari.md) | AI kodunda bulunan hatalar: önce/sonra, commit |
-| [docs/imzalama-notu.md](docs/imzalama-notu.md) | EAS imzalama adımları ve sorunlar |
-| [supabase/sema.sql](supabase/sema.sql) | Veritabanı ve güvenlik kuralları |
-| [docs/gorseller/](docs/gorseller/) | Ekran kanıtları |
-
----
-
-## Yol haritası
-
-| Hafta | Hedef | Durum |
-| --- | --- | --- |
-| 1 | Problem, persona, fikir, Git | Tamam |
-| 2 | Wireframe, mimari, rakip, açılış ekranı | Tamam |
-| 3 | Çekirdek özellik 1 (ilan + kamera) + offline kısıt + imzalı sürüm | Kod ve imzalı APK/AAB tamam · **Play iç test açık** |
-| 4 | Çekirdek özellik 2 (eşleştirme, mesaj, teslim) + AI kod sorgulama + hata yönetimi | Tamam |
-| 5 | Test planı, mağaza sayfası, gizlilik politikası, ASO | Planlı |
-| 6 | Kod donması, final paket, savunma | Planlı |
-
----
-
-## Bilinen sınırlar
-
-- Push bildirim yok; yeni eşleşme ve mesajlar uygulama açıkken 10 sn'de bir gelir.
-- Bina koordinatları yaklaşık; gerçek kampüs planıyla güncellenmeli.
-- Eşleştirme kural tabanlı; fotoğraf benzerliği ve yapay zekâ ile metin karşılaştırma ileride eklenebilir.
-- Anonim oturum telefona bağlıdır; uygulama silinirse eski ilanların sahipliği kaybolur.
-
----
-
-## Gizlilik ve güvenlik
-
-- Ad, e-posta, telefon numarası istenmez ve paylaşılmaz; iletişim uygulama içi mesajla.
-- Uygulamadaki Supabase anahtarı herkese açık türdendir; verileri sunucudaki **RLS** kuralları korur ([supabase/sema.sql](supabase/sema.sql)).
-- `.env`, keystore ve kimlik bilgileri Git'e girmez (`.gitignore`).
-
----
-
-## Akademik not
-
-Bu proje Mobil Uygulama Geliştirme dersi final projesi olarak 6 haftada geliştirilmektedir. Kodlamada AI aracı (Claude) kullanılmıştır; her kullanım ve AI'ın hatalı çıktıları [AI günlüğünde](docs/ai-gunlugu.md) ve [AI hataları](docs/ai-hatalari.md) belgesinde kayıtlıdır.
+Geliştirme sırasında yapay zekâ desteği alındı. Ders kuralı gereği her kullanım, alınan çıktı ve üzerinde yapılan değişiklik AI günlüğüne kaydedildi.
