@@ -200,7 +200,7 @@ Belgeler:
 - [Personalar ve fikir tablosu](docs/hafta1-personalar-fikir.md)
 - [Mimari ve veri modeli](docs/hafta2-mimari.md)
 - [AI günlüğü](docs/ai-gunlugu.md) ve [AI'ın yaptığı hatalar](docs/ai-hatalari.md)
-- [İmzalama notları](docs/imzalama-notu.md)
+- [İmzalama notları](docs/imzalama-notu.md) ve [Play Console iç test planı](docs/play-console-plani.md)
 - Haftalık raporlar: [Hafta 1](raporlar/Hafta1-Rapor.pdf) · [Hafta 2](raporlar/Hafta2-Rapor.pdf) · [Hafta 3](raporlar/Hafta3-Rapor.pdf)
 
 Geliştirme sırasında yapay zekâ desteği alındı. Ders kuralı gereği her kullanım, alınan çıktı ve üzerinde yapılan değişiklik AI günlüğüne kaydedildi.
