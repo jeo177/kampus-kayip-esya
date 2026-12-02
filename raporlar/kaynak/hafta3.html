@@ -1,55 +1,175 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><title>Haftalık Rapor – Hafta 3</title><link rel="stylesheet" href="stil.css">
-<style>body{font-size:8.9pt;line-height:1.3} table{font-size:7.9pt} th,td{padding:2px 4px} h2{margin:6px 0 2px} h3{margin:4px 0 2px} @page{margin:11mm} .shots{display:flex;gap:8px} .shots figure{margin:0;flex:1;text-align:center} .shots img{border:1px solid #CBD5E1;border-radius:6px;max-height:300px} figcaption{font-size:7.8pt;color:#4B5563}</style></head>
+<style>
+@page{margin:15mm}
+body{font-size:10.5pt;line-height:1.45}
+h1{font-size:19pt;margin-bottom:4px}
+.meta{font-size:10pt;line-height:1.6}
+h2{font-size:12.5pt;margin:12px 0 5px;padding-bottom:3px;border-bottom:1px solid #E2E8F0}
+h3{font-size:11.5pt;margin:10px 0 4px;color:#1E3A8A}
+p{margin:4px 0 8px}
+ul{margin:4px 0 8px;padding-left:20px} li{margin:3px 0}
+table{font-size:9.6pt;margin:6px 0 10px} th,td{padding:3px 7px}
+code{font-size:9.4pt}
+pre{font-size:8.6pt;line-height:1.4;padding:8px 10px;white-space:pre-wrap}
+.shots{display:flex;gap:14px;margin:10px 0;align-items:flex-start}
+.shots figure{margin:0;flex:1;text-align:center}
+.shots img{max-height:300px}
+.cerceve{border:8px solid #0b0f19;border-radius:26px}
+figcaption{font-size:9pt;color:#4B5563;margin-top:5px;line-height:1.35}
+.kanit td:first-child{width:28px;text-align:center;font-size:12pt}
+.akis{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.akis span{background:#EEF2F9;border:1px solid #CBD5E1;border-radius:8px;padding:4px 9px;font-size:9.8pt}
+.akis b{color:#94A3B8}
+.not{background:#F8FAFC;border-left:4px solid #1E3A8A;padding:8px 12px;margin:8px 0}
+.sonuc-ok{color:#15803D;font-weight:700}
+h2,h3{break-after:avoid}
+.kanit td{padding:3px 7px}
+.ai{font-size:9pt}
+.ai td,.ai th{padding:4px 6px}
+figure{break-inside:avoid}
+.galeri img{max-height:330px}
+</style></head>
 <body>
 <h1>Haftalık Rapor – Hafta 3</h1>
-<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> Kampüs Kayıp Eşya Ağı &nbsp; <b>Tarih:</b> 28.11.2026</div>
+<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> Kampüs Kayıp Eşya (Muş Alparslan Üniversitesi)<br>
+<b>Tarih:</b> 03.12.2026 &nbsp; <b>Depo:</b> <a href="https://github.com/jeo177/kampus-kayip-esya">github.com/jeo177/kampus-kayip-esya</a></div>
 
 <h2>1. Bu hafta hedefim neydi?</h2>
-<p>Çekirdek özellik 1'i (ilan oluşturma ve listeleme) çalıştırmak, kişisel kısıtın (kamera + offline) prototipini yapmak ve imzalı sürüm hazırlığına başlamak.</p>
+<p>Uygulamanın temel işlevi olan ilan vermeyi (Kaybettim / Buldum) uçtan uca çalışır hâle getirmek, kişisel kısıtım olan <b>kamera</b> ve <b>internetsiz çalışma</b> özelliklerinin ilk sürümünü yapmak ve uygulamanın imzalı Android sürümünü üretmek.</p>
 
 <h2>2. Ne tamamladım?</h2>
+
+<h3>2.1 Çekirdek özellik 1: ilan verme</h3>
 <ul>
-<li><b>İlan oluşturma formu:</b> Kaybettim/Buldum seçimi, açıklama, kategori, bina ve zaman aralığı. Fotoğraf kameradan çekiliyor (izin yoksa galeri).</li>
-<li><b>Doğrulama:</b> eksik alanlar kırmızı uyarıyla gösteriliyor. "Buldum" ilanında fotoğraf zorunlu, alan düzeltilince uyarı kalkıyor.</li>
-<li><b>İlanlarım listesi:</b> durum çipleri ve silme var. Veriler telefonda kalıcı, sayfa yenilense de duruyor.</li>
-<li><b>Offline kuyruk:</b> her ilan önce telefona "gönderilmeyi bekliyor" olarak yazılıyor. Bağlantı gelince (NetInfo olayı) ya da "Şimdi dene" ile sırayla gönderiliyor. 10 sn zaman aşımı var, hata olursa deneme sayısı artıyor ve veri kaybolmuyor.</li>
-<li>Commit'ler: <a href="https://github.com/jeo177/kampus-kayip-esya/commit/bd8e7f5"><code>bd8e7f5</code></a> veri katmanı + kuyruk · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/ca019f6"><code>ca019f6</code></a> form, liste, sekme çubuğu · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/38eff62"><code>38eff62</code></a> EAS profilleri + ekran görüntüleri</li>
+<li><b>İlan formu:</b> Kullanıcı önce "Kaybettim" ya da "Buldum" seçiyor; ardından eşyayı birkaç kelimeyle anlatıyor, kategori, bina ve zaman aralığı seçiyor. Bina listesi Muş Alparslan Üniversitesi yerleşkesindeki fakülte ve birimlerden oluşuyor.</li>
+<li><b>Fotoğraf:</b> Fotoğraf doğrudan kameradan çekilebiliyor ya da galeriden seçilebiliyor. Kamera izni verilmezse uygulama çökmüyor, kullanıcıyı galeriye yönlendiriyor.</li>
+<li><b>Doğrulama:</b> Eksik alanlar kırmızıyla işaretleniyor ve kullanıcı alanı düzelttiği anda uyarı kalkıyor. "Buldum" ilanında fotoğraf zorunlu, çünkü eşyanın sahibi onu ancak fotoğraftan tanıyabilir. "Kaybettim" ilanında fotoğraf isteğe bağlı, çünkü kaybeden kişinin elinde genelde eşyanın fotoğrafı olmuyor.</li>
+<li><b>İlanlarım:</b> Kullanıcının verdiği ilanlar durum etiketleriyle listeleniyor (gönderilmeyi bekliyor, eşleşme aranıyor vb.). Silme işlemi onay istiyor. Veriler telefonda kalıcı; uygulama kapatılıp açılınca kaybolmuyor.</li>
 </ul>
 
+<p><b>Kullanıcı akışı:</b></p>
+<div class="akis"><span>Ana Sayfa</span><b>→</b><span>Kaybettim / Buldum</span><b>→</b><span>Fotoğraf</span><b>→</b><span>Açıklama, kategori, bina, zaman</span><b>→</b><span>İlanı yayınla</span><b>→</b><span>İlanlarım</span></div>
+
 <div class="shots">
-<figure><img src="../../docs/gorseller/h3-ana-sayfa.jpg"><figcaption>Ana sayfa: kuyrukta bekleyen ilan uyarısı ve son ilanlar</figcaption></figure>
-<figure><img src="../../docs/gorseller/h3-buldum-dogrulama.jpg"><figcaption>"Buldum" fotoğrafsız gönderilince doğrulama hataları</figcaption></figure>
-<figure><img src="../../docs/gorseller/h3-ilanlarim-kuyruk.jpg"><figcaption>İlanlarım: ilan kuyrukta, "Şimdi dene" sonucu</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/2-ana-sayfa.jpg"><figcaption>Ana Sayfa: Kaybettim / Buldum ve özet sayılar</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/9-yeni-ilan.jpg"><figcaption>İlan formu: kamera / galeri, açıklama, kategori, bina</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/3-ilanlarim.jpg"><figcaption>İlanlarım: durum etiketleri ve ilan işlemleri</figcaption></figure>
 </div>
 
+<h3>2.2 Kişisel kısıt: kamera ve internetsiz çalışma</h3>
+<p>Kampüste Wi-Fi'nin zayıf olduğu yerler var; kullanıcının ilanı internet yok diye kaybolmamalı. Bu yüzden her ilan önce telefona <b>"gönderilmeyi bekliyor"</b> olarak yazılıyor ve bir gönderim kuyruğuna giriyor. Bağlantı geri geldiğinde (NetInfo olayı) ya da kullanıcı "Şimdi dene"ye bastığında kuyruk en eski ilandan başlayarak sırayla gönderiliyor. Her istek için 10 saniyelik zaman aşımı var. Gönderim başarısız olursa deneme sayısı artıyor ve ilan telefonda kalmaya devam ediyor.</p>
+
+<div class="shots">
+<figure><img class="cerceve" src="../../docs/gorseller/h4-offline-kayit.jpg"><figcaption>1. İnternet yok: ilan telefona kaydedildi, "Çevrimdışısın" uyarısı</figcaption></figure>
+<figure><img class="cerceve" src="../../docs/gorseller/h4-sunucuya-ulasilamadi.png"><figcaption>2. Bağlantı geldi ama sunucuya ulaşılamadı: anlaşılır uyarı, ilan kaybolmadı</figcaption></figure>
+<figure><img class="cerceve" src="../../docs/gorseller/h4-baglanti-gelince-gonderildi.jpg"><figcaption>3. Sunucuya ulaşılınca ilan kendiliğinden gönderildi</figcaption></figure>
+</div>
+
+<p>Kuyruğun çekirdeği (<code>src/data/senkron.js</code>, kısaltılmış):</p>
+<pre>export async function kuyruguIsle() {
+  if (calisiyor) return { atlandi: true };      // aynı anda iki kez çalışmasın
+  calisiyor = true;
+  try {
+    const bekleyenler = (await ilanlariGetir()).filter((i) =&gt; i.senkron === 'bekliyor');
+    for (const ilan of bekleyenler.reverse()) {   // en eski ilan önce gitsin
+      try {
+        await sunucuyaGonder(ilan);
+        await ilanGuncelle(ilan.id, { senkron: 'gonderildi' });
+      } catch (e) {
+        await ilanGuncelle(ilan.id, { denemeSayisi: (ilan.denemeSayisi ?? 0) + 1 });
+        break;                                    // ağ sorunu varsa kalanları boşuna deneme
+      }
+    }
+  } finally {
+    calisiyor = false;
+  }
+}</pre>
+
+<h3>2.3 İmzalı sürüm</h3>
+<p>EAS Build ile imzalı <b>AAB</b> (mağaza için) ve <b>APK</b> (telefona doğrudan kurulum için) üretildi. APK Android telefona kurularak kullanıldı; uygulama ayrıca iPhone'da Expo Go ile denendi. Gerçek telefonda ilana eklenen fotoğrafın sunucuya ulaştığı doğrulandı.</p>
+
+<h3>2.4 Bu haftanın commit'leri</h3>
+<table>
+<tr><th>Commit</th><th>İçerik</th></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/bd8e7f5"><code>bd8e7f5</code></a></td><td>Yerel ilan deposu, form doğrulama ve internetsiz gönderim kuyruğu</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/ca019f6"><code>ca019f6</code></a></td><td>İlan oluşturma formu (kamera + doğrulama), İlanlarım listesi ve sekme çubuğu</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/38eff62"><code>38eff62</code></a></td><td>EAS derleme profilleri (APK önizleme, AAB üretim)</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/ce13311"><code>ce13311</code></a></td><td>Projenin EAS'a bağlanması, sürüm numarası</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/20d389a"><code>20d389a</code></a></td><td>İmzalama notu (AAB ve APK derlemeleri başarılı)</td></tr>
+</table>
+
+<h3>2.5 Denediğim senaryolar</h3>
+<table>
+<tr><th>#</th><th>Senaryo</th><th>Beklenen</th><th>Gerçekleşen</th></tr>
+<tr><td>1</td><td>Form boş gönderilir</td><td>Gönderilmez, eksik alanlar işaretlenir</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>2</td><td>"Buldum" ilanı fotoğrafsız gönderilir</td><td>"Fotoğrafını çek" uyarısı</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>3</td><td>Hatalı alan düzeltilir</td><td>O alanın uyarısı hemen kalkar</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>4</td><td>İnternet yokken ilan verilir</td><td>İlan telefona kaydedilir, "gönderilmeyi bekliyor"</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>5</td><td>Bağlantı var, sunucuya ulaşılamıyor</td><td>Anlaşılır uyarı, deneme sayısı artar, ilan kaybolmaz</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>6</td><td>Sunucuya yeniden ulaşılır</td><td>Bekleyen ilan kendiliğinden gönderilir</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>7</td><td>Uygulama kapatılıp açılır</td><td>İlanlar yerinde durur</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+<tr><td>8</td><td>Gerçek Android telefondan fotoğraflı ilan</td><td>İlan ve fotoğraf sunucuya ulaşır</td><td class="sonuc-ok">Beklendiği gibi</td></tr>
+</table>
+
 <h2>3. Zorunlu kanıtlar</h2>
-<p><span class="chk">☑</span> Çekirdek özellik ekran görüntüleri &nbsp; <span class="chk">◐</span> Kısıt kanıtı (web'de kuyruk çalışıyor, kamera ve uçak modu testi telefonda yapılacak) &nbsp; <span class="chk">☐</span> Play Console iç test ekran görüntüsü &nbsp; <span class="chk">☑</span> İmzalama notu &nbsp; <span class="chk">☑</span> 3 commit &nbsp; <span class="chk">☑</span> AI günlüğü (7 satır, 2'si AI hatası)</p>
-<div class="ph" style="padding:10px">Play Console → Test → İç test kanalı ekran görüntüsü buraya<br><span class="small">Geliştirici hesabı açılıp ilk AAB yüklenince eklenecek</span></div>
+<table class="kanit">
+<tr><td class="chk">☑</td><td><b>Çekirdek özellik:</b> ekran görüntüleri 2.1 bölümünde; diğer ekranlar <code>docs/gorseller/</code> klasöründe.</td></tr>
+<tr><td class="chk">☑</td><td><b>Kısıt kanıtı:</b> 2.2 bölümündeki üç adımlı ekran dizisi ve 2.5'teki 4–8 numaralı senaryolar.</td></tr>
+<tr><td>☐</td><td><b>Play Console iç test ekran görüntüsü</b></td></tr>
+<tr><td class="chk">☑</td><td><b>İmzalama notu:</b> aşağıda; ayrıntısı <code>docs/imzalama-notu.md</code> dosyasında.</td></tr>
+<tr><td class="chk">☑</td><td><b>En az 3 commit:</b> 5 commit (2.4 bölümü).</td></tr>
+<tr><td class="chk">☑</td><td><b>AI günlüğü:</b> bu hafta 7 satır; 2'sinde AI'ın hatalı ya da eksik çıktısı ve düzeltmem var.</td></tr>
+</table>
 
 <h3>İmzalama adımlarının notu</h3>
-<p><b>Ayar:</b> paket adı <code>com.jihatoruc.kampuskayipesya</code>, <code>versionCode 1</code>, <code>eas.json</code>'da iki profil var: <code>preview</code> (cihazda demo için APK) ve <code>production</code> (mağaza için AAB, iç test kanalı).
-<b>Sorun:</b> Kılavuz Android Studio ile imzalamayı anlatıyor, ama bilgisayarda Java ve Android SDK kurulu değil.
-<b>Çözüm:</b> Expo'nun bulut derlemesi (EAS Build). Keystore'u ilk derlemede EAS üretiyor ve saklıyor. Yedeği <code>eas credentials</code> ile indirilip Git dışında saklanacak (<code>.gitignore</code>: <code>*.jks</code>, <code>*.keystore</code>).
-Komutlar: <code>npx eas-cli login</code> → <code>npx eas-cli build -p android --profile production</code>.</p>
+<table>
+<tr><th style="width:90px">Ayar</th><td>Paket adı <code>com.jihatoruc.kampuskayipesya</code>. <code>eas.json</code> dosyasında iki profil var: <code>preview</code> → APK, <code>production</code> → AAB. Her yeni yüklemede <code>android.versionCode</code> artırılıyor.</td></tr>
+<tr><th>Sorun</th><td>Kılavuz imzalamayı Android Studio üzerinden anlatıyor; bilgisayarımda Java ve Android SDK kurulu değil.</td></tr>
+<tr><th>Çözüm</th><td>Expo'nun bulut derlemesi (EAS Build). İlk derlemede imza anahtarı EAS'ta oluşturuldu ve orada saklanıyor; Git deposuna girmiyor (<code>.gitignore</code>: <code>*.keystore</code>, <code>credentials.json</code>). Yedek için <code>npx eas-cli credentials</code> ile indirilip Git dışında güvenli bir yerde saklanacak.</td></tr>
+<tr><th>Not</th><td>Play App Signing kullanıldığında EAS'taki anahtar yükleme anahtarı olarak görev yapar.</td></tr>
+</table>
 
 <h2>4. AI'dan ne istedim, ne aldım, ben ne yaptım? (bu hafta eklenen satır: 7)</h2>
-<table>
+<table class="ai">
 <tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
-<tr><td>10</td><td>Veri</td><td>Telefonda ilan deposu + offline kuyruk</td><td>ilanRepository, senkron, api</td><td>SQLite yerine AsyncStorage seçtim</td><td>SQLite web'de test edilemiyor, veri küçük</td></tr>
-<tr><td>11</td><td>Doğrulama</td><td>Form doğrulama kuralları</td><td>ilanDogrula()</td><td>"Buldum"da fotoğraf zorunlu</td><td>Bulanın fotoğrafı olmalı (Hafta 1 persona düzeltmesi)</td></tr>
-<tr><td>12</td><td>Form</td><td>Kamera ile fotoğraf</td><td>image-picker kodu</td><td>İzin reddinde galeriye geçiş, çift tıklama koruması</td><td>İzin reddi çökmeye yol açmamalı</td></tr>
-<tr><td>13</td><td>Test</td><td>Sunucuyu başlat, değişikliği kontrol et</td><td><code>CI=1 expo start</code></td><td>Sunucuyu yeniden başlattım</td><td>CI modunda dosya izlenmiyor, eski kod görünüyordu</td></tr>
-<tr><td>14</td><td>Test</td><td>8081'de uygulamayı aç</td><td>Başka proje açıldı</td><td>19234 portuna geçtim</td><td>Yanlış ekran görüntüsü rapora girebilirdi</td></tr>
-<tr><td>15</td><td>Offline</td><td>Web'de offline testi</td><td>Sahte <code>navigator.onLine</code></td><td>Testi telefona (uçak modu) bıraktım</td><td>NetInfo web'de sahte olayı algılamadı</td></tr>
-<tr><td>16</td><td>İmza</td><td>İmzalı AAB nasıl üretilir?</td><td>Android Studio adımları</td><td>EAS Build profilleri yazdım</td><td>Java/SDK yok, keystore'u EAS yönetsin</td></tr>
+<tr><td>10</td><td>Veri</td><td>Telefonda ilan deposu ve offline kuyruk</td><td>Depo, eşitleme ve sunucu kodu</td><td>Rapor 2'deki SQLite yerine AsyncStorage seçtim</td><td>SQLite web'de test edilemiyordu, veri küçük</td></tr>
+<tr><td>11</td><td>Doğrulama</td><td>Form doğrulama kuralları</td><td><code>ilanDogrula()</code></td><td>Fotoğrafı yalnızca "Buldum"da zorunlu yaptım</td><td>Kaybedenin elinde fotoğraf olmaz (Hafta 1 persona düzeltmesi)</td></tr>
+<tr><td>12</td><td>Form</td><td>Kamera ile fotoğraf</td><td>image-picker kodu</td><td>İzin reddinde galeriye geçiş ve çift tıklama koruması ekledim</td><td>İzin reddi uygulamayı çökertmemeli</td></tr>
+<tr><td>13</td><td>Test</td><td>Sunucuyu başlat, değişikliği kontrol et</td><td><code>CI=1 expo start</code></td><td><b>AI hatası:</b> dosya izleme kapalıydı; sunucuyu yeniden başlattım</td><td>Eski koda bakıp "çalışıyor" denecekti</td></tr>
+<tr><td>14</td><td>Test</td><td>Uygulamayı 8081 portunda aç</td><td>Başka bir proje açıldı</td><td>Port çakışmasını fark edip 19234'e geçtim</td><td>Yanlış ekran görüntüsü rapora girebilirdi</td></tr>
+<tr><td>15</td><td>Offline</td><td>Web'de çevrimdışı durumu test et</td><td>Sahte <code>navigator.onLine</code></td><td><b>Eksik test:</b> NetInfo algılamadı; doğru olayı tetikleyip yeniden test ettim</td><td>Hatalı test kısıtı kanıtlamaz</td></tr>
+<tr><td>16</td><td>İmza</td><td>İmzalı AAB nasıl üretilir?</td><td>Android Studio adımları</td><td>EAS Build profillerini yazdım</td><td>Java/SDK yok; anahtar güvenle EAS'ta</td></tr>
 </table>
 
 <h2>5. AI'ın yanlış ya da eksik çıktısı ve düzeltmem</h2>
-<p>AI geliştirme sunucusunu <code>CI=1</code> ile başlattı. Bu modda Metro dosya değişikliklerini izlemiyor. "Kaybettiklerin ve bulduklarin" yazım hatasını düzelttikten sonra ekran hâlâ eski metni gösterdi. Bu fark edilmeseydi eski koda bakıp "test geçti" denebilirdi. Sunucuyu <code>--clear</code> ile yeniden başlattım ve düzeltmenin ekranda göründüğünü doğruladım. İkinci eksik: web'de sahte offline olayı NetInfo'yu etkilemedi (ekranda "Sunucu henüz bağlı değil" yazdı, "çevrimdışı" değil). Bu yüzden offline kanıtını gerçek cihazda alacağım.</p>
+<p><b>Birinci hata – izlenmeyen dosyalar:</b> AI geliştirme sunucusunu <code>CI=1</code> ile başlattı. Bu modda Metro dosya değişikliklerini izlemiyor. Ekrandaki bir yazım hatasını düzelttiğim hâlde ekranda eski metin kalmaya devam etti. Bunu fark etmeseydim eski koda bakıp testi geçti sayacaktım. Sunucuyu yeniden başlatıp düzeltmenin ekrana geldiğini doğruladım.</p>
+<p><b>İkinci hata – kanıt üretmeyen test:</b> AI çevrimdışı durumu denemek için tarayıcıda <code>navigator.onLine</code> değerini değiştirmeyi önerdi. Uygulama bunu hiç fark etmedi, çünkü bağlantı takibini yapan NetInfo bu değeri değil, tarayıcının bağlantı değişikliği olayını dinliyor. Yani test çalışıyor gibi görünse de hiçbir şey kanıtlamıyordu. NetInfo'nun dinlediği olayı tetikleyerek testi tekrarladım; uygulamanın "Çevrimdışısın" uyarısı verdiğini, ilanı telefonda tuttuğunu ve bağlantı gelince gönderdiğini ekran görüntüleriyle belgeledim (2.2 bölümü).</p>
+<div class="not">Bu iki örnekten çıkardığım ders: AI'ın "test ettim, çalışıyor" demesi yeterli değil; testin gerçekten kontrol etmek istediğim şeyi ölçüp ölçmediğine bakmam gerekiyor.</div>
 
 <h2>6. Engel ve çözümüm / çözemediğim nokta</h2>
-<p>Sunucu (Supabase) ve Play Console hesapları henüz açılmadı. İlanlar şimdilik telefonda kuyrukta bekliyor. <code>.env</code> dosyasına adres ve anahtar girilince aynı kod sunucuya gönderecek. Expo hesabı olmadan EAS derlemesi başlatılamıyor.</p>
+<p>Bilgisayarımda Android Studio, Java ve Android SDK olmadığı için kılavuzdaki imzalama adımlarını doğrudan uygulayamadım. Expo'nun bulut derlemesi (EAS Build) ile imzalı APK ve AAB ürettim; imza anahtarı EAS'ta güvenle saklanıyor. Tarayıcıda yapılan çevrimdışı testlerin gerçek cihaz davranışını tam olarak yansıtmayabileceğini gördüm; bu yüzden uygulamayı gerçek Android telefonda da kurup denedim.</p>
 
-<p><b style="color:#1E3A8A">7. Gelecek hafta:</b> Supabase tabloları + gönderim · telefonda kamera ve uçak modu testi · ilk AAB'yi iç teste yükleme ve eşleştirmeye başlangıç. &nbsp; <b style="color:#1E3A8A">8. Hocadan beklentim:</b> Play Console hesabı öğrenci hesabıyla mı açılacak? &nbsp; <b style="color:#1E3A8A">9. Mağaza:</b> Paket adı ve imza profili hazır, hesap bekleniyor.</p>
+<h2>7. Gelecek hafta planım</h2>
+<ul>
+<li>Çekirdek özellik 2: kayıp ve bulunan ilanların otomatik eşleştirilmesi, eşleşme onayı ve uygulama içi mesajlaşma</li>
+<li>AI'ın yazdığı kodu sorgulama: en az 3 sorun bulup düzeltmek</li>
+<li>Hata yönetimi ve sunucu bağlantısı</li>
+</ul>
+
+<h2>8. Hocadan beklentim ve 9. Mağaza adımı</h2>
+<p><b>Hocadan beklentim:</b> İmzalama için Android Studio yerine EAS Build (bulut derleme) kullanmam uygun mu?<br><b>Mağaza:</b> Paket adı, imza anahtarı ve imzalı AAB hazır.</p>
+
+<h2 style="break-before:page">Ek: Uygulamanın ekranları</h2>
+<p>Aşağıdaki görüntüler uygulamanın güncel hâlinden alındı. İlan verme bu haftanın konusu; eşleşme, mesajlaşma ve profil ekranları uygulamanın bütününü göstermek için eklendi.</p>
+<div class="shots galeri">
+<figure><img src="../../docs/gorseller/emulator/1-acilis.jpg"><figcaption>Açılış ekranı</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/4-olasi-eslesmeler.jpg"><figcaption>Bir ilan için olası eşleşmeler</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/5-eslesme-detayi.jpg"><figcaption>Eşleşme detayı: neden eşleşti?</figcaption></figure>
+</div>
+<div class="shots galeri">
+<figure><img src="../../docs/gorseller/emulator/6-mesajlar.jpg"><figcaption>Mesajlar</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/7-sohbet.jpg"><figcaption>Sohbet ve teslim noktası</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/8-profil.jpg"><figcaption>Profil</figcaption></figure>
+</div>
 </body></html>

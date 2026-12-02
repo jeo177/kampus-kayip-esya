@@ -46,7 +46,7 @@ export default function ProfilScreen({ ilanlar }) {
     const s = await sunucuyuYenile();
     setEsitleniyor(false);
     const hata = s.ilan?.hata ?? s.hata;
-    setMesaj(hata ? hataMesaji(hata, s.durum) : `Eşitlendi. ${KAMPUS.kisa}'de ${s.uzakIlan ?? 0} ilan var${s.yeniMesaj ? `, ${s.yeniMesaj} yeni mesajın var` : ''}.`);
+    setMesaj(hata ? hataMesaji(hata, s.durum) : `Eşitlendi. ${KAMPUS.kisa}'da ${s.uzakIlan ?? 0} ilan var${s.yeniMesaj ? `, ${s.yeniMesaj} yeni mesajın var` : ''}.`);
   }
   async function ornekYukle() {
     await ilanlarEkle(ornekIlanlariUret());
@@ -82,7 +82,7 @@ export default function ProfilScreen({ ilanlar }) {
         </View>
 
         <View style={styles.istatistikler}>
-          {[[aktif, 'Aktif ilan'], [teslim, 'Teslim edilen'], [kampus, `${KAMPUS.kisa}'de ilan`]].map(([sayi, ad]) => (
+          {[[aktif, 'Aktif ilan'], [teslim, 'Teslim edilen'], [kampus, `${KAMPUS.kisa}'da ilan`]].map(([sayi, ad]) => (
             <View key={ad} style={styles.istatistik}>
               <Text style={styles.istatistikSayi}>{sayi}</Text>
               <Text style={styles.istatistikAd}>{ad}</Text>

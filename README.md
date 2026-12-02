@@ -27,9 +27,9 @@ Bu uygulama o boşluğu kapatmak için yazıldı. Kaybeden kişi eşyasını bir
 
 ## Kapsam
 
-Uygulama yalnızca **Muş Alparslan Üniversitesi (MAÜ)** öğrencileri ve çalışanları için hazırlandı. Bina listesi MAÜ Külliye Yerleşkesi'ndeki fakülte ve birimlerden oluşuyor (Merkez Kütüphane, Mühendislik-Mimarlık, Fen-Edebiyat, Eğitim, İktisadi ve İdari Bilimler, Sağlık Bilimleri, Merkez Yemekhane, Rektörlük, Spor Salonu, KYK Öğrenci Yurdu); ayrı yerleşkedeki İslami İlimler Fakültesi de listede. Eşleştirmedeki konum puanı bu binalar arasındaki mesafeye göre hesaplandığı için uygulama başka bir kampüste anlamlı sonuç vermez. Bu bilinçli bir tercih: tek bir yerleşkeye odaklanınca ilanlar alakasız sonuçlarla dolmuyor ve teslim noktaları herkesin bildiği yerler oluyor.
+Uygulama yalnızca **Muş Alparslan Üniversitesi (MAUN)** öğrencileri ve çalışanları için hazırlandı. Bina listesi MAUN Külliye Yerleşkesi'ndeki fakülte ve birimlerden oluşuyor (Merkez Kütüphane, Mühendislik-Mimarlık, Fen-Edebiyat, Eğitim, İktisadi ve İdari Bilimler, Sağlık Bilimleri, Merkez Yemekhane, Rektörlük, Spor Salonu, KYK Öğrenci Yurdu); ayrı yerleşkedeki İslami İlimler Fakültesi de listede. Eşleştirmedeki konum puanı bu binalar arasındaki mesafeye göre hesaplandığı için uygulama başka bir kampüste anlamlı sonuç vermez. Bu bilinçli bir tercih: tek bir yerleşkeye odaklanınca ilanlar alakasız sonuçlarla dolmuyor ve teslim noktaları herkesin bildiği yerler oluyor.
 
-Şu an kullanıcı doğrulaması yok; uygulama MAÜ için tanıtılıyor ama bağlantısını bilen herkes kurabiliyor. Okul e-postasıyla (`@alparslan.edu.tr`) doğrulama ileride eklenebilir.
+Şu an kullanıcı doğrulaması yok; uygulama MAUN için tanıtılıyor ama bağlantısını bilen herkes kurabiliyor. Okul e-postasıyla (`@alparslan.edu.tr`) doğrulama ileride eklenebilir.
 
 ## Neler yapabiliyor?
 
@@ -175,8 +175,8 @@ raporlar/               haftalık raporlar
 ## Bilinen eksikler
 
 - Bildirim (push) yok. Yeni eşleşme ve mesajlar uygulama açıkken 10 saniyede bir kontrol ediliyor.
-- Bina konumları yaklaşık değerler; MAÜ yerleşke planına göre güncellenmeli.
-- Okul e-postasıyla doğrulama yok; uygulamayı MAÜ dışından biri de kurabilir.
+- Bina konumları yaklaşık değerler; MAUN yerleşke planına göre güncellenmeli.
+- Okul e-postasıyla doğrulama yok; uygulamayı MAUN dışından biri de kurabilir.
 - Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
 - Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.
 
