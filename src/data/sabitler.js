@@ -1,11 +1,10 @@
-// Uygulamanın kapsamı: yalnızca Muş Alparslan Üniversitesi (MAUN).
+// Uygulamanın kapsamı: Muş Alparslan Üniversitesi yerleşkesi.
 export const KAMPUS = {
   ad: 'Muş Alparslan Üniversitesi',
-  kisa: 'MAUN',
   yerleske: 'Külliye Yerleşkesi',
 };
 
-// MAUN'daki binalar. x/y: Merkez Kütüphane'ye göre metre cinsinden YAKLAŞIK konum
+// Yerleşkedeki binalar. x/y: Merkez Kütüphane'ye göre metre cinsinden YAKLAŞIK konum
 // (yerleşke planıyla güncellenecek). Eşleştirmede konum puanı bu değerlerden hesaplanır.
 // id'ler değiştirilmez: sunucudaki ilanlar bina_id olarak bunları tutar.
 export const BINALAR = [
