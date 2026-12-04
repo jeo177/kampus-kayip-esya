@@ -1,8 +1,8 @@
 <div align="center">
 
-# Kampüs Kayıp Eşya
+# EşleBul
 
-Muş Alparslan Üniversitesi yerleşkesinde kaybolan eşyayı, onu bulan kişiyle buluşturan mobil uygulama.
+Kaybedilen eşyayı, onu bulan kişiyle **otomatik eşleştirerek** buluşturan kampüs uygulaması (Muş Alparslan Üniversitesi).
 
 ![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-1E3A8A?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React_Native-0.88-1E3A8A?logo=react&logoColor=white)

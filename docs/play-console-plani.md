@@ -15,7 +15,7 @@ Kılavuz, 3. haftada imzalı AAB'nin Play Console **iç test** kanalına yüklen
 
 1. **Hesap kararı:** Öğrenci hesabı mı, bölüm hesabı mı kullanılacak? Eğitmenle netleştirilecek.
 2. **Geliştirici hesabı:** play.google.com/console → hesap oluşturma, bir kerelik kayıt ücreti, kimlik doğrulama (birkaç gün sürebilir).
-3. **Uygulama kaydı:** "Create app" → ad: *Kampüs Kayıp Eşya*, dil: Türkçe, uygulama, ücretsiz.
+3. **Uygulama kaydı:** "Create app" → ad: *EşleBul*, dil: Türkçe, uygulama, ücretsiz.
 4. **Kurulum görevleri:** gizlilik politikası bağlantısı, uygulama erişimi, reklam yok, içerik derecelendirmesi, hedef kitle, veri güvenliği formu.
 5. **İç test sürümü:** Testing → Internal testing → Create new release → Play App Signing'i kabul et → AAB'yi yükle → sürüm notu → yayınla.
 6. **Test kişileri:** Testers sekmesinde e-posta listesi oluştur, kendini ekle, "Copy link" ile telefondan katıl ve Play Store'dan kur.

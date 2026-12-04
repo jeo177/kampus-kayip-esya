@@ -36,8 +36,8 @@ export default function SplashScreen({ onFinish }) {
         </View>
       </Animated.View>
       <Animated.View style={{ opacity: giris, transform: [{ translateY: kayma }], alignItems: 'center' }}>
-        <Text style={styles.title}>Kampüs Kayıp Eşya</Text>
-        <Text style={styles.subtitle}>Kaybettin mi, buldun mu? Gerisini biz eşleştirelim.</Text>
+        <Text style={styles.title}>EşleBul</Text>
+        <Text style={styles.subtitle}>Kaybeden ile bulanı otomatik eşleştirir.</Text>
         <View style={styles.kampus}>
           <Ionicons name="school" size={14} color={colors.amber} />
           <Text style={styles.kampusYazi}>{KAMPUS.ad}</Text>
