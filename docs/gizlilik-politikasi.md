@@ -42,6 +42,6 @@ Uygulama üniversite öğrencileri ve çalışanları içindir, çocuklara yöne
 
 ## Değişiklikler ve iletişim
 
-Politika değişirse bu sayfa ve üstteki tarih güncellenir. Soru, silme talebi ve şikâyetler için: [github.com/jeo177/kampus-kayip-esya/issues](https://github.com/jeo177/kampus-kayip-esya/issues). Bu sayfa herkese açık olduğundan oraya kişisel bilgi yazma.
+Politika değişirse bu sayfa ve üstteki tarih güncellenir. Soru, silme talebi ve şikâyetler için: [jihatoruc085@gmail.com](mailto:jihatoruc085@gmail.com)
 
 Ayrıca bkz. [Kullanım koşulları](kullanim-kosullari.md)

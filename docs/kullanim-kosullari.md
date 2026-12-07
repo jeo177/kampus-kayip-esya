@@ -26,4 +26,4 @@ Eşleşmeler otomatik hesaplanan önerilerdir, yanlış olabilir. Eşyanın kime
 
 ## İletişim
 
-[github.com/jeo177/kampus-kayip-esya/issues](https://github.com/jeo177/kampus-kayip-esya/issues) · [Gizlilik politikası](gizlilik-politikasi.md)
+[jihatoruc085@gmail.com](mailto:jihatoruc085@gmail.com) · [Gizlilik politikası](gizlilik-politikasi.md)

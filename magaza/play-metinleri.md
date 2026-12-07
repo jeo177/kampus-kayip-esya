@@ -68,7 +68,7 @@ Ekranlar uygulamanın kendisinden, örnek ilanlarla alındı.
 | Ücret | Ücretsiz |
 | Kategori | Araçlar |
 | Ülke | Türkiye |
-| İletişim e-postası | Zorunlu ve mağazada herkese görünür; hangi adresin yazılacağına karar verilecek |
+| İletişim e-postası | `jihatoruc085@gmail.com` (mağazada herkese görünür) |
 
 ## Uygulama içeriği formları
 
