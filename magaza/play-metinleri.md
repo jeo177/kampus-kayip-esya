@@ -103,9 +103,9 @@ Formda iletişim e-postası istenir. Soruların metni değişebilir; esas alına
 
 | Toplanan veri türü | Amaç | Zorunlu mu? | Üçüncü tarafla paylaşım |
 | --- | --- | --- | --- |
-| Kullanıcı kimlikleri (rastgele numara) | Uygulama işlevi | Zorunlu | Yok |
+| Kullanıcı kimlikleri (rastgele numara) | Uygulama işlevi, güvenlik | Zorunlu | Yok |
 | Fotoğraflar | Uygulama işlevi | İsteğe bağlı | Yok |
-| Uygulama içi mesajlar | Uygulama işlevi | İsteğe bağlı | Yok |
+| Uygulama içi mesajlar | Uygulama işlevi, güvenlik | İsteğe bağlı | Yok |
 | Kullanıcının oluşturduğu diğer içerik (ilan, şikâyet, engel listesi) | Uygulama işlevi, güvenlik | İsteğe bağlı | Yok |
 
 Google, otomatik açılan anonim hesapların "hesap oluşturma" sayılıp sayılmadığını açıkça yazmıyor. Güvenli seçenek olarak hesap var denip silme yolu ve bağlantısı gösteriliyor.
