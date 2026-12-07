@@ -187,7 +187,7 @@ Bu depo, **Mobil Uygulama Geliştirme** dersinin 6 haftalık final projesidir.
 | | |
 | :-- | :-- |
 | Öğrenci | JİHAT ORUÇ · 231903020 |
-| Paket adı | `com.jihatoruc.kampuskayipesya` |
+| Paket adı | `com.jihatoruc.eslebul` |
 | Tasarım | [Figma ekran akışı](https://www.figma.com/design/iJAONnfhuE6SHnUwS7a0wy) |
 | Kapsam | Muş Alparslan Üniversitesi |
 | Kişisel kısıt | İnternetsiz çalışma + gönderim kuyruğu ([ayrıntılar ve kanıtlar](docs/kisisel-kisit.md)) |

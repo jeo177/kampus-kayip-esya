@@ -7,7 +7,7 @@ proje Expo olduğu için aynı iş **EAS Build** (Expo'nun bulut derleme servisi
 
 | Ayar | Değer | Nerede |
 |---|---|---|
-| Paket adı (applicationId) | `com.jihatoruc.kampuskayipesya` | `app.json` → `android.package` |
+| Paket adı (applicationId) | `com.jihatoruc.eslebul` (0.6.0 ve öncesinde `com.jihatoruc.kampuskayipesya`; Play yüklemesinden önce değiştirildi) | `app.json` → `android.package` |
 | Sürüm adı (versionName) | `0.4.0` | `app.json` → `version` |
 | Sürüm kodu (versionCode) | `1` (her yüklemede artırılacak) | `app.json` → `android.versionCode` |
 | AAB profili | `production` → `app-bundle` | `eas.json` |

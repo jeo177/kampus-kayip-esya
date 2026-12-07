@@ -13,7 +13,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.jihatoruc.kampuskayipesya",
+      "package": "com.jihatoruc.eslebul",
       "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#1E3A8A",

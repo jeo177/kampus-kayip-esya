@@ -6,7 +6,7 @@ Kılavuz, 3. haftada imzalı AAB'nin Play Console **iç test** kanalına yüklen
 
 | Adım | Durum |
 | --- | --- |
-| Paket adı `com.jihatoruc.kampuskayipesya` | Hazır (`app.json`) |
+| Paket adı `com.jihatoruc.eslebul` | Hazır (`app.json`) |
 | İmza anahtarı (keystore) | EAS üzerinde; Git'te değil |
 | İmzalı AAB | EAS `production` profili ile üretildi (bkz. [imzalama-notu.md](imzalama-notu.md)) |
 | Sürüm kodu | Her yüklemede artırılıyor (`android.versionCode`) |
