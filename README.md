@@ -147,7 +147,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-25 birim testi var. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+37 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme verisini sonunda siliyor):
 
@@ -190,7 +190,7 @@ Bu depo, **Mobil Uygulama Geliştirme** dersinin 6 haftalık final projesidir.
 | Paket adı | `com.jihatoruc.kampuskayipesya` |
 | Tasarım | [Figma ekran akışı](https://www.figma.com/design/iJAONnfhuE6SHnUwS7a0wy) |
 | Kapsam | Muş Alparslan Üniversitesi |
-| Kişisel kısıt | Kamera ve internetsiz çalışma (ayrıntılar yukarıda) |
+| Kişisel kısıt | İnternetsiz çalışma + gönderim kuyruğu ([ayrıntılar ve kanıtlar](docs/kisisel-kisit.md)) |
 
 | Hafta | Konu | Durum |
 | :-: | :-- | :-- |

@@ -69,7 +69,7 @@ AI'dan kampüs problemleri için 20 fikir istendi:
 
 ## Kişisel kısıt ve kullanım planı
 
-Eğitmenin atadığı kısıt: **[öğrenci dolduracak – örn. Kamera / Offline çalışma]**
+Eğitmenin atadığı kısıt: **İnternetsiz çalışma + gönderim kuyruğu** (07.12.2026'da bildirildi; bkz. [kisisel-kisit.md](kisisel-kisit.md))
 
 Uygulama bu kısıtları zorlamadan, problemin doğal parçası olarak kullanır:
 

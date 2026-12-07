@@ -68,3 +68,21 @@ Ayrıca kampüs Wi-Fi'sinin giriş sayfası durumu (`isInternetReachable === fal
 | ![](gorseller/h4-offline-kayit.jpg) | ![](gorseller/h4-sunucuya-ulasilamadi.png) | ![](gorseller/h4-baglanti-gelince-gonderildi.jpg) |
 
 Testler: `tests/api.test.mjs` (başarılı, 409, 500, 400, ulaşılamayan sunucu, mesajlar). Commit'ler: `b4e78a2`, `12da8ae`.
+
+---
+
+## 4. Veri kaybı: depo okunamayınca bütün ilanlar siliniyordu
+
+- **Yer:** `ilanlariGetir()` ve onu kullanan `ilanEkle()`, `ilanGuncelle()`, `ilanSil()` – `src/data/ilanRepository.js`
+- **Önce:**
+  ```js
+  } catch {
+    return [];                        // okuma hatası "ilan yok" gibi görünüyor
+  }
+  // ilanEkle içinde:
+  const liste = await ilanlariGetir();
+  await kaydet([ilan, ...liste]);     // eski ilanların üzerine yalnızca yeni ilan yazılıyor
+  ```
+- **Neden sorun:** Boş liste dönmek ekranda göstermek için zararsız, ama üzerine yazmadan önce tehlikeli. Depo bir an okunamazsa gönderilmeyi bekleyen bütün ilanlar kayboluyor.
+- **Kanıt:** `tests/kuyruk.test.mjs` içindeki "VERİ KAYBI" testi eski desende iki ilanın kaybolduğunu, yeni kodda korunduğunu gösteriyor.
+- **Sonra:** Yazmadan önceki okuma `yazmakIcinOku()` ile yapılıyor (`src/data/guvenliOku.js`). Depo okunamazsa yazma iptal oluyor; kayıt bozuksa ham hâli yedekleniyor. Aynı düzeltme mesajlar, kararlar, silme ve teslim kuyruklarına da uygulandı.
