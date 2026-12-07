@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { siraliYazici } from '../data/siraliYazma';
+import { yazmakIcinOku } from '../data/guvenliOku';
 
 // Kullanıcının eşleşme kararları ("Bu benim" / "Hayır, bu değil") ve eşleşme mesajları.
 // Anahtar: `${kayipId}|${bulunanId}`
@@ -37,7 +38,7 @@ export const okunanlariGetir = () => oku(OKUNAN);
 // Sohbet açıldığında çağrılır: o ana kadarki mesajlar okunmuş sayılır (sekmedeki rozet için).
 export function sohbetOkundu(anahtar, zaman = Date.now()) {
   return sirala(async () => {
-    const o = await oku(OKUNAN);
+    const o = await yazmakIcinOku(AsyncStorage, OKUNAN, {});
     if ((o[anahtar] ?? 0) >= zaman) return;
     o[anahtar] = zaman;
     await AsyncStorage.setItem(OKUNAN, JSON.stringify(o));
@@ -47,7 +48,7 @@ export function sohbetOkundu(anahtar, zaman = Date.now()) {
 
 export function kararVer(anahtar, karar) {
   return sirala(async () => {
-    const k = await oku(KARAR);
+    const k = await yazmakIcinOku(AsyncStorage, KARAR, {});
     k[anahtar] = { karar, zaman: Date.now() };
     await AsyncStorage.setItem(KARAR, JSON.stringify(k));
     bildir();
@@ -58,7 +59,7 @@ export function mesajGonder(anahtar, metin) {
   const temiz = (metin ?? '').trim();
   if (!temiz) return Promise.resolve();
   return sirala(async () => {
-    const m = await oku(MESAJ);
+    const m = await yazmakIcinOku(AsyncStorage, MESAJ, {});
     m[anahtar] = [...(m[anahtar] ?? []), { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, metin: temiz.slice(0, 500), zaman: Date.now(), benden: true, senkron: 'bekliyor' }];
     await AsyncStorage.setItem(MESAJ, JSON.stringify(m));
     bildir();
@@ -73,7 +74,7 @@ export async function bekleyenMesajlar() {
 
 export function mesajGonderildi(anahtar, id) {
   return sirala(async () => {
-    const m = await oku(MESAJ);
+    const m = await yazmakIcinOku(AsyncStorage, MESAJ, {});
     m[anahtar] = (m[anahtar] ?? []).map((x) => (x.id === id ? { ...x, senkron: 'gonderildi' } : x));
     await AsyncStorage.setItem(MESAJ, JSON.stringify(m));
     bildir();
@@ -84,7 +85,7 @@ export function mesajGonderildi(anahtar, id) {
 export function sunucuMesajlariniBirlestir(gelenler) {
   if (!gelenler.length) return Promise.resolve(0);
   return sirala(async () => {
-    const m = await oku(MESAJ);
+    const m = await yazmakIcinOku(AsyncStorage, MESAJ, {});
     let yeni = 0;
     for (const g of gelenler) {
       const liste = m[g.anahtar] ?? [];

@@ -1,10 +1,11 @@
 import NetInfo from '@react-native-community/netinfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ilanlariGetir, ilanGuncelle, ilanTeslimEt } from './ilanRepository';
+import { guncelListe, ilanlariGetir, ilanGuncelle, ilanTeslimEt, reddedilenleriKuyrugaAl } from './ilanRepository';
+import { kuyruguBosalt } from './kuyruk';
 import {
   ilanDurumGuncelle, mesajiSunucuyaGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
 } from './api';
-import { silinecekleriOku, silinecekEkle, silinecektenCikar, teslimdenCikar, teslimleriOku, uzakIlanlariYaz } from './uzakDepo';
+import { silinecekleriOku, silinecekEkle, silinecektenCikar, teslimdenCikar, teslimEkle, teslimleriOku, uzakIlanlariYaz } from './uzakDepo';
 import { bekleyenMesajlar, mesajGonderildi, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
 
 // Offline kuyruk: 'bekliyor' durumundaki ilanları internet gelince sırayla gönderir.
@@ -25,43 +26,24 @@ async function onKontrol() {
 export async function kuyruguIsle() {
   if (calisiyor) return { atlandi: true }; // aynı anda iki kez çalışmasın
   calisiyor = true;
-  let gonderilen = 0;
-  let hata = null;
-  let durum = null;
   try {
-    hata = await onKontrol();
-    if (hata) return { gonderilen, hata };
-
-    const bekleyenler = (await ilanlariGetir()).filter((i) => i.senkron === 'bekliyor' && (i.durum ?? 'aktif') === 'aktif');
-    // En eski ilan önce gitsin.
-    for (const ilan of bekleyenler.reverse()) {
-      try {
-        const { fotoUrl } = await sunucuyaGonder(ilan);
-        // Gönderim sürerken kullanıcı ilanı sildiyse sunucudan da silinsin.
-        if (!(await ilanlariGetir()).some((i) => i.id === ilan.id)) await silinecekEkle(ilan.id);
-        await ilanGuncelle(ilan.id, { senkron: 'gonderildi', sonHata: null, fotoUrl: fotoUrl ?? null });
-        gonderilen++;
-      } catch (e) {
-        hata = e.kod ?? 'bilinmiyor';
-        durum = e.durum ?? null;
-        // Hatayı sessizce yutma: geliştirme kaydında görünsün, ilanın üstünde ayrıntısı saklansın.
-        console.warn('[senkron] ilan gönderilemedi', ilan.id, hata, durum ?? '', e.ayrinti ?? e.message);
-        await ilanGuncelle(ilan.id, {
-          denemeSayisi: (ilan.denemeSayisi ?? 0) + 1,
-          sonHata: hata,
-          sonHataAyrinti: String(e.ayrinti ?? (e.kod ? '' : e.message ?? '')).slice(0, 200),
-          // Kalıcı ret: sonsuza dek yeniden denenmesin, kullanıcıya gösterilsin.
-          ...(e.kalici ? { senkron: 'reddedildi' } : {}),
-        });
-        // Sunucu bu ilanı kalıcı olarak reddettiyse kuyruğu tıkamasın, sıradakine geçsin.
-        // Ağ/zaman aşımı/5xx ise kalanları boşuna deneme.
-        if (!e.kalici) break;
-      }
-    }
+    const engel = await onKontrol();
+    if (engel) return { gonderilen: 0, hata: engel };
+    return await kuyruguBosalt({
+      getir: guncelListe,
+      gonder: sunucuyaGonder,
+      guncelle: ilanGuncelle,
+      // Gönderim sürerken kullanıcı ilanı sildiyse ya da teslim ettiyse sunucuya da yansıt.
+      gonderildi: async ({ id }) => {
+        const guncel = (await guncelListe()).find((i) => i.id === id);
+        if (!guncel) await silinecekEkle(id);
+        else if (guncel.durum === 'teslim-edildi') await teslimEkle(id);
+      },
+      uyar: (ilan, e) => console.warn('[senkron] ilan gönderilemedi', ilan.id, e.kod ?? '', e.durum ?? '', e.ayrinti ?? e.message),
+    });
   } finally {
     calisiyor = false;
   }
-  return { gonderilen, hata, durum };
 }
 
 // Tam eşitleme: ilan kuyruğu → silinenler → bekleyen mesajlar → başkalarının ilanları → yeni mesajlar.
@@ -72,8 +54,25 @@ export function sunucuyuYenile() {
   return yenileniyor;
 }
 
+// Yeni kayıttan hemen sonra: süren bir eşitleme varsa bitmesini bekleyip yeniden başlatır.
+// (Süren tura güvenmek, az önce eklenen ilanı bir sonraki 10 sn'lik tura bırakabiliyordu.)
+export async function hemenEsitle() {
+  if (yenileniyor) await yenileniyor;
+  return sunucuyuYenile();
+}
+
+// "Şimdi dene": reddedilen ilanlar dahil bütün kuyruk yeniden denenir.
+export async function simdiDene() {
+  await reddedilenleriKuyrugaAl().catch(() => {}); // depo okunamadıysa aşağıdaki tur bunu bildirir
+  return hemenEsitle();
+}
+
 async function yenile() {
-  const sonuc = { ilan: await kuyruguIsle(), yeniMesaj: 0, uzakIlan: null, hata: null };
+  const ilanSonucu = await kuyruguIsle().catch((e) => {
+    console.warn('[senkron] telefon deposu kullanılamadı', e.message);
+    return { gonderilen: 0, hata: 'depo' };
+  });
+  const sonuc = { ilan: ilanSonucu, yeniMesaj: 0, uzakIlan: null, hata: null };
   if (sonuc.ilan.atlandi) sonuc.ilan = { gonderilen: 0 };
   const engel = await onKontrol();
   if (engel) return { ...sonuc, hata: engel };

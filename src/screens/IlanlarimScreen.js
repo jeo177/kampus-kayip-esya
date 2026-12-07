@@ -6,7 +6,7 @@ import Baslik from '../components/Baslik';
 import BosDurum from '../components/BosDurum';
 import { IlanFoto, zamanYazi } from '../components/EslesmeKarti';
 import { ilanSil, ilanTeslimEt } from '../data/ilanRepository';
-import { sunucuyuYenile } from '../data/senkron';
+import { simdiDene, sunucuyuYenile } from '../data/senkron';
 import { hataMesaji } from '../data/api';
 import { binaAdi } from '../data/sabitler';
 
@@ -49,7 +49,7 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
   const aktifler = ilanlar.filter((i) => (i.durum ?? 'aktif') === 'aktif');
   const teslimler = ilanlar.filter((i) => i.durum === 'teslim-edildi');
   const liste = sekme === 'aktif' ? aktifler : teslimler;
-  const bekleyen = aktifler.filter((i) => i.senkron === 'bekliyor').length;
+  const bekleyen = aktifler.filter((i) => i.senkron === 'bekliyor' || i.senkron === 'reddedildi').length;
   const sayilar = (id) => {
     const l = oneriler[id] ?? [];
     return { oneri: l.filter((o) => o.karar !== 'onaylandi').length, onayli: l.filter((o) => o.karar === 'onaylandi').length };
@@ -57,7 +57,7 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
 
   async function simdiGonder() {
     setMesaj('Gönderiliyor…');
-    const s = await sunucuyuYenile();
+    const s = await simdiDene();
     const hata = s.ilan?.hata ?? s.hata;
     const gonderilen = s.ilan?.gonderilen ?? 0;
     if (hata) setMesaj((gonderilen ? `${gonderilen} ilan gönderildi. ` : '') + hataMesaji(hata, s.ilan?.durum ?? s.durum));

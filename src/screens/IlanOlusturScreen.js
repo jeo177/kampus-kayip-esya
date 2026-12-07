@@ -6,8 +6,8 @@ import { colors, golge, kart, TUR } from '../theme';
 import Secici from '../components/Secici';
 import Baslik from '../components/Baslik';
 import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
-import { ilanEkle } from '../data/ilanRepository';
-import { sunucuyuYenile } from '../data/senkron';
+import { ilanEkle, ilanlariGetir } from '../data/ilanRepository';
+import { hemenEsitle } from '../data/senkron';
 import { hataMesaji } from '../data/api';
 
 // Kayıttan sonra gönderimi en fazla bu kadar bekle; uzarsa kullanıcıyı bekletmeden ilanlarına götür
@@ -61,8 +61,9 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
     if (kaydediliyor) return; // çift tıklamada iki ilan oluşmasın
     setKaydediliyor(true);
     setHatalar({});
+    let ilan;
     try {
-      await ilanEkle({ tur, aciklama, kategori, binaId, zamanId, fotoUri });
+      ilan = await ilanEkle({ tur, aciklama, kategori, binaId, zamanId, fotoUri });
     } catch (e) {
       setKaydediliyor(false);
       if (e.hatalar) {
@@ -75,11 +76,14 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
     // yoksa tekrar basar ve aynı ilan iki kez oluşur.
     const zamanAsimi = new Promise((coz) => setTimeout(() => coz(null), GONDERIM_BEKLEME_MS));
     let sonuc = null;
-    try { sonuc = await Promise.race([sunucuyuYenile(), zamanAsimi]); } catch { /* kuyruk sonra tekrar dener */ }
+    try { sonuc = await Promise.race([hemenEsitle(), zamanAsimi]); } catch { /* kuyruk sonra tekrar dener */ }
     setKaydediliyor(false);
     if (!sonuc) return onKaydedildi?.('İlan kaydedildi, arka planda gönderiliyor.');
-    const hata = sonuc.ilan?.hata ?? sonuc.hata;
-    onKaydedildi?.(sonuc.ilan?.gonderilen > 0 && !hata ? 'İlan yayında, eşleşmeler aranıyor.' : `İlan telefona kaydedildi. ${hataMesaji(hata ?? 'sunucu-yok', sonuc.ilan?.durum ?? sonuc.durum)}`);
+    // Başka bir ilan gitmiş olabilir; mesaj bu ilanın kendi durumuna bakar.
+    const buIlan = (await ilanlariGetir()).find((i) => i.id === ilan.id);
+    if (buIlan?.senkron === 'gonderildi') return onKaydedildi?.('İlan yayında, eşleşmeler aranıyor.');
+    const hata = buIlan?.sonHata ?? sonuc.ilan?.hata ?? sonuc.hata;
+    onKaydedildi?.(`İlan telefona kaydedildi. ${hata ? hataMesaji(hata, sonuc.ilan?.durum ?? sonuc.durum) : 'Sırası gelince gönderilecek.'}`);
   }
 
   return (

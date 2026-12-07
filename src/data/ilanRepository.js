@@ -4,12 +4,16 @@ import { kelimeler } from '../eslestirme/benzerlik';
 import { siraliYazici } from './siraliYazma';
 import { fotoyuKaliciYap, fotoyuSil } from './fotoKaydet';
 import { silinecekEkle, teslimEkle } from './uzakDepo';
+import { yazmakIcinOku } from './guvenliOku';
+import { sunucudaOlabilir, yenidenKuyruga } from './kuyruk';
 
 const sirala = siraliYazici();
 
 // İlanlar telefonda tutulur. Her ilanın bir senkron durumu vardır:
 //   'bekliyor'   -> henüz sunucuya gönderilmedi (offline kuyrukta)
 //   'gonderildi' -> sunucu kabul etti
+//   'reddedildi' -> sunucu kabul etmedi; telefonda durur, "Şimdi dene" ile yeniden kuyruğa girer
+//   'iptal'      -> gönderilmeden teslim edildi, artık gönderilmez
 const ANAHTAR = 'ilanlar:v1';
 
 let dinleyiciler = new Set();
@@ -20,6 +24,7 @@ export function ilanlariDinle(fn) {
   return () => dinleyiciler.delete(fn);
 }
 
+// Ekranda göstermek için okuma. Üzerine yazılacaksa bunu değil, guncelListe() kullan.
 export async function ilanlariGetir() {
   try {
     const ham = await AsyncStorage.getItem(ANAHTAR);
@@ -30,6 +35,9 @@ export async function ilanlariGetir() {
     return [];
   }
 }
+
+// Okunamazsa hata fırlatır (boş liste dönmez): "ilan yok" ile "okuyamadım" birbirine karışmasın.
+export const guncelListe = () => yazmakIcinOku(AsyncStorage, ANAHTAR, []);
 
 async function kaydet(liste) {
   await AsyncStorage.setItem(ANAHTAR, JSON.stringify(liste));
@@ -79,7 +87,7 @@ export async function ilanEkle(v) {
     olusturma: simdi,
   };
   return sirala(async () => {
-    const liste = await ilanlariGetir();
+    const liste = await guncelListe();
     await kaydet([ilan, ...liste]);
     return ilan;
   });
@@ -88,19 +96,19 @@ export async function ilanEkle(v) {
 // Tüm yazmalar sıralı: kuyruk güncellemesi ile kullanıcının eklemesi çakışırsa veri kaybolmaz.
 export function ilanGuncelle(id, degisiklik) {
   return sirala(async () => {
-    const liste = await ilanlariGetir();
+    const liste = await guncelListe();
     await kaydet(liste.map((i) => (i.id === id ? { ...i, ...degisiklik } : i)));
   });
 }
 
 export function ilanSil(id) {
   return sirala(async () => {
-    const liste = await ilanlariGetir();
+    const liste = await guncelListe();
     const ilan = liste.find((i) => i.id === id);
-    fotoyuSil(ilan?.fotoUri);
     await kaydet(liste.filter((i) => i.id !== id));
+    fotoyuSil(ilan?.fotoUri); // önce kayıt: kayıt başarısızsa ilan fotoğrafıyla birlikte kalsın
     // Sunucuya gitmiş ilan oradan da silinmeli; internet yoksa kuyruğa alınır (senkron.js işler).
-    if (ilan && ilan.senkron !== 'bekliyor' && ilan.sahip !== 'ornek') await silinecekEkle(id);
+    if (ilan && sunucudaOlabilir(ilan)) await silinecekEkle(id);
   });
 }
 
@@ -108,20 +116,28 @@ export function ilanSil(id) {
 // Sunucuya gitmiş ilan orada da kapatılır; internet yoksa kuyruğa alınır (senkron.js işler).
 export function ilanTeslimEt(id) {
   return sirala(async () => {
-    const liste = await ilanlariGetir();
+    const liste = await guncelListe();
     const ilan = liste.find((i) => i.id === id);
     if (!ilan || ilan.durum === 'teslim-edildi') return;
     // Hiç gönderilmemiş ilan artık gönderilmesin.
     const senkron = ilan.senkron === 'bekliyor' ? 'iptal' : ilan.senkron;
     await kaydet(liste.map((i) => (i.id === id ? { ...i, durum: 'teslim-edildi', teslimZamani: Date.now(), senkron } : i)));
-    if (ilan.senkron === 'gonderildi' && ilan.sahip !== 'ornek') await teslimEkle(id);
+    if (sunucudaOlabilir(ilan)) await teslimEkle(id);
+  });
+}
+
+// "Şimdi dene": sunucunun reddettiği ilanları yeniden kuyruğa alır.
+export function reddedilenleriKuyrugaAl() {
+  return sirala(async () => {
+    const liste = await guncelListe();
+    if (liste.some((i) => i.senkron === 'reddedildi')) await kaydet(yenidenKuyruga(liste));
   });
 }
 
 // Birden çok ilanı tek seferde ekler (örnek veri yükleme için).
 export function ilanlarEkle(yeniler) {
   return sirala(async () => {
-    const liste = await ilanlariGetir();
+    const liste = await guncelListe();
     const mevcut = new Set(liste.map((i) => i.id));
     await kaydet([...yeniler.filter((i) => !mevcut.has(i.id)), ...liste]);
   });

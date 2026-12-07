@@ -28,7 +28,8 @@ export class SunucuHatasi extends Error {
     this.kod = kod; // 'sunucu-yok' | 'zaman-asimi' | 'ag' | 'sunucu' | 'reddedildi' | 'oturum'
     this.durum = durum ?? null; // HTTP durum kodu
     // 4xx: istek hatalı, tekrar denemek düzeltmez. 408/429 ise geçicidir.
-    this.kalici = kod === 'reddedildi';
+    // 401/403/404 ilanın değil oturumun ya da sunucu ayarının sorunudur: ilan kuyrukta beklemeye devam eder.
+    this.kalici = kod === 'reddedildi' && ![401, 403, 404].includes(this.durum);
   }
 }
 
@@ -266,6 +267,7 @@ export function hataMesaji(kod, durum) {
     case 'sunucu-yok': return 'Sunucu henüz bağlı değil. İlanların telefonda güvende.';
     case 'zaman-asimi': return 'Sunucu zamanında yanıt vermedi. Bağlantın zayıf olabilir, birazdan tekrar denenecek.';
     case 'ag': return 'Sunucuya ulaşılamadı. Kampüs Wi-Fi\'si giriş istiyor olabilir; bağlantını kontrol et.';
+    case 'depo': return 'Telefonun deposuna ulaşılamadı. İlanların silinmedi, birazdan tekrar denenecek.';
     case 'foto': return 'Fotoğraf yüklenemedi. İlanın telefonda duruyor, tekrar denenecek.';
     case 'oturum': return 'Sunucuya giriş yapılamadı. Biraz sonra tekrar denenecek.';
     case 'sunucu': return `Sunucuda geçici bir sorun var${durum ? ` (${durum})` : ''}. İlanın kaybolmadı, sonra tekrar denenecek.`;

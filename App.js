@@ -52,6 +52,9 @@ function Uygulama() {
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
 
+  // Bağlantı gelince "İnternet yok" diyen eski bildirim ekranda kalmasın.
+  useEffect(() => { if (cevrimici) setBildirim(null); }, [cevrimici]);
+
   // Uygulama açıkken 10 sn'de bir sunucuyla eşitle (yeni ilan ve mesajlar). Arka plandayken durur.
   useEffect(() => {
     if (!sunucuHazirMi()) return undefined;
