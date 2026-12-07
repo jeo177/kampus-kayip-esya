@@ -16,11 +16,15 @@
       "package": "com.jihatoruc.eslebul",
       "versionCode": 7,
       "adaptiveIcon": {
-        "backgroundColor": "#1E3A8A",
+        "backgroundColor": "#F59E0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -30,6 +34,9 @@
         "projectId": "8c332dde-75f2-4d01-bcab-ea18e4528e4b"
       }
     },
-    "owner": "jihat"
+    "owner": "jihat",
+    "plugins": [
+      "expo-font"
+    ]
   }
 }

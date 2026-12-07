@@ -21,19 +21,9 @@ Kılavuz, 3. haftada imzalı AAB'nin Play Console **iç test** kanalına yüklen
 6. **Test kişileri:** Testers sekmesinde e-posta listesi oluştur, kendini ekle, "Copy link" ile telefondan katıl ve Play Store'dan kur.
 7. **Kanıt:** İç test kanalında uygulamanın ve sürüm numarasının göründüğü ekran görüntüsü (Hafta 3 ve Hafta 4 raporları).
 
-## Veri güvenliği formu için notlar
+## Mağaza metinleri ve form yanıtları
 
-Uygulamanın gerçekte topladığı veriler (formun bununla tutarlı doldurulması gerekir):
-
-| Veri | Toplanıyor mu? | Not |
-| --- | --- | --- |
-| Ad, e-posta, telefon | Hayır | Oturum anonim |
-| Fotoğraf | Evet | Yalnızca kullanıcının ilana eklediği eşya fotoğrafı |
-| Uygulama içi mesajlar | Evet | Yalnızca eşleşmenin iki tarafı okuyabilir |
-| Konum (GPS) | Hayır | Kullanıcı bina seçer, cihaz konumu okunmaz |
-| Cihaz kimliği / reklam kimliği | Hayır | |
-
-Veriler aktarım sırasında HTTPS ile şifrelenir. Kullanıcı ilanlarını uygulamadan silebilir ("Tüm verileri sil" ilanları sunucudan da kaldırır).
+Mağaza açıklaması, görseller ve veri güvenliği dahil bütün form yanıtları: [magaza/play-metinleri.md](../magaza/play-metinleri.md)
 
 ## Bonus
 
