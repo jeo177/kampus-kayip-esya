@@ -8,7 +8,7 @@ Kaybedilen eşyayı, onu bulan kişiyle **otomatik eşleştirerek** buluşturan 
 ![React Native](https://img.shields.io/badge/React_Native-0.88-1E3A8A?logo=react&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-16A34A?logo=supabase&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-F59E0B)
-![Sürüm](https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.6.0-64748B)
+![Sürüm](https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.7.0-64748B)
 
 </div>
 
