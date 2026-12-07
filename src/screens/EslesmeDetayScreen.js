@@ -2,6 +2,7 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { Ionicons } from '@expo/vector-icons';
 import { colors, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
+import SikayetMenusu from '../components/SikayetMenusu';
 import { Yuzde } from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
 import { kararVer } from '../eslestirme/eslestirmeDeposu';
@@ -41,7 +42,7 @@ function Parca({ ikon, ad, aciklama, deger }) {
 }
 
 // Neden eşleştiğini açıklar; kullanıcı onaylar ya da reddeder.
-export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi }) {
+export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi, onEngellendi }) {
   const { kayip, bulunan, sonuc, benim, anahtar } = oneri;
   const p = sonuc.parcalar;
 
@@ -56,7 +57,12 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi }) {
 
   return (
     <View style={styles.container}>
-      <Baslik baslik="Eşleşme detayı" alt="Sistem bu iki ilanı neden eşleştirdi?" onGeri={onGeri} sag={<Yuzde skor={sonuc.skor} />} />
+      <Baslik baslik="Eşleşme detayı" alt="Sistem bu iki ilanı neden eşleştirdi?" onGeri={onGeri} sag={(
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Yuzde skor={sonuc.skor} />
+          <SikayetMenusu oneri={oneri} onEngellendi={onEngellendi} />
+        </View>
+      )} />
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
         <View style={styles.fotolar}>
           <Foto ilan={kayip} etiket={benim.tur === 'kayip' ? 'Senin ilanın' : 'Kaybedilen eşya'} />

@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { colors, kart } from '../theme';
 import Baslik from '../components/Baslik';
 import { ilanlarEkle, ilanlariGetir, ilanSil } from '../data/ilanRepository';
 import { ornekIlanlariUret } from '../data/ornekIlanlar';
-import { hataMesaji, sunucuHazirMi } from '../data/api';
+import { hataMesaji, hesabiSunucudanSil, sunucuHazirMi } from '../data/api';
+import { engeliKaldir, guvenlikVerileriniSil } from '../data/guvenlik';
+import { uzakVerileriSil } from '../data/uzakDepo';
 import { eslesmeVerileriniSil } from '../eslestirme/eslestirmeDeposu';
-import { sonMesajZamaniniSil, sunucuyuYenile } from '../data/senkron';
-import { KAMPUS } from '../data/sabitler';
+import { esitlemeDurmusken, sonMesajZamaniniSil, sunucuyuYenile } from '../data/senkron';
+import { GIZLILIK_URL, KAMPUS, KOSULLAR_URL } from '../data/sabitler';
 
 function Satir({ ikon, renk = colors.navy, baslik, alt, sag, onPress, tehlike }) {
   const icerik = (
@@ -29,9 +31,10 @@ function Satir({ ikon, renk = colors.navy, baslik, alt, sag, onPress, tehlike })
   ) : icerik;
 }
 
-export default function ProfilScreen({ ilanlar }) {
+export default function ProfilScreen({ ilanlar, engeller = [] }) {
   const [mesaj, setMesaj] = useState(null);
   const [silOnay, setSilOnay] = useState(false);
+  const [siliniyor, setSiliniyor] = useState(false);
   const [esitleniyor, setEsitleniyor] = useState(false);
 
   const benim = ilanlar.filter((i) => (i.sahip ?? 'ben') === 'ben');
@@ -57,13 +60,26 @@ export default function ProfilScreen({ ilanlar }) {
     for (const i of l.filter((x) => x.sahip === 'ornek')) await ilanSil(i.id);
     setMesaj('Örnek ilanlar kaldırıldı.');
   }
+  // Önce sunucu: orada silinemezse telefondaki kayıt da durur ki kullanıcı yeniden deneyebilsin.
   async function hepsiniSil() {
-    const l = await ilanlariGetir();
-    for (const i of l) await ilanSil(i.id);
-    await eslesmeVerileriniSil();
-    await sonMesajZamaniniSil();
-    setSilOnay(false);
-    setMesaj('Tüm veriler silindi.');
+    if (siliniyor) return;
+    setSiliniyor(true);
+    try {
+      await esitlemeDurmusken(async () => {
+        if (sunucu) await hesabiSunucudanSil();
+        for (const i of await ilanlariGetir()) await ilanSil(i.id);
+        await eslesmeVerileriniSil();
+        await uzakVerileriSil();
+        await guvenlikVerileriniSil();
+        await sonMesajZamaniniSil();
+      });
+      setMesaj('Hesabın ve tüm verilerin silindi.');
+    } catch (e) {
+      setMesaj(`Silinemedi. ${e.kod === 'ag' ? 'İnternet bağlantını kontrol edip tekrar dene.' : 'Biraz sonra tekrar dene.'}`);
+    } finally {
+      setSiliniyor(false);
+      setSilOnay(false);
+    }
   }
 
   return (
@@ -122,11 +138,32 @@ export default function ProfilScreen({ ilanlar }) {
           />
         </View>
 
+        {engeller.length ? (
+          <>
+            <Text style={styles.bolum}>Engellenen kişiler</Text>
+            <View style={styles.grup}>
+              {engeller.map((e) => (
+                <Satir
+                  key={e.id}
+                  ikon="ban-outline"
+                  baslik={e.etiket}
+                  alt="Bu ilanın sahibi"
+                  sag={<Pressable onPress={() => engeliKaldir(e.id).then(sunucuyuYenile)} hitSlop={8} accessibilityRole="button"><Text style={styles.kaldir}>Engeli kaldır</Text></Pressable>}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
         <Text style={styles.bolum}>Hakkında</Text>
         <View style={styles.grup}>
           <Satir ikon="school-outline" baslik="Kapsam" alt={`Uygulama yalnızca ${KAMPUS.ad} yerleşkesi için hazırlandı; bina listesi ve eşleştirme bu yerleşkeye göre çalışır.`} />
           <View style={styles.ayirici} />
-          <Satir ikon="shield-checkmark-outline" baslik="Gizlilik" alt="Eşleştirmede yalnızca açıklama, bina, zaman ve kategori kullanılır. Fotoğrafı yalnızca eşleştiğin kişi görür." />
+          <Satir ikon="shield-checkmark-outline" baslik="Gizlilik" alt="Eşleştirmede yalnızca açıklama, bina, zaman ve kategori kullanılır. İlanın ve fotoğrafın diğer kullanıcılara açıktır." />
+          <View style={styles.ayirici} />
+          <Satir ikon="document-text-outline" baslik="Gizlilik politikası" onPress={() => Linking.openURL(GIZLILIK_URL)} />
+          <View style={styles.ayirici} />
+          <Satir ikon="reader-outline" baslik="Kullanım koşulları" onPress={() => Linking.openURL(KOSULLAR_URL)} />
           <View style={styles.ayirici} />
           <Satir ikon="information-circle-outline" baslik="Sürüm" sag={<Text style={styles.surum}>{Constants.expoConfig?.version ?? '-'}</Text>} />
         </View>
@@ -134,15 +171,15 @@ export default function ProfilScreen({ ilanlar }) {
         <Text style={styles.bolum}>Veriler</Text>
         {silOnay ? (
           <View style={styles.onay}>
-            <Text style={styles.onayYazi}>Tüm ilanların, kararların ve mesajların silinecek. Bu işlem geri alınamaz.</Text>
+            <Text style={styles.onayYazi}>Hesabın, ilanların, fotoğrafların ve mesajların telefondan ve sunucudan silinecek. Bu işlem geri alınamaz.</Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable style={[styles.kucuk, { backgroundColor: colors.white }]} onPress={() => setSilOnay(false)} accessibilityRole="button"><Text style={[styles.kucukYazi, { color: colors.gray }]}>Vazgeç</Text></Pressable>
-              <Pressable style={[styles.kucuk, { backgroundColor: colors.red }]} onPress={hepsiniSil} accessibilityRole="button"><Text style={styles.kucukYazi}>Evet, sil</Text></Pressable>
+              <Pressable style={[styles.kucuk, { backgroundColor: colors.red }]} onPress={hepsiniSil} accessibilityRole="button">{siliniyor ? <ActivityIndicator color={colors.white} /> : <Text style={styles.kucukYazi}>Evet, sil</Text>}</Pressable>
             </View>
           </View>
         ) : (
           <View style={styles.grup}>
-            <Satir ikon="trash-outline" baslik="Tüm verileri sil" alt="İlanlar sunucudan da kaldırılır" onPress={() => setSilOnay(true)} tehlike />
+            <Satir ikon="trash-outline" baslik="Hesabımı ve verilerimi sil" alt="Telefondan ve sunucudan kalıcı olarak silinir" onPress={() => setSilOnay(true)} tehlike />
           </View>
         )}
       </ScrollView>
@@ -163,13 +200,14 @@ const styles = StyleSheet.create({
   istatistikAd: { fontSize: 11, color: colors.gray, fontWeight: '600', textAlign: 'center' },
   mesaj: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.navySoft, padding: 12, borderRadius: 14 },
   mesajYazi: { fontSize: 13, color: colors.navy, flex: 1, fontWeight: '500' },
-  bolum: { fontSize: 12, fontWeight: '700', color: colors.gray, marginTop: 8, marginLeft: 4, textTransform: 'uppercase', letterSpacing: 0.6 },
+  bolum: { fontSize: 13, fontWeight: '700', color: colors.gray, marginTop: 8, marginLeft: 4, letterSpacing: 0.2 },
   grup: { ...kart, paddingVertical: 4 },
   satir: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   satirIkon: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   satirBaslik: { fontSize: 15, fontWeight: '600', color: colors.text },
   satirAlt: { fontSize: 12, color: colors.gray, marginTop: 2, lineHeight: 17 },
   ayirici: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line, marginLeft: 48 },
+  kaldir: { fontSize: 13, fontWeight: '700', color: colors.navy },
   surum: { fontSize: 14, fontWeight: '700', color: colors.gray },
   onay: { backgroundColor: colors.redLight, borderRadius: 16, padding: 14, gap: 12 },
   onayYazi: { color: '#991B1B', fontSize: 13, fontWeight: '500', lineHeight: 18 },

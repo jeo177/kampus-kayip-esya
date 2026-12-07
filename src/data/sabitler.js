@@ -4,6 +4,10 @@ export const KAMPUS = {
   yerleske: 'Külliye Yerleşkesi',
 };
 
+const BELGE = 'https://github.com/jeo177/kampus-kayip-esya/blob/main/docs/';
+export const KOSULLAR_URL = `${BELGE}kullanim-kosullari.md`;
+export const GIZLILIK_URL = `${BELGE}gizlilik-politikasi.md`;
+
 // Yerleşkedeki binalar. x/y: Merkez Kütüphane'ye göre metre cinsinden YAKLAŞIK konum
 // (yerleşke planıyla güncellenecek). Eşleştirmede konum puanı bu değerlerden hesaplanır.
 // id'ler değiştirilmez: sunucudaki ilanlar bina_id olarak bunları tutar.

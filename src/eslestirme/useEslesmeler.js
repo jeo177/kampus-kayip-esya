@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ilanlariDinle, ilanlariGetir } from '../data/ilanRepository';
 import { uzakIlanlariDinle, uzakIlanlariOku } from '../data/uzakDepo';
+import { engelleriDinle, engelleriOku, etkinEngeller } from '../data/guvenlik';
 import { binaBul } from '../data/sabitler';
 import { ESIK, ilanSkoru } from './benzerlik';
 import { eslesmeAnahtari, eslesmeDepoDinle, kararlariGetir, mesajlariGetir, okunanlariGetir } from './eslestirmeDeposu';
@@ -35,6 +36,7 @@ export function onerileriHesapla(ilanlar, kararlar) {
 export function useEslesmeler() {
   const [yerel, setYerel] = useState([]);
   const [uzak, setUzak] = useState([]);
+  const [engeller, setEngeller] = useState([]);
   const [kararlar, setKararlar] = useState({});
   const [mesajlar, setMesajlar] = useState({});
   const [okunanlar, setOkunanlar] = useState({});
@@ -47,19 +49,23 @@ export function useEslesmeler() {
       });
     ilanlariGetir().then((l) => aktif && setYerel(l));
     uzakIlanlariOku().then((l) => aktif && setUzak(l));
+    engelleriOku().then((l) => aktif && setEngeller(l));
     depoyuYenile();
     const b1 = ilanlariDinle((l) => aktif && setYerel(l));
     const b2 = eslesmeDepoDinle(depoyuYenile);
     const b3 = uzakIlanlariDinle((l) => aktif && setUzak(l));
-    return () => { aktif = false; b1(); b2(); b3(); };
+    const b4 = engelleriDinle((l) => aktif && setEngeller(l));
+    return () => { aktif = false; b1(); b2(); b3(); b4(); };
   }, []);
 
   // Telefondaki ilanlar (benim + örnek) ve sunucudan gelen başkalarının ilanları.
   // Aynı id iki yerde olamaz ama güvenlik için yerel olan önceliklidir.
   const ilanlar = useMemo(() => {
     const yerelIdler = new Set(yerel.map((i) => i.id));
-    return [...yerel, ...uzak.filter((i) => !yerelIdler.has(i.id))];
-  }, [yerel, uzak]);
+    // Engellenen kişinin ilanı, sunucu henüz öğrenmemiş olsa da (internet yokken) hemen kaybolur.
+    const engelli = new Set(etkinEngeller(engeller).map((e) => e.id));
+    return [...yerel, ...uzak.filter((i) => !yerelIdler.has(i.id) && !engelli.has(i.sahipId))];
+  }, [yerel, uzak, engeller]);
 
   const oneriler = useMemo(() => onerileriHesapla(ilanlar, kararlar), [ilanlar, kararlar]);
   const tumOneriler = useMemo(
@@ -82,5 +88,5 @@ export function useEslesmeler() {
     return s;
   }, [onaylananlar, mesajlar, okunanlar]);
 
-  return { ilanlar, benimIlanlarim: ilanlar.filter(benimMi), oneriler, tumOneriler, onaylananlar, mesajlar, okunmamis };
+  return { ilanlar, benimIlanlarim: ilanlar.filter(benimMi), oneriler, tumOneriler, onaylananlar, mesajlar, okunmamis, engeller: etkinEngeller(engeller) };
 }

@@ -48,6 +48,11 @@ Uygulama yalnızca **Muş Alparslan Üniversitesi** öğrencileri ve çalışanl
 - Bulunan eşyanın binasındaki güvenlik masası teslim noktası olarak öneriliyor.
 - "Eşya teslim edildi" butonuyla ilan kapanıyor. Karşı tarafa bilgi mesajı gidiyor, onun ilanı da otomatik kapanıyor.
 
+**Şikâyet etmek ve engellemek**
+- Eşleşme detayında ve sohbette bayrak simgesiyle ilan ya da kişi şikâyet edilebiliyor.
+- Engellenen kişiyle iki taraf da birbirinin ilanını göremiyor, yazışamıyor. Engel Profil ekranından kaldırılabiliyor.
+- İlk açılışta kullanım koşulları onaylanıyor. Hesap ve bütün veriler Profil ekranından silinebiliyor.
+
 **İnternet olmadan çalışmak**
 - İlan, mesaj, silme ve teslim işlemleri önce telefona kaydediliyor, bağlantı gelince gönderiliyor.
 - Kampüs Wi-Fi'sinde giriş sayfası açılmadan internete çıkılamıyorsa bu durum da çevrimdışı sayılıyor.
@@ -94,10 +99,12 @@ Mimari karşılaştırması (Firebase, REST API, yerel veritabanı) ve veri mode
 
 ## Veritabanı ve güvenlik
 
-Sunucuda iki tablo ve bir fotoğraf deposu var. Şemanın tamamı [supabase/sema.sql](supabase/sema.sql) dosyasında.
+Sunucuda dört tablo ve bir fotoğraf deposu var. Şema [supabase/sema.sql](supabase/sema.sql), şikâyet ve engelleme kuralları [supabase/guvenlik.sql](supabase/guvenlik.sql) dosyasında.
 
 - **ilanlar:** tür (kayıp / bulundu), açıklama, kategori, bina, zaman aralığı, fotoğraf adresi, durum (aktif / teslim edildi). Telefonda üretilen kimlik benzersiz tutulduğu için aynı ilan iki kez gönderilirse kopya oluşmuyor.
 - **mesajlar:** hangi eşleşmeye ait olduğu, gönderen ve metin.
+- **engeller:** kimin kimi engellediği; herkes yalnızca kendi listesini görüyor.
+- **sikayetler:** neden ve ilgili içerik; kullanıcılar yalnızca ekleyebiliyor, okuyamıyor.
 - **fotograflar:** herkes okuyabiliyor, ama her kullanıcı yalnızca kendi klasörüne yükleyip silebiliyor.
 
 Kullanıcıdan ad, e-posta, telefon ya da şifre istenmiyor. Her telefon sunucuya anonim bir kullanıcı olarak bağlanıyor. Uygulamanın içindeki Supabase anahtarı zaten herkese açık olacak türden; verileri koruyan sunucudaki kurallar:
@@ -128,7 +135,7 @@ EXPO_PUBLIC_SUPABASE_URL=https://<proje-adresi>.supabase.co
 EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable anahtar>
 ```
 
-Supabase tarafında `supabase/sema.sql` dosyası SQL Editor'de çalıştırılıyor ve Authentication ayarlarından anonim giriş açılıyor. `.env` dosyası yoksa uygulama yine açılır, ilanlar yalnızca telefonda tutulur.
+Supabase tarafında önce `supabase/sema.sql`, sonra `supabase/guvenlik.sql` SQL Editor'de çalıştırılıyor ve Authentication ayarlarından anonim giriş açılıyor. `.env` dosyası yoksa uygulama yine açılır, ilanlar yalnızca telefonda tutulur.
 
 Sunucu kurmadan denemek isteyenler için Profil ekranında "Örnek ilanları yükle" seçeneği var. Örnek ilanlar ekranda ayrıca işaretleniyor.
 
@@ -147,9 +154,9 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-37 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+41 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
-Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme verisini sonunda siliyor):
+Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 
 ```bash
 node --env-file=.env scripts/sunucu-dogrula.mjs
@@ -207,6 +214,7 @@ Belgeler:
 - [Mimari ve veri modeli](docs/hafta2-mimari.md)
 - [AI günlüğü](docs/ai-gunlugu.md) ve [AI'ın yaptığı hatalar](docs/ai-hatalari.md)
 - [İmzalama notları](docs/imzalama-notu.md) ve [Play Console iç test planı](docs/play-console-plani.md)
+- [Gizlilik politikası](docs/gizlilik-politikasi.md) ve [kullanım koşulları](docs/kullanim-kosullari.md)
 - Haftalık raporlar: [Hafta 1](raporlar/Hafta1-Rapor.pdf) · [Hafta 2](raporlar/Hafta2-Rapor.pdf) · [Hafta 3](raporlar/Hafta3-Rapor.pdf)
 
 Geliştirme sırasında yapay zekâ desteği alındı. Ders kuralı gereği her kullanım, alınan çıktı ve üzerinde yapılan değişiklik AI günlüğüne kaydedildi.

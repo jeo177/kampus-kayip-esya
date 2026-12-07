@@ -194,6 +194,7 @@ export function satirdanIlan(s, benimId) {
     durum: s.durum,
     olusturma: Date.parse(s.olusturma),
     sahip: s.sahip === benimId ? 'ben' : 'uzak',
+    sahipId: s.sahip, // engelleme ve şikâyet için; ekranda gösterilmez
     senkron: 'gonderildi',
   };
 }
@@ -228,6 +229,41 @@ export async function sunucudanIlanSil(yerelId) {
     basliklar: { 'Content-Type': 'application/json' },
     govde: JSON.stringify({ prefixes: [`${ad}.jpg`, `${ad}.png`, `${ad}.webp`] }),
   }).catch(() => {});
+}
+
+// ───────────── Şikâyet, engelleme, hesap silme (supabase/guvenlik.sql) ─────────────
+async function ekle(tablo, satir) {
+  const { yanit } = await istek(`/rest/v1/${tablo}`, {
+    method: 'POST',
+    basliklar: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    govde: JSON.stringify(satir),
+  });
+  // 409: zaten kayıtlı ya da karşı hesap silinmiş; iki durumda da yapılacak bir şey kalmadı.
+  if (!yanit.ok && yanit.status !== 409) hataFirlat(yanit);
+}
+
+export const sikayetiGonder = (s) => ekle('sikayetler', {
+  yerel_id: s.id, sikayet_edilen: s.sikayetEdilen, ilan_id: s.ilanId, eslesme: s.eslesme, neden: s.neden, icerik: s.icerik,
+});
+
+export const engeliGonder = (kullaniciId) => ekle('engeller', { engellenen: kullaniciId });
+
+export async function engeliSunucudanKaldir(kullaniciId) {
+  const { yanit } = await istek(`/rest/v1/engeller?engellenen=eq.${encodeURIComponent(kullaniciId)}`, { method: 'DELETE' });
+  if (!yanit.ok) hataFirlat(yanit);
+}
+
+// Önce fotoğraflar (ilan ilan), sonra kullanıcı. İlanlar, mesajlar ve engeller sunucuda kullanıcıyla birlikte silinir.
+export async function hesabiSunucudanSil() {
+  const oturum = await oturumAl();
+  const { yanit } = await istek(`/rest/v1/ilanlar?select=yerel_id&sahip=eq.${oturum.kullaniciId}`);
+  if (!yanit.ok) hataFirlat(yanit);
+  for (const { yerel_id: id } of await yanit.json()) await sunucudanIlanSil(id);
+  const { yanit: son } = await istek('/rest/v1/rpc/hesabimi_sil', {
+    method: 'POST', basliklar: { 'Content-Type': 'application/json' }, govde: '{}',
+  });
+  if (!son.ok) hataFirlat(son);
+  await oturumuSifirla();
 }
 
 // ───────────── Mesajlar ─────────────

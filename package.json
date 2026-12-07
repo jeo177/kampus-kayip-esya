@@ -23,7 +23,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test": "node --test tests/benzerlik.test.mjs tests/siraliYazma.test.mjs tests/kuyruk.test.mjs tests/api.test.mjs",
+    "test": "node --test tests/benzerlik.test.mjs tests/siraliYazma.test.mjs tests/kuyruk.test.mjs tests/guvenlik.test.mjs tests/api.test.mjs",
     "sahte-sunucu": "node scripts/sahte-sunucu.mjs"
   },
   "private": true,

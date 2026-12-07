@@ -9,6 +9,8 @@ import { randomUUID } from 'node:crypto';
 export function sahteSunucu(mod = 'ok') {
   const gelenler = []; // ilan satırları
   const mesajlar = [];
+  const engeller = []; // { engelleyen, engellenen }
+  const sikayetler = [];
   const fotolar = new Map();
   const tokenlar = new Map(); // erişim token -> kullanıcı id
   const yenilemeler = new Map(); // yenileme anahtarı -> kullanıcı id (tek kullanımlık, Supabase gibi)
@@ -18,6 +20,8 @@ export function sahteSunucu(mod = 'ok') {
   const kullanici = (istek) => tokenlar.get((istek.headers.authorization ?? '').replace('Bearer ', ''));
   const taraf = (uid, kayipId, bulunanId) =>
     gelenler.some((i) => i.sahip === uid && ((i.yerel_id === kayipId && i.tur === 'kayip') || (i.yerel_id === bulunanId && i.tur === 'bulundu')));
+  const engelVar = (a, b) => engeller.some((e) => (e.engelleyen === a && e.engellenen === b) || (e.engelleyen === b && e.engellenen === a));
+  const eslesmedeEngel = (uid, ...idler) => gelenler.some((i) => idler.includes(i.yerel_id) && i.sahip !== uid && engelVar(uid, i.sahip));
   const oturumVer = (uid) => {
     const token = randomUUID();
     tokenlar.set(token, uid);
@@ -78,8 +82,10 @@ export function sahteSunucu(mod = 'ok') {
           return json(201);
         }
         if (istek.method === 'GET') {
-          const haric = url.searchParams.get('sahip')?.replace('neq.', '');
-          return json(200, gelenler.filter((g) => g.durum === 'aktif' && g.sahip !== haric).sort((a, b) => b.olusturma.localeCompare(a.olusturma)));
+          const sahip = url.searchParams.get('sahip') ?? '';
+          if (sahip.startsWith('eq.')) return json(200, gelenler.filter((g) => g.sahip === sahip.slice(3)));
+          const haric = sahip.replace('neq.', '');
+          return json(200, gelenler.filter((g) => g.durum === 'aktif' && g.sahip !== haric && !engelVar(uid, g.sahip)).sort((a, b) => b.olusturma.localeCompare(a.olusturma)));
         }
         if (istek.method === 'PATCH') {
           const id = url.searchParams.get('yerel_id')?.replace('eq.', '');
@@ -100,19 +106,51 @@ export function sahteSunucu(mod = 'ok') {
         if (istek.method === 'POST') {
           const m = jsonGovde();
           if (mesajlar.some((x) => x.yerel_id === m.yerel_id)) return json(409);
-          if (!taraf(uid, m.kayip_id, m.bulunan_id)) return json(403, { message: 'RLS' });
+          if (!taraf(uid, m.kayip_id, m.bulunan_id) || eslesmedeEngel(uid, m.kayip_id, m.bulunan_id)) return json(403, { message: 'RLS' });
           mesajlar.push({ ...m, gonderen: uid, olusturma: simdi() });
           return json(201);
         }
         if (istek.method === 'GET') {
           const sonra = url.searchParams.get('olusturma')?.replace('gt.', '');
-          return json(200, mesajlar.filter((m) => taraf(uid, m.kayip_id, m.bulunan_id) && (!sonra || m.olusturma > sonra)));
+          return json(200, mesajlar.filter((m) => taraf(uid, m.kayip_id, m.bulunan_id) && !engelVar(uid, m.gonderen) && (!sonra || m.olusturma > sonra)));
         }
+      }
+
+      // ── Şikâyet, engel, hesap silme ──
+      if (url.pathname === '/rest/v1/sikayetler' && istek.method === 'POST') {
+        const s = jsonGovde();
+        if (sikayetler.some((x) => x.yerel_id === s.yerel_id)) return json(409);
+        sikayetler.push({ ...s, sikayet_eden: uid });
+        console.log(`[sahte-sunucu] şikâyet alındı: ${s.neden}`);
+        return json(201);
+      }
+      if (url.pathname === '/rest/v1/engeller') {
+        if (istek.method === 'POST') {
+          const { engellenen } = jsonGovde();
+          if (engeller.some((e) => e.engelleyen === uid && e.engellenen === engellenen)) return json(409);
+          engeller.push({ engelleyen: uid, engellenen });
+          console.log('[sahte-sunucu] engel eklendi');
+          return json(201);
+        }
+        if (istek.method === 'DELETE') {
+          const i = engeller.findIndex((e) => e.engelleyen === uid && e.engellenen === url.searchParams.get('engellenen')?.replace('eq.', ''));
+          if (i >= 0) engeller.splice(i, 1);
+          return json(204);
+        }
+      }
+      if (url.pathname === '/rest/v1/rpc/hesabimi_sil' && istek.method === 'POST') {
+        const sil = (dizi, kosul) => { for (let i = dizi.length - 1; i >= 0; i--) if (kosul(dizi[i])) dizi.splice(i, 1); };
+        sil(gelenler, (g) => g.sahip === uid);
+        sil(mesajlar, (m) => m.gonderen === uid);
+        sil(engeller, (e) => e.engelleyen === uid || e.engellenen === uid);
+        for (const [t, u] of tokenlar) if (u === uid) tokenlar.delete(t);
+        for (const [t, u] of yenilemeler) if (u === uid) yenilemeler.delete(t);
+        return json(204);
       }
       return json(404);
     });
   });
-  return { sunucu, gelenler, mesajlar, fotolar, tokenlariGecersizYap: () => tokenlar.clear() };
+  return { sunucu, gelenler, mesajlar, fotolar, engeller, sikayetler, tokenlariGecersizYap: () => tokenlar.clear() };
 }
 
 if (process.argv[1]?.endsWith('sahte-sunucu.mjs')) {

@@ -12,11 +12,13 @@ import EslesmeDetayScreen from './src/screens/EslesmeDetayScreen';
 import SohbetScreen from './src/screens/SohbetScreen';
 import MesajlarScreen from './src/screens/MesajlarScreen';
 import ProfilScreen from './src/screens/ProfilScreen';
+import KosullarScreen from './src/screens/KosullarScreen';
 import TabBar from './src/components/TabBar';
 import HataSiniri from './src/components/HataSiniri';
 import { senkronuBaslat, sunucuyuYenile } from './src/data/senkron';
 import { apiAyarla, sunucuHazirMi } from './src/data/api';
 import { fotoGonder } from './src/data/fotoKaydet';
+import { kosullarOnayliMi } from './src/data/guvenlik';
 import { useEslesmeler } from './src/eslestirme/useEslesmeler';
 import { colors } from './src/theme';
 
@@ -41,6 +43,7 @@ function Uygulama() {
   const [yigin, setYigin] = useState([]); // [{ ekran, veri }]
   const [cevrimici, setCevrimici] = useState(true);
   const [bildirim, setBildirim] = useState(null);
+  const [kosullar, setKosullar] = useState(null); // null: okunuyor, false: kabul edilmedi, true: kabul edildi
   const es = useEslesmeler();
 
   const acilisBitti = useCallback(() => setAcilis(false), []);
@@ -48,6 +51,8 @@ function Uygulama() {
   const sekmeyeGit = (s) => { setYigin([]); setBildirim(null); setSekme(s); };
   const ac = (ekran, veri) => setYigin((y) => [...y, { ekran, veri }]);
   const geri = () => setYigin((y) => y.slice(0, -1));
+
+  useEffect(() => { kosullarOnayliMi().then(setKosullar); }, []);
 
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
@@ -79,7 +84,7 @@ function Uygulama() {
     return () => abonelik.remove();
   }, [yigin.length]);
 
-  if (acilis) {
+  if (acilis || kosullar === null) {
     return (
       <>
         <StatusBar style="light" />
@@ -87,6 +92,21 @@ function Uygulama() {
       </>
     );
   }
+
+  if (!kosullar) {
+    return (
+      <>
+        <StatusBar style="light" />
+        <KosullarScreen onKabul={() => setKosullar(true)} />
+      </>
+    );
+  }
+
+  const engellendi = () => {
+    setYigin([]);
+    setSekme('anasayfa');
+    setBildirim('Kişi engellendi. Engeli Profil ekranından kaldırabilirsin.');
+  };
 
   // Yığındaki ekranın verisi eskiyebilir (ör. karar verildi); güncel öneriyi anahtarıyla bul.
   const guncelOneri = (o) => Object.values(es.oneriler).flat().find((x) => x.anahtar === o.anahtar) ?? o;
@@ -113,10 +133,11 @@ function Uygulama() {
         oneri={guncelOneri(ust.veri)}
         onGeri={geri}
         onOnaylandi={(o) => setYigin((y) => [...y.slice(0, -1), { ekran: 'sohbet', veri: o }])}
+        onEngellendi={engellendi}
       />
     );
   } else if (ust?.ekran === 'sohbet') {
-    ekran = <SohbetScreen oneri={guncelOneri(ust.veri)} mesajlar={es.mesajlar} onGeri={geri} />;
+    ekran = <SohbetScreen oneri={guncelOneri(ust.veri)} mesajlar={es.mesajlar} onGeri={geri} onEngellendi={engellendi} />;
   } else if (sekme === 'anasayfa') {
     ekran = (
       <HomeScreen
@@ -144,7 +165,7 @@ function Uygulama() {
   } else if (sekme === 'mesajlar') {
     ekran = <MesajlarScreen onaylananlar={es.onaylananlar} mesajlar={es.mesajlar} okunmamis={es.okunmamis} onAc={(o) => ac('sohbet', o)} onSekme={sekmeyeGit} />;
   } else {
-    ekran = <ProfilScreen ilanlar={es.ilanlar} />;
+    ekran = <ProfilScreen ilanlar={es.ilanlar} engeller={es.engeller} />;
   }
 
   return (

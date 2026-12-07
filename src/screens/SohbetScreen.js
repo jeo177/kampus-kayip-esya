@@ -3,6 +3,7 @@ import { FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput,
 import { Ionicons } from '@expo/vector-icons';
 import { colors, golge } from '../theme';
 import Baslik from '../components/Baslik';
+import SikayetMenusu from '../components/SikayetMenusu';
 import { IlanFoto } from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
 import { mesajGonder, sohbetOkundu, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
@@ -20,7 +21,7 @@ const HAZIR = {
 
 // Onaylanan eşleşme için mesajlaşma + teslim noktası. "Eşya teslim edildi" ile iki tarafın ilanı da kapanır.
 // Mesaj önce telefona yazılır ("gönderilmeyi bekliyor"), sunucuya gidince karşı telefona ulaşır.
-export default function SohbetScreen({ oneri, mesajlar, onGeri }) {
+export default function SohbetScreen({ oneri, mesajlar, onGeri, onEngellendi }) {
   const [metin, setMetin] = useState('');
   const [teslimOnay, setTeslimOnay] = useState(false);
   const liste = useRef(null);
@@ -55,7 +56,17 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri }) {
         baslik={karsiRol(oneri)}
         alt={karsi.aciklama}
         onGeri={onGeri}
-        sag={<IlanFoto ilan={karsi} boyut={42} yaricap={21} />}
+        sag={(
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <IlanFoto ilan={karsi} boyut={42} yaricap={21} />
+            <SikayetMenusu
+              oneri={oneri}
+              onEngellendi={onEngellendi}
+              // Karşı tarafın son mesajları incelemeye eklenir; kullanıcının kendi yazdıkları eklenmez.
+              icerik={[`İlan: ${karsi.aciklama}`, ...mesajListesi.filter((m) => !m.benden && m.metin !== TESLIM_ISARETI).slice(-5).map((m) => `Mesaj: ${m.metin}`)].join('\n')}
+            />
+          </View>
+        )}
       />
 
       <View style={styles.bilgi}>

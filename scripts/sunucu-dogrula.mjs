@@ -41,9 +41,38 @@ try {
   await B.ilanDurumGuncelle(bulunan.id, 'aktif');
   await A.sunucudanIlanSil(bulunan.id);
   adim('başkasının ilanı silinemiyor', (await A.uzakIlanlariGetir()).some((i) => i.id === bulunan.id));
+
+  // Şikâyet, engelleme (supabase/guvenlik.sql)
+  const goruyor = async (kim, id) => (await kim.uzakIlanlariGetir()).some((i) => i.id === id);
+  const sikayet = { id: `dogrula-s-${s}`, sikayetEdilen: b.kullaniciId, ilanId: bulunan.id, eslesme: anahtar, neden: 'diger', icerik: 'doğrulama betiğinin denemesi' };
+  await A.sikayetiGonder(sikayet);
+  await A.sikayetiGonder(sikayet);
+  adim('şikâyet kaydedildi, tekrar gönderim (409) sorun çıkarmadı', true);
+  const okuma = await fetch(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/rest/v1/sikayetler?select=id`, { headers: { apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY, Authorization: `Bearer ${(await A.oturumAl()).token}` } });
+  const satirlar = await okuma.json();
+  adim(`kullanıcı şikâyetleri okuyamıyor (${okuma.status})`, !okuma.ok || satirlar.length === 0);
+  await A.engeliGonder(b.kullaniciId);
+  adim('engelleyen, engellenenin ilanını görmüyor', !(await goruyor(A, bulunan.id)));
+  adim('engellenen, engelleyenin ilanını görmüyor', !(await goruyor(B, kayip.id)));
+  for (const [ad, kim] of [['engellenen', B], ['engelleyen', A]]) {
+    try { await kim.mesajiSunucuyaGonder({ id: `dogrula-e-${ad}-${s}`, anahtar, metin: 'engelliyken' }); adim(`${ad} yazamamalı`, false); }
+    catch (e) { adim(`${ad} mesaj yazamıyor (${e.durum})`, e.durum === 403); }
+  }
+  await B.engeliSunucudanKaldir(b.kullaniciId);
+  adim('engellenen, engeli kendisi kaldıramıyor', !(await goruyor(B, kayip.id)));
+  adim('üçüncü kişi iki ilanı da görüyor', (await goruyor(C, kayip.id)) && (await goruyor(C, bulunan.id)));
+  await A.engeliSunucudanKaldir(b.kullaniciId);
+  adim('engel kalkınca ilan geri geldi', await goruyor(A, bulunan.id));
+
+  // Hesap silme: ilan, mesaj ve fotoğraf birlikte gider, diğer kullanıcılar etkilenmez
+  await A.hesabiSunucudanSil();
+  adim('hesabı silinenin ilanı kalktı', !(await goruyor(B, kayip.id)));
+  adim('diğer kullanıcının ilanı duruyor', await goruyor(C, bulunan.id));
+  adim('hesabı silinenin mesajı kalktı', !(await B.mesajlariSunucudanGetir(null)).some((m) => m.anahtar === anahtar));
 } finally {
   await A.sunucudanIlanSil(kayip.id).catch(() => {});
   await B.sunucudanIlanSil(bulunan.id).catch(() => {});
-  console.log('deneme ilanları silindi');
+  for (const kim of [A, B, C]) await kim.hesabiSunucudanSil().catch((e) => adim(`deneme hesabı silinmeli (${e.durum ?? e.message})`, false));
+  console.log('deneme ilanları ve hesapları silindi');
   if (fotoAdresi) { const r = await fetch(`${fotoAdresi}?t=${Date.now()}`); adim(`ilan silinince fotoğrafı da silindi (${r.status})`, !r.ok); }
 }

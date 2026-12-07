@@ -2,8 +2,9 @@ import NetInfo from '@react-native-community/netinfo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { guncelListe, ilanlariGetir, ilanGuncelle, ilanTeslimEt, reddedilenleriKuyrugaAl } from './ilanRepository';
 import { kuyruguBosalt } from './kuyruk';
+import { engelIslendi, engelleriOku, sikayetIletildi, sikayetleriOku } from './guvenlik';
 import {
-  ilanDurumGuncelle, mesajiSunucuyaGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
+  engeliGonder, engeliSunucudanKaldir, ilanDurumGuncelle, mesajiSunucuyaGonder, sikayetiGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
 } from './api';
 import { silinecekleriOku, silinecekEkle, silinecektenCikar, teslimdenCikar, teslimEkle, teslimleriOku, uzakIlanlariYaz } from './uzakDepo';
 import { bekleyenMesajlar, mesajGonderildi, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
@@ -54,11 +55,37 @@ export function sunucuyuYenile() {
   return yenileniyor;
 }
 
+// Bekleyen engel ve şikâyetleri iletir. Sorun çıkarsa kayıtlar telefonda kalır, ilan ve mesaj akışını durdurmaz.
+async function guvenlikKuyrugu() {
+  try {
+    for (const e of await engelleriOku()) {
+      if (e.senkron === 'gonderildi') continue;
+      await (e.senkron === 'kaldirilacak' ? engeliSunucudanKaldir(e.id) : engeliGonder(e.id));
+      await engelIslendi(e.id, e.senkron);
+    }
+    for (const s of await sikayetleriOku()) {
+      await sikayetiGonder(s);
+      await sikayetIletildi(s.id);
+    }
+  } catch (e) {
+    console.warn('[senkron] şikâyet/engel iletilemedi', e.kod ?? '', e.durum ?? '', e.message);
+  }
+}
+
 // Yeni kayıttan hemen sonra: süren bir eşitleme varsa bitmesini bekleyip yeniden başlatır.
 // (Süren tura güvenmek, az önce eklenen ilanı bir sonraki 10 sn'lik tura bırakabiliyordu.)
 export async function hemenEsitle() {
   if (yenileniyor) await yenileniyor;
   return sunucuyuYenile();
+}
+
+// Verilen iş sürerken eşitleme yapılmaz (hesap silinirken bir ilan yeniden gönderilmesin).
+export async function esitlemeDurmusken(is) {
+  while (yenileniyor) await yenileniyor;
+  const sonuc = is();
+  const bos = () => ({ ilan: { gonderilen: 0 } });
+  yenileniyor = sonuc.then(bos, bos).finally(() => { yenileniyor = null; });
+  return sonuc;
 }
 
 // "Şimdi dene": reddedilen ilanlar dahil bütün kuyruk yeniden denenir.
@@ -76,6 +103,7 @@ async function yenile() {
   if (sonuc.ilan.atlandi) sonuc.ilan = { gonderilen: 0 };
   const engel = await onKontrol();
   if (engel) return { ...sonuc, hata: engel };
+  await guvenlikKuyrugu();
 
   try {
     for (const id of await silinecekleriOku()) {
