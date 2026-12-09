@@ -14,7 +14,7 @@ code{font-size:9.4pt}
 pre{font-size:8.4pt;line-height:1.35;padding:6px 8px;white-space:pre-wrap;margin:2px 0}
 .shots{display:flex;gap:14px;margin:10px 0;align-items:flex-start}
 .shots figure{margin:0;flex:1;text-align:center}
-.shots img{max-height:300px}
+.shots img{max-height:230px}
 .cerceve{border:8px solid #0b0f19;border-radius:26px}
 .ekran{border:1px solid #CBD5E1;border-radius:6px;width:100%}
 figcaption{font-size:9pt;color:#4B5563;margin-top:5px;line-height:1.35}
@@ -48,8 +48,6 @@ figure,tr{break-inside:avoid}
 <li><b>Eşleştirme motoru:</b> Bir "Kaybettim" ilanı verildiğinde uygulama, "Buldum" ilanlarını kategori, bina, zaman ve açıklama benzerliğine göre puanlıyor. Açıklama karşılaştırması Türkçeye göre yazıldı: eş anlamlılar (<i>mouse = fare</i>), ek atma (<i>kulaklığımı → kulaklık</i>) ve küçük yazım hatası toleransı var. Eşya kaybedilmeden önce bulunmuş görünen ilanlar zaman filtresiyle eleniyor. Motor telefonda çalıştığı için internet yokken de öneri üretiyor.</li>
 <li><b>Neden eşleşti?</b> Eşleşme detayında yüzde puan ve ortak noktalar (kategori, bina, zaman, ortak kelimeler) gösteriliyor. Kullanıcı "Bu benim eşyam" ya da "Hayır, bu değil" diyerek karar veriyor.</li>
 <li><b>Mesajlaşma:</b> Eşleşen iki kişi telefon numarası paylaşmadan uygulama içinde yazışıyor. Eşya sahibine ulaşınca "Eşya teslim edildi" ile iki ilan da yayından kalkıyor.</li>
-<li><b>Sunucu:</b> İlanlar ve mesajlar Supabase üzerinden paylaşılıyor. Erişim kuralları (RLS) mesajları yalnızca eşleşmedeki iki kişinin okuyabileceği şekilde sınırlıyor.</li>
-<li><b>Güvenlik:</b> Play'in kullanıcı içeriği kuralları için şikâyet etme, engelleme, kullanım kuralları ekranı ve hesap silme eklendi.</li>
 </ul>
 
 <div class="akis"><span>Kaybettim ilanı</span><b>→</b><span>Olası eşleşmeler (%)</span><b>→</b><span>Neden eşleşti?</span><b>→</b><span>Bu benim eşyam</span><b>→</b><span>Sohbet</span><b>→</b><span>Eşya teslim edildi</span></div>
@@ -115,10 +113,9 @@ const liste = await yazmakIcinOku(AsyncStorage, ANAHTAR, []);
 
 <h2>5. Play Console: güncel sürüm</h2>
 <p>Sürüm kodu her yüklemede artırıldı. Güncel sürüm <b>7 (0.7.0)</b> dahili test kanalında yayında. Ayrıca bonus olan <b>kapalı test</b> başlatıldı: Google incelemesi 9 Aralık'ta onaylandı ve en az 12 testçi şartı aynı gün sağlandı. 14 günlük süre işliyor.</p>
-<div class="tek"><img class="ekran" src="../../docs/gorseller/play/1-dahili-test-0.7.0.jpg"><figcaption>Dahili test kanalı: 7 (0.7.0), 8 Aralık'ta kullanıma sunuldu</figcaption></div>
 <div class="shots">
-<figure><img class="ekran" src="../../docs/gorseller/play/2-kapali-test-alpha.jpg"><figcaption>Kapalı test (Alpha): 7 (0.7.0), 9 Aralık'ta kullanıma sunuldu</figcaption></figure>
-<figure><img class="ekran" src="../../docs/gorseller/play/3-kontrol-paneli-12-testci.jpg"><figcaption>Kontrol paneli: 12 testçi şartı tamamlandı, 14 gün sayılıyor</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/play/1-dahili-test-0.7.0.jpg"><figcaption>Dahili test: 7 (0.7.0), 8 Aralık'ta kullanıma sunuldu</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/play/3-kontrol-paneli-12-testci.jpg"><figcaption>Kontrol paneli: kapalı testte 12 testçi şartı tamamlandı</figcaption></figure>
 </div>
 
 <h2>6. Zorunlu kanıtlar</h2>
@@ -128,7 +125,7 @@ const liste = await yazmakIcinOku(AsyncStorage, ANAHTAR, []);
 <tr><td class="chk">☑</td><td><b>Hata yönetimi ve offline davranış:</b> bölüm 4 tablosu ve ekran görüntüleri.</td></tr>
 <tr><td class="chk">☑</td><td><b>İç test kanalında güncel sürüm (numarası görünür):</b> bölüm 5, 7 (0.7.0).</td></tr>
 <tr><td class="chk">☑</td><td><b>En az 3 commit:</b> bölüm 2.2'de 13 commit.</td></tr>
-<tr><td class="chk">☑</td><td><b>AI günlüğü:</b> bu hafta 34 yeni satır (17–50); örnekler bölüm 7'de.</td></tr>
+<tr><td class="chk">☑</td><td><b>AI günlüğü:</b> bu hafta 34 yeni satır (17–50); 6 örnek bölüm 7'de.</td></tr>
 </table>
 
 <h2>7. AI'dan ne istedim, ne aldım, ben ne yaptım? (bu hafta eklenen satır: 34)</h2>
@@ -137,19 +134,16 @@ const liste = await yazmakIcinOku(AsyncStorage, ANAHTAR, []);
 <tr><td>17</td><td>Eşleştirme</td><td>Türkçe benzerlik fonksiyonu</td><td><code>benzerlik.js</code> + 7 test</td><td>Embedding yerine telefonda çalışan eş anlam + ek atma yöntemini seçtim; zaman filtresi ekledim</td><td>Kısıt: eşleştirme internetsiz de çalışmalı</td></tr>
 <tr><td>18</td><td>AI kodu</td><td>Veri katmanını kontrol sorularıyla incele</td><td>Sorun listesi</td><td><b>AI hatası 1:</b> <code>"....."</code> kabul ediliyordu; anlamlı kelime şartı ekledim</td><td>Böyle ilan hiç eşleşmez</td></tr>
 <tr><td>19</td><td>AI kodu</td><td>Yarış durumunu gösteren test yaz</td><td>Yanlış şeyi ölçen test</td><td><b>AI hatası 2:</b> testi iki kayıp türünü de yakalayacak şekilde düzelttim; yazmaları sıraya aldım</td><td>Yanlış test, gerçek hatayı "yok" gösterebilirdi</td></tr>
-<tr><td>24</td><td>Hata yön.</td><td>Ağ kesilince ne oluyor, incele</td><td>Ham hata metni</td><td>Hataları koda ve Türkçe mesaja çevirdim</td><td>Kullanıcıya anlamlı mesaj gösterilmeli</td></tr>
 <tr><td>32</td><td>Sunucu</td><td>Gerçek Supabase projesine bağlan</td><td>Anahtarı Bearer başlığında da gönderen kod</td><td><b>AI hatası:</b> yeni "publishable" anahtar bu başlıkta reddediliyor; yalnızca oturum varken gönderdim</td><td>Kod yeni projede çalışmazdı</td></tr>
 <tr><td>40</td><td>Gerçek cihaz</td><td>İki telefondan ilan verildi, eşleşme yok</td><td>—</td><td><b>AI hatası:</b> sözlük <i>mouse = fare</i> bilmiyordu; kampüste sık kaybolan eşyaları ekledim, skor 0 → %82</td><td>Sözlük yalnızca örnek ilanlarla sınırlıydı</td></tr>
 <tr><td>44</td><td>Kısıt</td><td>Kısıt tanımını kodla karşılaştır</td><td>Açık listesi</td><td><b>AI hatası 3:</b> okuma hatasında bütün ilanlar siliniyordu; yazma iptal edilecek şekilde düzelttim</td><td>Veri asla kaybolmamalı</td></tr>
-<tr><td>47</td><td>Özellik</td><td>Şikâyet et / engelle ekle</td><td>SQL kuralları + ekranlar</td><td>Engel ve şikâyet de önce telefona yazılıp internet gelince iletiliyor; kuralları sunucuda 24 kontrolle denedim</td><td>Play, mesajlaşmalı uygulamalarda bunu istiyor</td></tr>
 </table>
 
 <h2>8. AI'ın yanlış ya da zayıf çıktısı ve düzeltmem</h2>
 <p><b>Sözlük yalnızca örneklerle sınırlıydı:</b> AI eşleştirme motorunu kendi yazdığı örnek ilanlarla test etmişti ve testler geçiyordu. Gerçek iki telefonla denediğimde "Mouse" kayıp ilanı ile "Fare buldum" ilanı <b>hiç eşleşmedi</b>: motor iki kelimenin aynı eşya olduğunu bilmiyordu, "buldum" kelimesini de eşyanın özelliği sanıyordu. Kampüste sık kaybolan eşyaların eş anlamlılarını ve "buldum / kaybettim" gibi durak kelimeleri ekledim; aynı çift artık %82 ile eşleşiyor.</p>
-<div class="not">Ders: AI'ın kendi örnekleriyle geçen testler, gerçek kullanıcının yazdığını kapsamayabilir. Bu yüzden her özelliği gerçek cihazda, gerçek verilerle de denedim.</div>
 
 <h2>9. Engel ve çözümüm / çözemediğim nokta</h2>
-<p>Play Console'da yeni kişisel hesaplar için üretime geçmeden önce 12 testçili 14 günlük kapalı test zorunlu. Testçi bulmak ve onların bağlantıdan doğru katılmasını sağlamak zaman aldı: bazı testçiler yanlışlıkla "Testten ayrıl" düğmesine bastı. Onlara bağlantıyı yeniden göndererek tekrar katılmalarını sağladım. Bir testçinin e-posta adresi Play'de geçersiz çıktı; doğru adresi alıp ekledim.</p>
+<p>Play Console'da yeni kişisel hesaplar için üretime geçmeden önce 12 testçili 14 günlük kapalı test zorunlu. Testçi bulmak ve onların bağlantıdan doğru katılmasını sağlamak zaman aldı: bazı testçiler yanlışlıkla "Testten ayrıl" düğmesine bastı. Bağlantıyı yeniden göndererek tekrar katılmalarını sağladım.</p>
 
 <h2>10. Gelecek hafta planım</h2>
 <ul>
