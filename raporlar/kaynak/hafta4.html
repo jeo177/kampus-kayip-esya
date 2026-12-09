@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Haftalık Rapor – Hafta 4</title><link rel="stylesheet" href="stil.css">
+<style>
+@page{margin:15mm}
+body{font-size:10.5pt;line-height:1.45}
+h1{font-size:19pt;margin-bottom:4px}
+.meta{font-size:10pt;line-height:1.6}
+h2{font-size:12.5pt;margin:12px 0 5px;padding-bottom:3px;border-bottom:1px solid #E2E8F0}
+h3{font-size:11.5pt;margin:10px 0 4px;color:#1E3A8A}
+p{margin:4px 0 8px}
+ul{margin:4px 0 8px;padding-left:20px} li{margin:3px 0}
+table{font-size:9.6pt;margin:6px 0 10px} th,td{padding:3px 7px}
+code{font-size:9.4pt}
+pre{font-size:8.4pt;line-height:1.35;padding:6px 8px;white-space:pre-wrap;margin:2px 0}
+.shots{display:flex;gap:14px;margin:10px 0;align-items:flex-start}
+.shots figure{margin:0;flex:1;text-align:center}
+.shots img{max-height:300px}
+.cerceve{border:8px solid #0b0f19;border-radius:26px}
+.ekran{border:1px solid #CBD5E1;border-radius:6px;width:100%}
+figcaption{font-size:9pt;color:#4B5563;margin-top:5px;line-height:1.35}
+.kanit td:first-child{width:28px;text-align:center;font-size:12pt}
+.akis{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.akis span{background:#EEF2F9;border:1px solid #CBD5E1;border-radius:8px;padding:4px 9px;font-size:9.8pt}
+.akis b{color:#94A3B8}
+.not{background:#F8FAFC;border-left:4px solid #1E3A8A;padding:8px 12px;margin:8px 0}
+.sonuc-ok{color:#15803D;font-weight:700}
+h2,h3{break-after:avoid}
+.kanit td{padding:3px 7px}
+.ai{font-size:9pt}
+.ai td,.ai th{padding:4px 6px}
+.hata td{font-size:9pt}
+figure,tr{break-inside:avoid}
+.tek{margin:8px 0;text-align:center}
+.tek img{max-height:250px}
+</style></head>
+<body>
+<h1>Haftalık Rapor – Hafta 4</h1>
+<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> EşleBul – kampüs kayıp eşya eşleştirme (Muş Alparslan Üniversitesi)<br>
+<b>Tarih:</b> 09.12.2026 &nbsp; <b>Depo:</b> <a href="https://github.com/jeo177/kampus-kayip-esya">github.com/jeo177/kampus-kayip-esya</a></div>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Uygulamanın ikinci temel özelliği olan kayıp ve bulunan ilanların <b>otomatik eşleştirilmesini</b> ve eşleşen kişiler arasında <b>uygulama içi mesajlaşmayı</b> eklemek. Bunun yanında AI'ın yazdığı kodu sorgulayıp sorunlarını bulmak, hata yönetimini ve internetsiz davranışı sağlamlaştırmak ve güncel sürümü Play Console'a yüklemek.</p>
+
+<h2>2. Ne tamamladım?</h2>
+
+<h3>2.1 Çekirdek özellik 2: otomatik eşleştirme ve mesajlaşma</h3>
+<ul>
+<li><b>Eşleştirme motoru:</b> Bir "Kaybettim" ilanı verildiğinde uygulama, "Buldum" ilanlarını kategori, bina, zaman ve açıklama benzerliğine göre puanlıyor. Açıklama karşılaştırması Türkçeye göre yazıldı: eş anlamlılar (<i>mouse = fare</i>), ek atma (<i>kulaklığımı → kulaklık</i>) ve küçük yazım hatası toleransı var. Eşya kaybedilmeden önce bulunmuş görünen ilanlar zaman filtresiyle eleniyor. Motor telefonda çalıştığı için internet yokken de öneri üretiyor.</li>
+<li><b>Neden eşleşti?</b> Eşleşme detayında yüzde puan ve ortak noktalar (kategori, bina, zaman, ortak kelimeler) gösteriliyor. Kullanıcı "Bu benim eşyam" ya da "Hayır, bu değil" diyerek karar veriyor.</li>
+<li><b>Mesajlaşma:</b> Eşleşen iki kişi telefon numarası paylaşmadan uygulama içinde yazışıyor. Eşya sahibine ulaşınca "Eşya teslim edildi" ile iki ilan da yayından kalkıyor.</li>
+<li><b>Sunucu:</b> İlanlar ve mesajlar Supabase üzerinden paylaşılıyor. Erişim kuralları (RLS) mesajları yalnızca eşleşmedeki iki kişinin okuyabileceği şekilde sınırlıyor.</li>
+<li><b>Güvenlik:</b> Play'in kullanıcı içeriği kuralları için şikâyet etme, engelleme, kullanım kuralları ekranı ve hesap silme eklendi.</li>
+</ul>
+
+<div class="akis"><span>Kaybettim ilanı</span><b>→</b><span>Olası eşleşmeler (%)</span><b>→</b><span>Neden eşleşti?</span><b>→</b><span>Bu benim eşyam</span><b>→</b><span>Sohbet</span><b>→</b><span>Eşya teslim edildi</span></div>
+
+<div class="shots">
+<figure><img src="../../docs/gorseller/emulator/4-olasi-eslesmeler.jpg"><figcaption>Bir ilan için olası eşleşmeler ve puanları</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/5-eslesme-detayi.jpg"><figcaption>Eşleşme detayı: neden eşleşti?</figcaption></figure>
+<figure><img src="../../docs/gorseller/emulator/7-sohbet.jpg"><figcaption>Sohbet ve teslim</figcaption></figure>
+</div>
+<p>İki telefonla gerçek sunucu üzerinden denendi: bir telefondan "Mouse" kayıp ilanı, diğerinden "Fare buldum" ilanı verildi; eşleşme <b>%82</b> ile önerildi ve iki yönlü mesajlaşma çalıştı.</p>
+
+<h3>2.2 Bu haftanın commit'leri</h3>
+<table>
+<tr><th>Commit</th><th>İçerik</th></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/6e7c09c"><code>6e7c09c</code></a></td><td>Türkçe benzerlik motoru (eş anlam, ek atma, yazım hatası toleransı) ve 7 birim testi</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/70b9dc5"><code>70b9dc5</code></a></td><td>Eşleştirme servisi: öneri hesaplama, kararlar, mesaj deposu</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/6f570c1"><code>6f570c1</code></a></td><td>Eşleşme Önerileri, Eşleşme Detayı, Sohbet, Mesajlar ve Profil ekranları</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/fe1b998"><code>fe1b998</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/bb93297"><code>bb93297</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/dde520a"><code>dde520a</code></a></td><td>AI kodunda bulunan sorunların düzeltmeleri (bölüm 3)</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/b4e78a2"><code>b4e78a2</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/12da8ae"><code>12da8ae</code></a></td><td>Hata yönetimi: sunucu hataları anlamlı Türkçe mesajlara çevrildi, çift ilan önlendi</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/4041674"><code>4041674</code></a></td><td>Sunucu katmanı: Supabase şeması (RLS), ilan, fotoğraf ve mesaj eşitleme</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/ae4105c"><code>ae4105c</code></a></td><td>Eşleştirme: <i>mouse = fare</i> gibi eş anlamlar; telefondaki gerçek çift %82</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/069675d"><code>069675d</code></a></td><td>Arayüz yenilendi ve "Eşya teslim edildi" özelliği</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/268ded4"><code>268ded4</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/647ea82"><code>647ea82</code></a></td><td>Şikâyet, engelleme, kullanım koşulları, hesap silme; sürüm 0.7.0 (versionCode 7)</td></tr>
+</table>
+
+<h2>3. "AI hataları" tablosu: AI kodunu sorgulama</h2>
+<p>Hafta 3'te AI'ın yazdığı veri katmanı (<code>src/data/ilanRepository.js</code>) kılavuzdaki kontrol sorularıyla incelendi: <i>Veri doğrulanıyor mu? Hata durumunda ne oluyor? Veri kaybolabilir mi?</i></p>
+<table class="hata">
+<tr><th style="width:20%">Sorun ve yeri</th><th style="width:27%">Neden sorun?</th><th>Önce → Sonra</th></tr>
+<tr><td><b>1. Doğrulama hatası</b><br><code>ilanDogrula()</code></td><td><code>"....."</code> ya da <code>"aaaaa"</code> 5 karakter olduğu için kabul ediliyordu. Bu ilanlar eşleştirmede hiçbir kelime üretmez, sonsuza kadar eşleşmeden kalır.</td><td><pre>// Önce
+if (aciklama.length &lt; 5) hatalar.aciklama = '...';
+// Sonra
+const anlamli = kelimeler(aciklama)
+  .filter((k) =&gt; k.length &gt;= 3 &amp;&amp; !/^(.)\1+$/.test(k));
+if (aciklama.length &lt; 5 || anlamli.length === 0) ...</pre>Commit <a href="https://github.com/jeo177/kampus-kayip-esya/commit/fe1b998"><code>fe1b998</code></a></td></tr>
+<tr><td><b>2. Yarış durumu (race condition)</b><br><code>ilanEkle()</code>, <code>ilanGuncelle()</code>, <code>ilanSil()</code></td><td>İnternet gelince kuyruk arka planda ilanı günceller. Kullanıcı aynı anda yeni ilan eklerse ikisi aynı eski listeyi okur; sonra yazan öncekini ezer. Ya yeni ilan kaybolur ya da ilan sunucuya iki kez gider.</td><td><pre>// Önce: oku → değiştir → baştan yaz (kilitsiz)
+const liste = await ilanlariGetir();
+await kaydet(liste.map(...));
+// Sonra: bütün yazmalar sıraya alındı
+const sirala = siraliYazici();
+export const ilanGuncelle = (id, d) =&gt; sirala(async () =&gt; {...});</pre>Test: <code>tests/siraliYazma.test.mjs</code>. Commit <a href="https://github.com/jeo177/kampus-kayip-esya/commit/bb93297"><code>bb93297</code></a></td></tr>
+<tr><td><b>3. Veri kaybı</b><br><code>ilanlariGetir()</code></td><td>Depo bir an okunamazsa boş liste dönüyordu. Ardından gelen kayıt bütün ilanların üzerine yalnızca yeni ilanı yazıyor, gönderilmeyi bekleyen ilanlar siliniyordu.</td><td><pre>// Önce
+} catch { return []; }   // okuma hatası "ilan yok" sanılıyor
+// Sonra: yazmadan önce ayrı okuma
+const liste = await yazmakIcinOku(AsyncStorage, ANAHTAR, []);
+// okunamazsa yazma iptal, bozuksa ham hâli yedeklenir</pre>Test: <code>tests/kuyruk.test.mjs</code> "VERİ KAYBI". Commit <a href="https://github.com/jeo177/kampus-kayip-esya/commit/dde520a"><code>dde520a</code></a></td></tr>
+</table>
+<p>Ayrıca fotoğrafın geçici önbellekte tutulması (<a href="https://github.com/jeo177/kampus-kayip-esya/commit/795afaf"><code>795afaf</code></a>) ve oturum yenilemedeki yarış (<a href="https://github.com/jeo177/kampus-kayip-esya/commit/ccd526f"><code>ccd526f</code></a>) düzeltildi. Ayrıntılar <code>docs/ai-hatalari.md</code> dosyasında. Toplam <b>41 otomatik test</b> geçiyor.</p>
+
+<h2>4. Hata yönetimi ve internetsiz davranış</h2>
+<table>
+<tr><th>Durum</th><th>Önce</th><th>Sonra</th></tr>
+<tr><td>Ağ kesik ya da API hata verdi</td><td>"Gönderilemedi: Network request failed"</td><td>Hata koda çevrildi (<code>SunucuHatasi</code>); <code>hataMesaji()</code> Türkçe ve yönlendirici cümle gösteriyor</td></tr>
+<tr><td>Sunucu bir ilanı reddetti (4xx)</td><td>Kuyruk tıkanıyor, arkadaki ilanlar hiç gitmiyordu</td><td>İlan "Sunucu kabul etmedi" olarak işaretleniyor, sıradakine geçiliyor; 409 başarılı sayılıyor</td></tr>
+<tr><td>Kayıt başarılı, gönderim başarısız</td><td>"İlan kaydedilemedi" → kullanıcı tekrar basınca çift ilan</td><td>"İlan telefona kaydedildi, internet gelince gönderilecek"</td></tr>
+<tr><td>Kampüs Wi-Fi giriş sayfası</td><td>Telefon "bağlı" sanılıyordu</td><td><code>isInternetReachable === false</code> da çevrimdışı sayılıyor</td></tr>
+</table>
+<div class="shots">
+<figure><img class="cerceve" src="../../docs/gorseller/kisit/1-cevrimdisi-kayit.jpg"><figcaption>İnternet yok: ilan telefona kaydedildi</figcaption></figure>
+<figure><img class="cerceve" src="../../docs/gorseller/kisit/2-basarisiz-deneme.jpg"><figcaption>Sunucuya ulaşılamadı: anlaşılır uyarı, ilan kaybolmadı</figcaption></figure>
+<figure><img class="cerceve" src="../../docs/gorseller/kisit/4-simdi-dene.jpg"><figcaption>"Şimdi dene" ile bekleyen ilan gönderildi</figcaption></figure>
+</div>
+
+<h2>5. Play Console: güncel sürüm</h2>
+<p>Sürüm kodu her yüklemede artırıldı. Güncel sürüm <b>7 (0.7.0)</b> dahili test kanalında yayında. Ayrıca bonus olan <b>kapalı test</b> başlatıldı: Google incelemesi 9 Aralık'ta onaylandı ve en az 12 testçi şartı aynı gün sağlandı. 14 günlük süre işliyor.</p>
+<div class="tek"><img class="ekran" src="../../docs/gorseller/play/1-dahili-test-0.7.0.jpg"><figcaption>Dahili test kanalı: 7 (0.7.0), 8 Aralık'ta kullanıma sunuldu</figcaption></div>
+<div class="shots">
+<figure><img class="ekran" src="../../docs/gorseller/play/2-kapali-test-alpha.jpg"><figcaption>Kapalı test (Alpha): 7 (0.7.0), 9 Aralık'ta kullanıma sunuldu</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/play/3-kontrol-paneli-12-testci.jpg"><figcaption>Kontrol paneli: 12 testçi şartı tamamlandı, 14 gün sayılıyor</figcaption></figure>
+</div>
+
+<h2>6. Zorunlu kanıtlar</h2>
+<table class="kanit">
+<tr><td class="chk">☑</td><td><b>Çekirdek özellik 2'nin demosu:</b> bölüm 2.1 (ekran görüntüleri ve iki telefonlu deneme).</td></tr>
+<tr><td class="chk">☑</td><td><b>"AI hataları" tablosu:</b> 3 sorun, neden sorun olduğu, önce/sonra kodu (bölüm 3).</td></tr>
+<tr><td class="chk">☑</td><td><b>Hata yönetimi ve offline davranış:</b> bölüm 4 tablosu ve ekran görüntüleri.</td></tr>
+<tr><td class="chk">☑</td><td><b>İç test kanalında güncel sürüm (numarası görünür):</b> bölüm 5, 7 (0.7.0).</td></tr>
+<tr><td class="chk">☑</td><td><b>En az 3 commit:</b> bölüm 2.2'de 13 commit.</td></tr>
+<tr><td class="chk">☑</td><td><b>AI günlüğü:</b> bu hafta 34 yeni satır (17–50); örnekler bölüm 7'de.</td></tr>
+</table>
+
+<h2>7. AI'dan ne istedim, ne aldım, ben ne yaptım? (bu hafta eklenen satır: 34)</h2>
+<table class="ai">
+<tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
+<tr><td>17</td><td>Eşleştirme</td><td>Türkçe benzerlik fonksiyonu</td><td><code>benzerlik.js</code> + 7 test</td><td>Embedding yerine telefonda çalışan eş anlam + ek atma yöntemini seçtim; zaman filtresi ekledim</td><td>Kısıt: eşleştirme internetsiz de çalışmalı</td></tr>
+<tr><td>18</td><td>AI kodu</td><td>Veri katmanını kontrol sorularıyla incele</td><td>Sorun listesi</td><td><b>AI hatası 1:</b> <code>"....."</code> kabul ediliyordu; anlamlı kelime şartı ekledim</td><td>Böyle ilan hiç eşleşmez</td></tr>
+<tr><td>19</td><td>AI kodu</td><td>Yarış durumunu gösteren test yaz</td><td>Yanlış şeyi ölçen test</td><td><b>AI hatası 2:</b> testi iki kayıp türünü de yakalayacak şekilde düzelttim; yazmaları sıraya aldım</td><td>Yanlış test, gerçek hatayı "yok" gösterebilirdi</td></tr>
+<tr><td>24</td><td>Hata yön.</td><td>Ağ kesilince ne oluyor, incele</td><td>Ham hata metni</td><td>Hataları koda ve Türkçe mesaja çevirdim</td><td>Kullanıcıya anlamlı mesaj gösterilmeli</td></tr>
+<tr><td>32</td><td>Sunucu</td><td>Gerçek Supabase projesine bağlan</td><td>Anahtarı Bearer başlığında da gönderen kod</td><td><b>AI hatası:</b> yeni "publishable" anahtar bu başlıkta reddediliyor; yalnızca oturum varken gönderdim</td><td>Kod yeni projede çalışmazdı</td></tr>
+<tr><td>40</td><td>Gerçek cihaz</td><td>İki telefondan ilan verildi, eşleşme yok</td><td>—</td><td><b>AI hatası:</b> sözlük <i>mouse = fare</i> bilmiyordu; kampüste sık kaybolan eşyaları ekledim, skor 0 → %82</td><td>Sözlük yalnızca örnek ilanlarla sınırlıydı</td></tr>
+<tr><td>44</td><td>Kısıt</td><td>Kısıt tanımını kodla karşılaştır</td><td>Açık listesi</td><td><b>AI hatası 3:</b> okuma hatasında bütün ilanlar siliniyordu; yazma iptal edilecek şekilde düzelttim</td><td>Veri asla kaybolmamalı</td></tr>
+<tr><td>47</td><td>Özellik</td><td>Şikâyet et / engelle ekle</td><td>SQL kuralları + ekranlar</td><td>Engel ve şikâyet de önce telefona yazılıp internet gelince iletiliyor; kuralları sunucuda 24 kontrolle denedim</td><td>Play, mesajlaşmalı uygulamalarda bunu istiyor</td></tr>
+</table>
+
+<h2>8. AI'ın yanlış ya da zayıf çıktısı ve düzeltmem</h2>
+<p><b>Sözlük yalnızca örneklerle sınırlıydı:</b> AI eşleştirme motorunu kendi yazdığı örnek ilanlarla test etmişti ve testler geçiyordu. Gerçek iki telefonla denediğimde "Mouse" kayıp ilanı ile "Fare buldum" ilanı <b>hiç eşleşmedi</b>: motor iki kelimenin aynı eşya olduğunu bilmiyordu, "buldum" kelimesini de eşyanın özelliği sanıyordu. Kampüste sık kaybolan eşyaların eş anlamlılarını ve "buldum / kaybettim" gibi durak kelimeleri ekledim; aynı çift artık %82 ile eşleşiyor.</p>
+<div class="not">Ders: AI'ın kendi örnekleriyle geçen testler, gerçek kullanıcının yazdığını kapsamayabilir. Bu yüzden her özelliği gerçek cihazda, gerçek verilerle de denedim.</div>
+
+<h2>9. Engel ve çözümüm / çözemediğim nokta</h2>
+<p>Play Console'da yeni kişisel hesaplar için üretime geçmeden önce 12 testçili 14 günlük kapalı test zorunlu. Testçi bulmak ve onların bağlantıdan doğru katılmasını sağlamak zaman aldı: bazı testçiler yanlışlıkla "Testten ayrıl" düğmesine bastı. Onlara bağlantıyı yeniden göndererek tekrar katılmalarını sağladım. Bir testçinin e-posta adresi Play'de geçersiz çıktı; doğru adresi alıp ekledim.</p>
+
+<h2>10. Gelecek hafta planım</h2>
+<ul>
+<li>Test planı (8+ senaryo) ve gerçek cihazda hata listesi</li>
+<li>Testçi geri bildirimlerini toplamak; ilk geri bildirim (kullanım kurallarının resmî dille yazılması) <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2fd097b"><code>2fd097b</code></a> ile uygulandı, 0.7.1 (versionCode 8) olarak yüklenecek</li>
+<li>Mağaza sayfası, ASO ve tanıtım planı</li>
+</ul>
+
+<h2>11. Hocadan beklentim ve mağaza adımı</h2>
+<p><b>Hocadan beklentim:</b> Kapalı test 23 Aralık'ta 14 günü tamamlıyor; üretim başvurusunu 6. haftada yapmam bonus için yeterli mi?<br><b>Mağaza:</b> Dahili test ve kapalı test yayında; mağaza sayfası, gizlilik politikası, veri güvenliği formu ve içerik derecelendirmesi tamamlandı.</p>
+</body></html>
