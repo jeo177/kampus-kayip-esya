@@ -8,10 +8,10 @@ import { KOSULLAR_URL, GIZLILIK_URL } from '../data/sabitler';
 import { kosullariOnayla } from '../data/guvenlik';
 
 const KURALLAR = [
-  { ikon: 'checkmark-circle-outline', metin: 'Yalnızca gerçekten kaybettiğin ya da bulduğun eşyalar için ilan ver.' },
-  { ikon: 'image-outline', metin: 'Fotoğraf ve yazılarda uygunsuz içerik ya da başkasının kişisel bilgisi (ör. kimlik numarası) olmasın.' },
-  { ikon: 'chatbubble-outline', metin: 'Saygılı yaz. Hakaret, taciz, tehdit ve eşya karşılığı para istemek yasak.' },
-  { ikon: 'flag-outline', metin: 'Kuralları bozanları şikâyet edebilir ve engelleyebilirsin. Kurallara uymayan içerik kaldırılır.' },
+  { ikon: 'checkmark-circle-outline', metin: 'İlanlar yalnızca gerçekten kaybedilen veya bulunan eşyalar için verilmelidir.' },
+  { ikon: 'image-outline', metin: 'Fotoğraf ve açıklamalarda uygunsuz içeriğe ve üçüncü kişilere ait kişisel bilgilere (ör. T.C. kimlik numarası) yer verilmemelidir.' },
+  { ikon: 'chatbubble-outline', metin: 'Yazışmalarda saygılı bir dil kullanılmalıdır. Hakaret, taciz, tehdit ve eşya karşılığında ücret talep edilmesi yasaktır.' },
+  { ikon: 'flag-outline', metin: 'Kurallara aykırı davranan kullanıcılar şikâyet edilebilir ve engellenebilir. Kurallara aykırı içerikler kaldırılır.' },
 ];
 
 // İlk açılışta bir kez gösterilir; kullanıcı kabul etmeden ilan veremez, yazışamaz.
@@ -24,13 +24,13 @@ export default function KosullarScreen({ onKabul }) {
       await kosullariOnayla();
       onKabul();
     } catch {
-      setHata('Onayın telefona kaydedilemedi. Tekrar dene.');
+      setHata('Onay kaydedilemedi. Lütfen tekrar deneyin.');
     }
   }
 
   return (
     <View style={styles.container}>
-      <Baslik baslik="Başlamadan önce" alt="EşleBul'u kullanmanın birkaç kuralı var" />
+      <Baslik baslik="Kullanım Kuralları" alt="Uygulamayı kullanmadan önce aşağıdaki kuralların kabul edilmesi gerekir" />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.kart}>
           {KURALLAR.map((k) => (
@@ -40,7 +40,7 @@ export default function KosullarScreen({ onKabul }) {
             </View>
           ))}
         </View>
-        <Text style={styles.not}>İlanların kampüsteki diğer kullanıcılara görünür. Ad, telefon ve e-posta istenmez.</Text>
+        <Text style={styles.not}>İlanlar kampüsteki diğer kullanıcılar tarafından görüntülenebilir. Uygulama ad, telefon numarası veya e-posta adresi talep etmez.</Text>
         <View style={styles.linkler}>
           <Pressable onPress={() => Linking.openURL(KOSULLAR_URL)} accessibilityRole="link" hitSlop={8}><Text style={styles.link}>Kullanım koşulları</Text></Pressable>
           <Pressable onPress={() => Linking.openURL(GIZLILIK_URL)} accessibilityRole="link" hitSlop={8}><Text style={styles.link}>Gizlilik politikası</Text></Pressable>
@@ -49,7 +49,7 @@ export default function KosullarScreen({ onKabul }) {
       <View style={[styles.alt, { paddingBottom: bottom + 16 }]}>
         {hata ? <Text style={styles.hata}>{hata}</Text> : null}
         <Pressable style={({ pressed }) => [styles.buton, pressed && { opacity: 0.85 }]} onPress={kabul} accessibilityRole="button">
-          <Text style={styles.butonYazi}>Okudum, kabul ediyorum</Text>
+          <Text style={styles.butonYazi}>Okudum ve kabul ediyorum</Text>
         </Pressable>
       </View>
     </View>
