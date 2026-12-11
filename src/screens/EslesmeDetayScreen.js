@@ -5,6 +5,7 @@ import Baslik from '../components/Baslik';
 import SikayetMenusu from '../components/SikayetMenusu';
 import { Yuzde } from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
+import KampusHaritasi from '../harita/KampusHaritasi';
 import { kararVer } from '../eslestirme/eslestirmeDeposu';
 
 function Foto({ ilan, etiket }) {
@@ -79,6 +80,15 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi, onEngel
         </View>
 
         <View style={styles.kart}>
+          <Text style={styles.kartBaslik}>Nerede?</Text>
+          <KampusHaritasi isaretler={[{ binaId: kayip.binaId, tur: 'kayip' }, { binaId: bulunan.binaId, tur: 'bulundu' }]} mesafe={sonuc.mesafe} />
+          <View style={styles.lejant}>
+            <View style={styles.lejantSatir}><View style={[styles.lejantNokta, { backgroundColor: TUR.kayip.renk }]} /><Text style={styles.lejantYazi} numberOfLines={1}>Kaybedildiği yer: {binaAdi(kayip.binaId)}</Text></View>
+            <View style={styles.lejantSatir}><View style={[styles.lejantNokta, { backgroundColor: TUR.bulundu.renk }]} /><Text style={styles.lejantYazi} numberOfLines={1}>Bulunduğu yer: {binaAdi(bulunan.binaId)}</Text></View>
+          </View>
+        </View>
+
+        <View style={styles.kart}>
           <Text style={styles.kartBaslik}>Neden eşleşti?</Text>
           <Parca
             ikon="text-outline"
@@ -137,6 +147,10 @@ const styles = StyleSheet.create({
   kartBaslik: { fontSize: 16, fontWeight: '700', color: colors.text },
   metin: { fontSize: 15, color: colors.text, lineHeight: 21 },
   ayirici: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+  lejant: { gap: 4 },
+  lejantSatir: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  lejantNokta: { width: 10, height: 10, borderRadius: 5 },
+  lejantYazi: { flex: 1, fontSize: 12, color: colors.gray },
   parca: { gap: 5 },
   parcaUst: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   parcaAd: { flex: 1, fontSize: 14, fontWeight: '600', color: colors.text },

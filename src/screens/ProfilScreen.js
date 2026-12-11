@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
@@ -12,6 +13,13 @@ import { uzakVerileriSil } from '../data/uzakDepo';
 import { eslesmeVerileriniSil } from '../eslestirme/eslestirmeDeposu';
 import { esitlemeDurmusken, sonMesajZamaniniSil, sunucuyuYenile } from '../data/senkron';
 import { GIZLILIK_URL, KAMPUS, KOSULLAR_URL } from '../data/sabitler';
+import { bildirimDurumu, bildirimIzniIste } from '../bildirim/bildirimler';
+
+const BILDIRIM_YAZI = {
+  acik: 'Açık · yeni eşleşme, mesaj ve teslimde haber verilir',
+  kapali: 'Kapalı · açmak için dokun',
+  reddedildi: 'Kapalı · telefon ayarlarından açılabilir, dokun',
+};
 
 function Satir({ ikon, renk = colors.navy, baslik, alt, sag, onPress, tehlike }) {
   const icerik = (
@@ -36,6 +44,14 @@ export default function ProfilScreen({ ilanlar, engeller = [] }) {
   const [silOnay, setSilOnay] = useState(false);
   const [siliniyor, setSiliniyor] = useState(false);
   const [esitleniyor, setEsitleniyor] = useState(false);
+  const [bildirim, setBildirim] = useState(null);
+
+  // Kullanıcı telefon ayarlarından izni değiştirip döndüğünde durum güncellensin.
+  useEffect(() => {
+    bildirimDurumu().then(setBildirim);
+    const abonelik = AppState.addEventListener('change', (d) => d === 'active' && bildirimDurumu().then(setBildirim));
+    return () => abonelik.remove();
+  }, []);
 
   const benim = ilanlar.filter((i) => (i.sahip ?? 'ben') === 'ben');
   const aktif = benim.filter((i) => (i.durum ?? 'aktif') === 'aktif').length;
@@ -127,6 +143,20 @@ export default function ProfilScreen({ ilanlar, engeller = [] }) {
             </>
           ) : null}
         </View>
+
+        {bildirim && bildirim !== 'desteklenmiyor' ? (
+          <>
+            <Text style={styles.bolum}>Bildirimler</Text>
+            <View style={styles.grup}>
+              <Satir
+                ikon={bildirim === 'acik' ? 'notifications-outline' : 'notifications-off-outline'}
+                baslik="Eşleşme ve mesaj bildirimleri"
+                alt={BILDIRIM_YAZI[bildirim]}
+                onPress={bildirim === 'acik' ? undefined : () => bildirimIzniIste().then(setBildirim)}
+              />
+            </View>
+          </>
+        ) : null}
 
         <Text style={styles.bolum}>Deneme</Text>
         <View style={styles.grup}>

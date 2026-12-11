@@ -36,7 +36,15 @@
     },
     "owner": "jihat",
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#1E3A8A"
+        }
+      ]
     ]
   }
 }

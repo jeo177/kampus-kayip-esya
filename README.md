@@ -42,6 +42,12 @@ Uygulama yalnızca **Muş Alparslan Üniversitesi** öğrencileri ve çalışanl
 - Her ilan için olası eşleşmeler yüzdeyle listeleniyor.
 - Detay ekranı eşleşmenin gerekçesini gösteriyor: ortak kelimeler, binalar arası mesafe, zaman farkı ve kategori.
 - "Hayır, bu değil" denen öneri bir daha gösterilmiyor.
+- Kampüs haritasında iki ilanın binası ve aralarındaki mesafe gösteriliyor. Harita OpenStreetMap verisinden üretilip uygulamaya gömüldüğü için internet gerektirmiyor.
+
+**Bildirim almak**
+- Yeni olası eşleşme, yeni mesaj ve "Eşya teslim edildi" durumunda telefona bildirim geliyor.
+- Eşleştirme telefonda yapıldığı için bildirimi de telefon kendisi üretiyor; sunucu ya da Firebase gerekmiyor. Uygulama kapalıyken Android arka planda yaklaşık 15 dakikada bir eşitleme yapıyor, bu yüzden bildirim birkaç dakika gecikebiliyor.
+- Bildirim izni ilk ilan verildiğinde soruluyor; Profil ekranından da açılabiliyor.
 
 **Yazışmak ve teslim etmek**
 - Onaylanan eşleşme için uygulama içinden mesajlaşılıyor; numara ya da isim paylaşılmıyor.
@@ -154,7 +160,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-41 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+46 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 
@@ -172,17 +178,19 @@ src/screens/            ekranlar (ana sayfa, ilan formu, ilanlarım, eşleşmele
 src/components/         ortak bileşenler (başlık, sekme çubuğu, eşleşme kartı, seçiciler)
 src/data/               telefondaki depo, eşitleme, sunucu bağlantısı, fotoğraf işlemleri
 src/eslestirme/         benzerlik motoru ve eşleşme durumları
+src/bildirim/           yerel bildirimler ve arka plan eşitlemesi
+src/harita/             çevrimdışı kampüs haritası (OpenStreetMap verisinden üretilir)
 supabase/               veritabanı şeması ve güvenlik kuralları
 tests/                  birim testleri
-scripts/                sahte sunucu ve sunucu doğrulama
+scripts/                sahte sunucu, sunucu doğrulama, harita üretici
 docs/                   tasarım ve mimari belgeleri, AI günlüğü, ekran görüntüleri
 raporlar/               haftalık raporlar
 ```
 
 ## Bilinen eksikler
 
-- Bildirim (push) yok. Yeni eşleşme ve mesajlar uygulama açıkken 10 saniyede bir kontrol ediliyor.
-- Bina konumları yaklaşık değerler; yerleşke planına göre güncellenmeli.
+- Bildirimler uygulama kapalıyken anında değil, Android'in arka plan sırasına göre birkaç dakika gecikmeyle geliyor.
+- Bazı fakülte binaları OpenStreetMap'te adıyla işaretli olmadığı için haritada gösterilmiyor; bu binaların mesafesi yaklaşık hesaplanıyor.
 - Okul e-postasıyla doğrulama yok; uygulamayı üniversite dışından biri de kurabilir.
 - Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
 - Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.

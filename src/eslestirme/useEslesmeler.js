@@ -33,6 +33,15 @@ export function onerileriHesapla(ilanlar, kararlar) {
   return sonuc;
 }
 
+// Telefondaki ilanlar (benim + örnek) ve sunucudan gelen başkalarının ilanları.
+// Aynı id iki yerde olamaz ama güvenlik için yerel olan önceliklidir.
+// Engellenen kişinin ilanı, sunucu henüz öğrenmemiş olsa da (internet yokken) hemen kaybolur.
+export function ilanlariBirlestir(yerel, uzak, engeller) {
+  const yerelIdler = new Set(yerel.map((i) => i.id));
+  const engelli = new Set(etkinEngeller(engeller).map((e) => e.id));
+  return [...yerel, ...uzak.filter((i) => !yerelIdler.has(i.id) && !engelli.has(i.sahipId))];
+}
+
 export function useEslesmeler() {
   const [yerel, setYerel] = useState([]);
   const [uzak, setUzak] = useState([]);
@@ -58,14 +67,7 @@ export function useEslesmeler() {
     return () => { aktif = false; b1(); b2(); b3(); b4(); };
   }, []);
 
-  // Telefondaki ilanlar (benim + örnek) ve sunucudan gelen başkalarının ilanları.
-  // Aynı id iki yerde olamaz ama güvenlik için yerel olan önceliklidir.
-  const ilanlar = useMemo(() => {
-    const yerelIdler = new Set(yerel.map((i) => i.id));
-    // Engellenen kişinin ilanı, sunucu henüz öğrenmemiş olsa da (internet yokken) hemen kaybolur.
-    const engelli = new Set(etkinEngeller(engeller).map((e) => e.id));
-    return [...yerel, ...uzak.filter((i) => !yerelIdler.has(i.id) && !engelli.has(i.sahipId))];
-  }, [yerel, uzak, engeller]);
+  const ilanlar = useMemo(() => ilanlariBirlestir(yerel, uzak, engeller), [yerel, uzak, engeller]);
 
   const oneriler = useMemo(() => onerileriHesapla(ilanlar, kararlar), [ilanlar, kararlar]);
   const tumOneriler = useMemo(

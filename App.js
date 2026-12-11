@@ -20,11 +20,14 @@ import { apiAyarla, sunucuHazirMi } from './src/data/api';
 import { fotoGonder } from './src/data/fotoKaydet';
 import { kosullarOnayliMi } from './src/data/guvenlik';
 import { useEslesmeler } from './src/eslestirme/useEslesmeler';
+import { arkaPlaniBaslat, bildirimDokunuslariniDinle, bildirimleriKontrolEt, ilkIlandaIzinIste } from './src/bildirim/bildirimler';
 import { colors } from './src/theme';
 
 // Sunucu katmanına telefona özgü parçaları ver: oturum AsyncStorage'da, fotoğraf dosyadan okunur.
 apiAyarla({ depo: AsyncStorage, fotoGonder });
 const ESITLEME_ARALIGI_MS = 10000;
+// Her eşitlemeden sonra yeni eşleşme/mesaj var mı bakılır (uygulama öndeyse yalnızca "görüldü" sayılır).
+const esitleVeBildir = () => sunucuyuYenile().then(bildirimleriKontrolEt).catch(() => {});
 
 // Safe area: tüm uygulama SafeAreaProvider içinde; üst boşluğu Baslik, alt boşluğu TabBar,
 // yanları (yatay çentik) her ikisi alır. Böylece hiçbir buton durum/gezinme çubuğunun altında kalmaz.
@@ -44,6 +47,7 @@ function Uygulama() {
   const [cevrimici, setCevrimici] = useState(true);
   const [bildirim, setBildirim] = useState(null);
   const [kosullar, setKosullar] = useState(null); // null: okunuyor, false: kabul edilmedi, true: kabul edildi
+  const [acilacak, setAcilacak] = useState(null); // dokunulan bildirimin verisi: { tur, anahtar }
   const es = useEslesmeler();
 
   const acilisBitti = useCallback(() => setAcilis(false), []);
@@ -53,6 +57,25 @@ function Uygulama() {
   const geri = () => setYigin((y) => y.slice(0, -1));
 
   useEffect(() => { kosullarOnayliMi().then(setKosullar); }, []);
+
+  // Bildirimler: arka plan eşitlemesini kaydet, dokunulan bildirimi hatırla.
+  useEffect(() => { arkaPlaniBaslat(); }, []);
+  useEffect(() => bildirimDokunuslariniDinle(setAcilacak), []);
+
+  // Dokunulan bildirimin ekranını aç. Uygulama yeni açıldıysa öneriler yüklenene kadar bekler.
+  useEffect(() => {
+    if (!acilacak || acilis || !kosullar) return;
+    if (acilacak.tur === 'eslesmeler') {
+      setAcilacak(null);
+      sekmeyeGit('ilanlarim');
+      return;
+    }
+    const o = Object.values(es.oneriler).flat().find((x) => x.anahtar === acilacak.anahtar);
+    if (!o) return;
+    setAcilacak(null);
+    setSekme(acilacak.tur === 'mesaj' ? 'mesajlar' : 'anasayfa');
+    setYigin([{ ekran: acilacak.tur === 'mesaj' ? 'sohbet' : 'detay', veri: o }]);
+  }, [acilacak, acilis, kosullar, es.oneriler]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
@@ -66,8 +89,8 @@ function Uygulama() {
     let zamanlayici = null;
     const baslat = () => {
       if (zamanlayici) return;
-      sunucuyuYenile();
-      zamanlayici = setInterval(sunucuyuYenile, ESITLEME_ARALIGI_MS);
+      esitleVeBildir();
+      zamanlayici = setInterval(esitleVeBildir, ESITLEME_ARALIGI_MS);
     };
     const durdur = () => { clearInterval(zamanlayici); zamanlayici = null; };
     baslat();
@@ -122,6 +145,7 @@ function Uygulama() {
           setYigin([]);
           setBildirim(mesaj);
           setSekme('ilanlarim');
+          ilkIlandaIzinIste();
         }}
       />
     );

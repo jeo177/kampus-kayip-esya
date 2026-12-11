@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { colors, golge, kart, TUR } from '../theme';
 import Secici from '../components/Secici';
 import Baslik from '../components/Baslik';
+import KampusHaritasi from '../harita/KampusHaritasi';
 import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
 import { ilanEkle, ilanlariGetir } from '../data/ilanRepository';
 import { hemenEsitle } from '../data/senkron';
@@ -148,6 +149,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
           <View style={[styles.kart, { gap: 16 }]}>
             <Secici etiket="Kategori" ikon="pricetag-outline" secenekler={KATEGORILER.map((k) => ({ id: k, ad: k }))} secili={kategori} onSec={temizle('kategori', setKategori)} hata={hatalar.kategori} />
             <Secici etiket={bulundu ? 'Nerede buldun?' : 'Yaklaşık nerede?'} ikon="location-outline" secenekler={BINALAR} secili={binaId} onSec={temizle('binaId', setBinaId)} hata={hatalar.binaId} />
+            {binaId ? <KampusHaritasi isaretler={[{ binaId, tur }]} yukseklik={150} /> : null}
             <Secici etiket="Ne zaman?" ikon="time-outline" secenekler={ZAMAN_ARALIKLARI} secili={zamanId} onSec={temizle('zamanId', setZamanId)} hata={hatalar.zamanId} />
           </View>
 

@@ -1,5 +1,7 @@
 import { registerRootComponent } from 'expo';
 
+// Arka plan görevi uygulama açılmadan önce tanımlanmalı (uygulama kapalıyken Android yalnızca bunu çalıştırır).
+import './src/bildirim/bildirimler';
 import App from './App';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);
