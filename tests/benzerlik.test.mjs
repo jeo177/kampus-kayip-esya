@@ -1,7 +1,7 @@
 // Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kelimeler, metinBenzerligi, ilanSkoru, ESIK } from '../src/eslestirme/benzerlik.js';
+import { kelimeler, metinBenzerligi, ilanSkoru, ES_ANLAM, ESIK } from '../src/eslestirme/benzerlik.js';
 
 const BINALAR = {
   kutuphane: { id: 'kutuphane', x: 0, y: 0 },
@@ -57,4 +57,44 @@ test('mouse = fare; "buldum/kaybettim" eşyayı anlatan kelime sayılmaz', () =>
   const kayip = { aciklama: 'Mouse', kategori: 'Kimlik / Kart', binaId: 'muhendislik', zamanBaslangic: 2 * 3600e3, zamanBitis: 3 * 3600e3 };
   const bulunan = { aciklama: 'Fare buldum', kategori: 'Elektronik', binaId: 'kutuphane', zamanBaslangic: 0, zamanBitis: 3 * 3600e3 };
   assert.ok(ilanSkoru(kayip, bulunan, binaBul).skor >= ESIK, 'telefondaki gerçek örnek eşleşmeli');
+});
+
+// Aynı kategori, yakın bina, aynı gün: yalnızca açıklamalar belirleyici olsun.
+const eslesirMi = (kayip, bulunan) =>
+  ilanSkoru(ilan(kayip, 'kutuphane', 'Diğer', 2), ilan(bulunan, 'muhendislik', 'Diğer', 1), binaBul).skor >= ESIK;
+
+test('ek almış kelimeler de listeye bağlanır ("ceketimi kaybettim" = "ceket bulundu")', () => {
+  for (const [kayip, bulunan] of [
+    ['Ceketimi kaybettim', 'Ceket bulundu'], ['Kimliğimi düşürdüm', 'Öğrenci kartı bulundu'], ['Bilgisayarımı unuttum', 'Siyah laptop'],
+    ['Termosumu kaybettim', 'Mavi termos'], ['AirPodslarımı kaybettim', 'Beyaz kulaklık'], ['Eşarbımı unuttum', 'Eşarp bulundu'],
+  ]) assert.ok(eslesirMi(kayip, bulunan), `${kayip} <> ${bulunan}`);
+});
+
+test('marka, yazım hatası ve iki kelimelik adlar tanınır', () => {
+  for (const [kayip, bulunan] of [
+    ['Güneş gözlüğü', 'Siyah Ray-Ban'], ['Power bankımı kaybettim', 'powerbank bulundu'], ['Şarz aleti', 'Şarj aleti'], ['T-shirt', 'Tişört'],
+    ['Nüfus cüzdanım', 'Kimlik bulundu'], ['Sürücü belgesi', 'Ehliyet bulundu'], ['Tesbih', 'Tespih'], ['Şapka', 'Siyah bere'],
+  ]) assert.ok(eslesirMi(kayip, bulunan), `${kayip} <> ${bulunan}`);
+});
+
+test('farklı eşyalar eş anlamlı sayılmaz', () => {
+  for (const [kayip, bulunan] of [
+    ['Yüzük', 'Kolye'], ['Eldiven', 'Atkı'], ['Akıllı saat', 'Telefon'], ['Kablolu kulaklık', 'Şarj aleti'], ['USB kablo', 'USB bellek'],
+    ['Ehliyet', 'Öğrenci kartı'], ['Nüfus cüzdanı', 'Deri cüzdan'],
+  ]) assert.ok(!eslesirMi(kayip, bulunan), `${kayip} <> ${bulunan}`);
+});
+
+test('gün ve saat sözleri eşya sanılmaz ("salı" şal, "saat 3" kol saati değil)', () => {
+  assert.deepEqual(kelimeler('Salı günü saat 3 gibi cüzdanımı kaybettim'), ['cuzdan']);
+  assert.deepEqual(kelimeler('Ders saatinde telefonumu unuttum'), ['telefon']);
+  assert.deepEqual(kelimeler('Kol saatimi kaybettim'), ['kol', 'saat']);
+});
+
+test('eş anlamlı listesi tutarlı: her kelime yalnızca kendi grubuna gider', () => {
+  for (const [kok, liste] of Object.entries(ES_ANLAM)) for (const k of liste) assert.deepEqual(kelimeler(k), [kok], k);
+});
+
+test('ortak kelime ekranda doğru yazılışla gösterilir', () => {
+  assert.deepEqual(metinBenzerligi('Güneş gözlüğü', 'siyah Ray-Ban').ortak, ['gözlüğü']);
+  assert.deepEqual(metinBenzerligi('Ray-Ban', 'ray ban').ortak, ['ray-ban']);
 });

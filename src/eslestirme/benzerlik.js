@@ -1,5 +1,4 @@
-// Türkçe eşya açıklamalarını karşılaştıran benzerlik motoru (telefonda, internetsiz çalışır).
-// Sunucuda embedding tabanlı eşleştirme gelene kadar ve offline durumda bu kullanılır.
+// Türkçe eşya açıklamalarını karşılaştıran benzerlik motoru (telefonda, internetsiz ve ücretsiz çalışır).
 // Saf JavaScript: React Native'e bağımlı değil, Node ile test edilebilir (tests/benzerlik.test.mjs).
 
 const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
@@ -14,16 +13,23 @@ export function normalize(metin) {
 }
 
 const DURAK = new Set([
-  've', 'ile', 'bir', 'bu', 'su', 'cok', 'gibi', 'olan', 'var', 'yok', 'de', 'da', 'mi', 'icin',
+  've', 'ile', 'bir', 'bu', 'su', 'cok', 'gibi', 'olan', 'var', 'yok', 'de', 'da', 'te', 'ta', 'mi', 'icin',
   'uzerinde', 'icinde', 'renk', 'renkli', 'rengi', 'marka', 'model', 'tane', 'adet', 'biraz', 'en',
   // İlan cümlelerinde geçen ama eşyayı anlatmayan kelimeler ("fare buldum", "cüzdanımı kaybettim")
   'buldum', 'bulundu', 'bulunan', 'bulmustum', 'kaybettim', 'kaybetim', 'kayboldu', 'kaybolan', 'kayip', 'unuttum',
   'dustu', 'dusurdum', 'galiba', 'sanirim', 'herhalde', 'benim', 'bende', 'yerde', 'masada', 'masasinda', 'sirada',
   'yaninda', 'gibi', 'olabilir', 'lutfen', 'acil', 'yardim', 'eden', 'varsa', 'gordu', 'goren', 'bir', 'iki',
+  // Zaman sözleri. "Salı günü" yazısındaki "sali" burada olmasa "şal" sanılırdı.
+  'dun', 'bugun', 'gun', 'gunu', 'sabah', 'ogle', 'oglen', 'ogleden', 'aksam', 'once', 'sonra', 'civari', 'civarinda', 'saatinde', 'saatlerinde',
+  'pazartesi', 'sali', 'carsamba', 'persembe', 'cuma', 'cumartesi', 'pazar',
+  // Tek başına eşya olmayan ön adlar: "akıllı saat", "cep telefonu", "sırt çantası", "güneş gözlüğü", "öğrenci kartı"
+  'akilli', 'cep', 'sirt', 'bel', 'gunes', 'ogrenci', 'ders', 'dersten',
 ]);
 
 // Eş anlamlı / aynı nesneyi anlatan kelimeler tek bir köke bağlanır.
-const ES_ANLAM = {
+// Yeni kelime eklerken: küçük harf, Türkçe karaktersiz (ş -> s) ve yalnızca tek bir grupta olmalı.
+// Birden çok eşya üreten markalar (Samsung, Casio, JBL...) eklenmez, yanlış eşleşme doğurur.
+export const ES_ANLAM = {
   siyah: ['siyah', 'kara'],
   beyaz: ['beyaz', 'ak'],
   gri: ['gri', 'fume', 'gumus'],
@@ -32,58 +38,103 @@ const ES_ANLAM = {
   yesil: ['yesil', 'haki'],
   kahverengi: ['kahverengi', 'kahve', 'taba'],
   pembe: ['pembe', 'mor'],
-  kulaklik: ['kulaklik', 'kulakici', 'airpods', 'airpod', 'earbuds', 'headset'],
-  kablosuz: ['kablosuz', 'bluetooth', 'wireless'],
-  telefon: ['telefon', 'cep', 'iphone', 'android', 'akilli'],
-  cuzdan: ['cuzdan', 'portfoy', 'kartlik'],
-  anahtar: ['anahtar', 'anahtarlik'],
-  kart: ['kart', 'kimlik', 'ogrenci', 'pasokart', 'kartim'],
-  canta: ['canta', 'sirt', 'cantasi', 'bel'],
-  sise: ['sise', 'termos', 'matara', 'suluk', 'bardak'],
-  gozluk: ['gozluk', 'gunes'],
-  mont: ['mont', 'ceket', 'kaban', 'yagmurluk'],
-  kazak: ['kazak', 'hirka', 'sweatshirt', 'sweat'],
-  laptop: ['laptop', 'bilgisayar', 'notebook', 'macbook'],
-  sarj: ['sarj', 'powerbank', 'kablo', 'adaptor'],
-  defter: ['defter', 'ajanda', 'not'],
-  kilif: ['kilif', 'kapak'],
   // Elektronik
-  fare: ['fare', 'mouse', 'maus'],
-  klavye: ['klavye', 'keyboard'],
+  kulaklik: ['kulaklik', 'kulakici', 'kulakustu', 'airpods', 'airpod', 'airpots', 'earpods', 'earbuds', 'buds', 'freebuds', 'headset', 'headphone'],
+  kablosuz: ['kablosuz', 'bluetooth', 'blutooth', 'blutut', 'wireless'],
+  kablolu: ['kablolu'],
+  hoparlor: ['hoparlor', 'speaker'],
+  telefon: ['telefon', 'iphone', 'ayfon', 'android'],
+  laptop: ['laptop', 'leptop', 'labtop', 'bilgisayar', 'dizustu', 'notebook', 'macbook'],
   tablet: ['tablet', 'ipad'],
-  saat: ['saat', 'watch', 'smartwatch'],
-  bellek: ['bellek', 'usb', 'flash', 'flas', 'harddisk', 'disk'],
+  sarj: ['sarj', 'sarz', 'powerbank', 'kablo', 'adaptor', 'adapter'],
+  kilif: ['kilif', 'kapak', 'kutu', 'case'],
+  fare: ['fare', 'mouse', 'mause', 'maus'],
+  klavye: ['klavye', 'keyboard'],
+  saat: ['saat', 'watch', 'smartwatch', 'amazfit', 'garmin', 'fitbit'],
+  bellek: ['bellek', 'usb', 'flash', 'flas', 'fles', 'harddisk', 'disk', 'hdd', 'ssd'],
   hesap: ['hesap', 'hesapmakinesi', 'calculator'],
-  // Kişisel eşya
+  // Kart, cüzdan, anahtar
+  cuzdan: ['cuzdan', 'portfoy', 'portmone', 'kartlik'],
+  kart: ['kart', 'kartim', 'kimlik', 'paso', 'pasokart'],
+  ehliyet: ['ehliyet'],
+  anahtar: ['anahtar', 'anahtarlik'],
+  // Çanta ve kap
+  canta: ['canta', 'cantasi', 'backpack', 'eastpak'],
+  valiz: ['valiz', 'bavul'],
+  poset: ['poset', 'torba'],
+  sise: ['sise', 'termos', 'matara', 'suluk', 'bardak', 'kupa', 'stanley'],
+  // Giyim ve aksesuar
+  gozluk: ['gozluk', 'rayban', 'oakley'],
+  mont: ['mont', 'ceket', 'kaban', 'palto', 'parka', 'anorak', 'pardosu', 'pardesu', 'trenckot', 'yagmurluk'],
+  kazak: ['kazak', 'hirka', 'suveter', 'sweatshirt', 'sweetshirt', 'sweat', 'swit', 'hoodie'],
+  tisort: ['tisort', 'tshirt'],
+  esofman: ['esofman', 'esortman'],
+  ayakkabi: ['ayakkabi', 'krampon', 'sneaker', 'bot', 'cizme'],
+  sapka: ['sapka', 'kep', 'bere'],
+  atki: ['atki', 'kaskol', 'boyunluk', 'sal', 'esarp', 'fular', 'basortu', 'tulbent'],
+  eldiven: ['eldiven'],
   semsiye: ['semsiye', 'umbrella'],
-  atki: ['atki', 'bere', 'eldiven', 'sal', 'boyunluk'],
-  yuzuk: ['yuzuk', 'kolye', 'bilezik', 'bileklik', 'kupe', 'taki'],
-  kitap: ['kitap', 'roman', 'ders'],
-  kalem: ['kalem', 'kalemlik', 'kursun', 'tukenmez', 'dolmakalem'],
-  dosya: ['dosya', 'klasor', 'fotokopi'],
+  yuzuk: ['yuzuk', 'alyans'],
+  kolye: ['kolye'],
+  kupe: ['kupe'],
+  bileklik: ['bileklik', 'bilezik', 'miband'],
+  tespih: ['tespih', 'tesbih'],
+  // Kitap, defter, kırtasiye
+  kitap: ['kitap', 'roman'],
+  defter: ['defter', 'ajanda', 'bloknot', 'not'],
+  kalem: ['kalem', 'kalemlik', 'kursun', 'tukenmez', 'dolmakalem', 'rotring', 'versatil'],
+  dosya: ['dosya', 'klasor', 'fotokopi', 'evrak', 'belge'],
 };
 const KOK = new Map();
 for (const [kok, liste] of Object.entries(ES_ANLAM)) for (const k of liste) KOK.set(k, kok);
 
+// İki kelimeyle yazılan tek eşyalar listedeki karşılığına çevrilir; sonuna ek gelebilir ("power bankımı").
+const IKILI = [
+  { ara: /\bray ban/g, yaz: 'rayban', ekran: 'ray-ban' },
+  { ara: /\bpower bank/g, yaz: 'powerbank', ekran: 'power bank' },
+  { ara: /\bmi band/g, yaz: 'miband', ekran: 'mi band' },
+  { ara: /\bt shirt/g, yaz: 'tshirt', ekran: 't-shirt' },
+  { ara: /\bbas ortu/g, yaz: 'basortu', ekran: 'baş örtüsü' },
+  { ara: /\bnufus cuzdan/g, yaz: 'kimlik', ekran: 'nüfus cüzdanı' },
+  { ara: /\bsurucu belge/g, yaz: 'ehliyet', ekran: 'sürücü belgesi' },
+  { ara: /\busb kablo/g, yaz: 'kablo', ekran: 'usb kablo' },
+];
+
 // Kaba Türkçe ek atma: "kılıfı" -> "kilif", "anahtarları" -> "anahtar".
 const EKLER = ['lari', 'leri', 'lar', 'ler', 'li', 'lu', 'si', 'su', 'in', 'un', 'da', 'de', 'ta', 'te', 'i', 'u', 'm'];
-function kokBul(kelime) {
-  if (KOK.has(kelime)) return KOK.get(kelime);
-  let k = kelime;
-  for (let tur = 0; tur < 2; tur++) {
-    const ek = EKLER.find((e) => k.endsWith(e) && k.length - e.length >= 3);
-    if (!ek) break;
-    k = k.slice(0, -ek.length);
-    if (KOK.has(k)) return KOK.get(k);
+const ekAtilmislar = (k) => EKLER.filter((e) => k.endsWith(e) && k.length - e.length >= 3).map((e) => k.slice(0, -e.length));
+const SERT = { g: 'k', b: 'p', d: 't' }; // ünsüz yumuşaması: "gözlüğü" -> "gozlug" -> "gozluk"
+
+// Ek ata ata listedeki bir kelimeye ulaşmayı dener: "termosumu" -> "termos", "kimliğimi" -> "kimlik".
+// Bütün ek seçenekleri denenir; yalnızca ilk uyan ek atılsa "termosu" -> "termo" olur ve liste kaçardı.
+function listedeBul(k, kalanEk = 4) {
+  const sert = SERT[k[k.length - 1]];
+  const kok = KOK.get(k) ?? (sert && KOK.get(k.slice(0, -1) + sert));
+  if (kok || kalanEk === 0) return kok;
+  for (const kisa of ekAtilmislar(k)) {
+    const bulunan = listedeBul(kisa, kalanEk - 1);
+    if (bulunan) return bulunan;
   }
+  return undefined;
+}
+
+function kokBul(kelime) {
+  const kok = listedeBul(kelime);
+  if (kok) return kok;
+  // Listede olmayan kelimeden en çok iki ek atılır; fazlası kelimeyi tanınmaz hâle getirir.
+  let k = kelime;
+  for (let tur = 0; tur < 2; tur++) k = ekAtilmislar(k)[0] ?? k;
   return k;
 }
 
 export function kelimeler(metin) {
+  let sade = normalize(metin).replace(/\bsaat \d{1,2}\b/g, ' '); // "saat 3 gibi" kol saati değildir
+  for (const { ara, yaz } of IKILI) sade = sade.replace(ara, yaz);
   const sonuc = new Set();
-  for (const k of normalize(metin).split(' ')) {
+  for (const k of sade.split(' ')) {
     if (!k || DURAK.has(k) || /^\d+$/.test(k)) continue;
-    sonuc.add(kokBul(k));
+    const kok = kokBul(k);
+    if (!DURAK.has(kok)) sonuc.add(kok);
   }
   return [...sonuc];
 }
@@ -93,9 +144,14 @@ function yazilislar(metin) {
   const m = new Map();
   for (const ham of (metin ?? '').toLocaleLowerCase('tr-TR').split(/[^a-z0-9çğıöşüâîû]+/)) {
     const n = normalize(ham);
-    if (!n || DURAK.has(n) || /^d+$/.test(n)) continue;
+    if (!n || DURAK.has(n) || /^\d+$/.test(n)) continue;
     const kok = kokBul(n);
     if (!m.has(kok)) m.set(kok, ham);
+  }
+  const sade = normalize(metin);
+  for (const { ara, yaz, ekran } of IKILI) {
+    const kok = kokBul(yaz);
+    if (!m.has(kok) && sade.search(ara) >= 0) m.set(kok, ekran);
   }
   return m;
 }
