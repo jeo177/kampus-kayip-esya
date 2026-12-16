@@ -1,8 +1,8 @@
 # Kampüs kodu ve anlık bildirim: kurulum
 
-Kod tarafı hazır. Sunucu (Supabase) ve Firebase tarafında bir kerelik şu adımlar gerekir. Sırayı bozma.
+Durum (16 Aralık 2026): kod, Supabase, Firebase ve EAS tarafı kuruldu; kapıyı zorunlu yapan adım ve Play yüklemesi bekliyor. Aşağıdaki adımlar, bir şey bozulursa yeniden yapmak için duruyor. Sırayı bozma.
 
-## 1. Kampüs kodu (Supabase)
+## 1. Kampüs kodu (Supabase): 1. ve 2. adım YAPILDI, 3. adım bekliyor
 
 Supabase paneli → **SQL Editor** → **New query**, her adımı ayrı sorguda çalıştır.
 
@@ -16,11 +16,13 @@ Supabase paneli → **SQL Editor** → **New query**, her adımı ayrı sorguda 
    - Geri almak için dosyanın başındaki `drop policy` satırları.
    - Birini çıkarmak için: `delete from public.kampus_uyeleri where kullanici = '<kullanici-id>';`
 
-## 2. Anlık bildirim, sunucu tarafı (Supabase)
+## 2. Anlık bildirim, sunucu tarafı (Supabase): YAPILDI
 
 `supabase/bildirim.sql` dosyasını çalıştır. Herhangi bir zamanda çalıştırılabilir, zararsızdır. `pg_net` hatası verirse: **Database → Extensions → pg_net** açık olsun.
 
-## 3. Anlık bildirim, Firebase ve EAS (bir kerelik)
+## 3. Anlık bildirim, Firebase ve EAS: YAPILDI
+
+Firebase projesi `eslebul`, Gmail hesabında. FCM anahtarı EAS Credentials'ta, `google-services.json` ise EAS'ta `GOOGLE_SERVICES_JSON` gizli dosya değişkeni olarak (production ve preview). Gizli anahtar dosyası bilgisayardan silindi; gerekirse Firebase'ten yeniden üretilir. Yapılan adımlar:
 
 1. [console.firebase.google.com](https://console.firebase.google.com) → proje oluştur → **Android uygulaması ekle**. Paket adı: `com.jihatoruc.eslebul`. İnen `google-services.json` dosyasını proje klasörüne koy (Git'e girmez).
 2. Firebase → **Proje ayarları → Hizmet hesapları → Yeni özel anahtar oluştur**. İnen JSON dosyasını **kimseyle paylaşma ve Git'e koyma**.
