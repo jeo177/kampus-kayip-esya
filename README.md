@@ -37,6 +37,7 @@ Uygulama yalnızca **Muş Alparslan Üniversitesi** öğrencileri ve çalışanl
 - "Kaybettim" ya da "Buldum" seçilip açıklama, kategori, bina ve zaman aralığı giriliyor.
 - Bulunan eşya için fotoğraf zorunlu; kamera izni verilmezse fotoğraf galeriden seçilebiliyor.
 - Anlamsız açıklamalar ("....", "aaaa") kabul edilmiyor, çünkü bu tür ilanlar hiçbir şeyle eşleşmiyor.
+- Kimlik / Kart ve Cüzdan / Para kategorisinde, fotoğrafın herkese açık olduğunu ve kişisel bilgilerin kapatılması gerektiğini söyleyen bir uyarı çıkıyor.
 
 **Eşleşmeleri görmek**
 - Her ilan için olası eşleşmeler yüzdeyle listeleniyor.
@@ -160,7 +161,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-55 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+57 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 

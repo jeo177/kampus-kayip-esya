@@ -6,7 +6,7 @@ import { colors, golge, kart, TUR } from '../theme';
 import Secici from '../components/Secici';
 import Baslik from '../components/Baslik';
 import KampusHaritasi from '../harita/KampusHaritasi';
-import { BINALAR, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
+import { BINALAR, HASSAS_KATEGORILER, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
 import { ilanEkle, ilanlariGetir } from '../data/ilanRepository';
 import { hemenEsitle } from '../data/senkron';
 import { hataMesaji } from '../data/api';
@@ -29,6 +29,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   const [kaydediliyor, setKaydediliyor] = useState(false);
 
   const bulundu = tur === 'bulundu';
+  const hassas = HASSAS_KATEGORILER.includes(kategori);
 
   // Kullanıcı bir alanı düzeltince o alanın hata mesajı hemen kalksın.
   const temizle = (alan, setter) => (deger) => {
@@ -107,6 +108,12 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
 
           <View style={styles.kart}>
             <Text style={styles.etiket}>Fotoğraf <Text style={styles.etiketNot}>{bulundu ? '· zorunlu' : '· isteğe bağlı'}</Text></Text>
+            {hassas ? (
+              <View style={styles.uyari}>
+                <Ionicons name="shield-checkmark-outline" size={18} color={colors.amberDark} />
+                <Text style={styles.uyariYazi}>Fotoğraf uygulamayı kullanan herkese açık. Üzerinde ad, numara veya vesikalık görünüyorsa bir kâğıtla kapatıp çek.</Text>
+              </View>
+            ) : null}
             {fotoUri ? (
               <View>
                 <Image source={{ uri: fotoUri }} style={styles.fotoResim} />
@@ -194,6 +201,8 @@ const styles = StyleSheet.create({
   ipucu: { flex: 1, fontSize: 12, color: colors.gray, lineHeight: 16 },
   sayac: { fontSize: 11, color: colors.grayLight },
   hata: { fontSize: 12, color: colors.red },
+  uyari: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.amberLight, padding: 10, borderRadius: 12 },
+  uyariYazi: { flex: 1, fontSize: 12.5, lineHeight: 17, color: colors.amberDark, fontWeight: '500' },
   bilgi: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.amberLight, padding: 12, borderRadius: 14 },
   bilgiYazi: { flex: 1, fontSize: 13, color: colors.amberDark, fontWeight: '500' },
   buton: { flexDirection: 'row', gap: 8, backgroundColor: colors.navy, borderRadius: 16, paddingVertical: 16, alignItems: 'center', justifyContent: 'center', ...golge },

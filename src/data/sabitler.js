@@ -29,6 +29,10 @@ export const BINALAR = [
 
 export const KATEGORILER = ['Elektronik', 'Kimlik / Kart', 'Cüzdan / Para', 'Anahtar', 'Giyim', 'Çanta', 'Kitap / Defter', 'Diğer'];
 
+// Fotoğrafında kişisel bilgi (ad, numara, vesikalık) görünebilen kategoriler.
+// İlan fotoğrafları uygulamayı kullanan herkese açıktır; bu kategorilerde formda uyarı gösterilir.
+export const HASSAS_KATEGORILER = ['Kimlik / Kart', 'Cüzdan / Para'];
+
 // Kullanıcının "ne zaman?" seçenekleri: kaç saat önceye kadar olabileceği.
 export const ZAMAN_ARALIKLARI = [
   { id: '1s', ad: 'Son 1 saat', saat: 1 },
