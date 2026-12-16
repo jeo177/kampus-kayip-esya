@@ -37,6 +37,7 @@ Uygulamaya girmek için **kampüs kodu** gerekiyor. Kod, uygulamayı kampüste d
 - "Kaybettim" ya da "Buldum" seçilip açıklama, kategori, bina ve zaman aralığı giriliyor.
 - Bulunan eşya için fotoğraf zorunlu; kamera izni verilmezse fotoğraf galeriden seçilebiliyor.
 - Anlamsız açıklamalar ("....", "aaaa") kabul edilmiyor, çünkü bu tür ilanlar hiçbir şeyle eşleşmiyor.
+- **Fotoğraftan öneri:** fotoğraf eklenince telefon eşyayı tanımaya çalışıyor ve açıklama ile kategori öneriyor ("Siyah çanta · %86"). Tanıma telefonda, internetsiz yapılıyor (Google ML Kit); fotoğraf bu amaçla telefondan çıkmıyor. Öneri yalnızca boş alanları dolduruyor, kullanıcının yazdığı hiçbir şey değişmiyor.
 - Kimlik / Kart ve Cüzdan / Para kategorisinde, fotoğrafın herkese açık olduğunu ve kişisel bilgilerin kapatılması gerektiğini söyleyen bir uyarı çıkıyor.
 
 **Eşleşmeleri görmek**
@@ -89,6 +90,7 @@ Toplam puan %50'yi geçen ilanlar öneri olarak gösteriliyor. İki kural öneri
 | Telefonda veri | AsyncStorage (ilanlar, kararlar, mesajlar ve bekleyen işlemler) |
 | Bağlantı takibi | `@react-native-community/netinfo` |
 | Kamera / dosya | `expo-image-picker`, `expo-file-system` |
+| Görüntü tanıma | Google ML Kit varsayılan modeli (telefonda), `expo-image-manipulator`, `jpeg-js` (renk) |
 | Bildirim | `expo-notifications`, Expo push servisi (Android'de FCM), `expo-background-task` |
 | Sunucu | Supabase: anonim oturum, PostgreSQL (REST), fotoğraf deposu, satır düzeyi güvenlik (RLS), kampüs kodu kapısı, bildirim tetikleyicileri (pg_net) |
 | Derleme | EAS Build (imzalı APK ve AAB) |
@@ -167,7 +169,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-64 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+74 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 
@@ -199,6 +201,7 @@ raporlar/               haftalık raporlar
 - Anlık bildirim için Firebase ve Expo ayarının yapılmış olması gerekiyor (`docs/kurulum-giris-bildirim.md`). Ayar yoksa ya da Android uyandırmayı geciktirirse bildirimler birkaç dakika gecikmeyle geliyor.
 - Bazı fakülte binaları OpenStreetMap'te adıyla işaretli olmadığı için haritada gösterilmiyor; bu binaların mesafesi yaklaşık hesaplanıyor.
 - Giriş kapısı ortak bir kampüs kodu: kodu öğrenen dışarıdan biri de girebilir. Kod değiştirilebiliyor ve istenmeyen kullanıcı sunucudan çıkarılabiliyor; kişiye özel doğrulama (okul e-postası) yok.
+- Fotoğraftan öneri, Google'ın hazır genel modeliyle yaklaşık 450 nesne türünü tanıyor: telefon, bilgisayar, çanta, gözlük, ayakkabı, şemsiye, giysi, takı. **Cüzdan, kulaklık, anahtar, kitap ve şişe tanınmıyor**; onlarda öneri çıkmıyor, açıklamayı kullanıcı yazıyor.
 - Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
 - Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -10,6 +10,7 @@ import { BINALAR, HASSAS_KATEGORILER, KATEGORILER, ZAMAN_ARALIKLARI } from '../d
 import { ilanEkle, ilanlariGetir } from '../data/ilanRepository';
 import { hemenEsitle } from '../data/senkron';
 import { hataMesaji } from '../data/api';
+import { fotografiTani } from '../goruntu/tani';
 
 // Kayıttan sonra gönderimi en fazla bu kadar bekle; uzarsa kullanıcıyı bekletmeden ilanlarına götür
 // (gönderim arka planda sürer, kuyruk ilanı kaybetmez).
@@ -27,8 +28,27 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   const [hatalar, setHatalar] = useState({});
   const [mesaj, setMesaj] = useState(null);
   const [kaydediliyor, setKaydediliyor] = useState(false);
+  const [tani, setTani] = useState(null); // fotoğraftan öneri: { aciklama, kategori, guven } ya da null
 
   const bulundu = tur === 'bulundu';
+
+  // Fotoğraf eklenince telefon eşyayı tanımaya çalışır (internetsiz). Tanıyamazsa ya da özellik yoksa hiçbir şey görünmez.
+  useEffect(() => {
+    setTani(null);
+    if (!fotoUri) return undefined;
+    let iptal = false;
+    fotografiTani(fotoUri).then((o) => { if (!iptal) setTani(o); });
+    return () => { iptal = true; };
+  }, [fotoUri]);
+
+  // Öneri yalnızca boş alanları doldurur; kullanıcının yazdığı hiçbir şey ezilmez.
+  function oneriyiKullan() {
+    if (!tani) return;
+    setAciklama((a) => (a.trim() ? a : tani.aciklama));
+    setKategori((k) => k ?? tani.kategori);
+    setHatalar(({ aciklama: _a, kategori: _k, ...kalan }) => kalan);
+    setTani(null);
+  }
   const hassas = HASSAS_KATEGORILER.includes(kategori);
 
   // Kullanıcı bir alanı düzeltince o alanın hata mesajı hemen kalksın.
@@ -133,6 +153,21 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
                 </Pressable>
               </View>
             )}
+            {tani ? (
+              <View style={styles.tani}>
+                <Ionicons name="sparkles-outline" size={18} color={colors.navy} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.taniBaslik}>Telefon fotoğrafta şunu gördü (telefonda, internetsiz)</Text>
+                  <Text style={styles.taniMetin}>{tani.aciklama} · %{Math.round(tani.guven * 100)}</Text>
+                </View>
+                <Pressable style={styles.taniBtn} onPress={oneriyiKullan} accessibilityRole="button">
+                  <Text style={styles.taniBtnYazi}>Formu doldur</Text>
+                </Pressable>
+                <Pressable onPress={() => setTani(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Öneriyi kapat">
+                  <Ionicons name="close" size={18} color={colors.gray} />
+                </Pressable>
+              </View>
+            ) : null}
             {hatalar.fotoUri ? <Text style={styles.hata}>{hatalar.fotoUri}</Text> : null}
           </View>
 
@@ -201,6 +236,11 @@ const styles = StyleSheet.create({
   ipucu: { flex: 1, fontSize: 12, color: colors.gray, lineHeight: 16 },
   sayac: { fontSize: 11, color: colors.grayLight },
   hata: { fontSize: 12, color: colors.red },
+  tani: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.navySoft, padding: 10, borderRadius: 12 },
+  taniBaslik: { fontSize: 11.5, color: colors.gray },
+  taniMetin: { fontSize: 14, fontWeight: '700', color: colors.navy, marginTop: 2 },
+  taniBtn: { backgroundColor: colors.navy, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 7 },
+  taniBtnYazi: { color: colors.white, fontSize: 12, fontWeight: '700' },
   uyari: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', backgroundColor: colors.amberLight, padding: 10, borderRadius: 12 },
   uyariYazi: { flex: 1, fontSize: 12.5, lineHeight: 17, color: colors.amberDark, fontWeight: '500' },
   bilgi: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.amberLight, padding: 12, borderRadius: 14 },

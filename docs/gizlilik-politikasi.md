@@ -21,7 +21,7 @@ Ad, e-posta, telefon numarası, şifre, GPS konumu ve rehber istenmez. Uygulamad
 | Kampüs üyeliği | Kampüs kodunu girdiğinde rastgele kullanıcı numaran "üye" olarak kaydedilir; böylece uygulama yalnızca kampüs topluluğuna hizmet eder. Girdiğin kod saklanmaz, yalnızca yanlış deneme sayısı tutulur | Geliştirici |
 | Bildirim jetonu | Telefonuna yeni mesaj ve eşleşme bildirimi göndermek. Yalnızca bildirim iznini verirsen kaydedilir. Jeton ad ya da kimlik taşımaz | Yalnızca sunucu; bildirimi iletmek için Expo ve Google (Firebase Cloud Messaging) bu jetonu işler |
 
-Kameraya ve fotoğraflara yalnızca sen ilana fotoğraf eklerken erişilir. Bildirim izni isteğe bağlıdır; vermezsen uygulama çalışmaya devam eder. Bildirimle mesajın metni taşınmaz, yalnızca "yeni mesaj var" bilgisi gider. Eşleştirme telefonunda yapılır. Sunucu hizmeti sağlayıcısı, çalışması gereği IP adresi gibi teknik bağlantı kayıtları tutabilir.
+Kameraya ve fotoğraflara yalnızca sen ilana fotoğraf eklerken erişilir. Fotoğraftaki eşyayı tanıyıp açıklama önermek telefonunda yapılır; fotoğraf bu amaçla hiçbir yere gönderilmez. Bildirim izni isteğe bağlıdır; vermezsen uygulama çalışmaya devam eder. Bildirimle mesajın metni taşınmaz, yalnızca "yeni mesaj var" bilgisi gider. Eşleştirme telefonunda yapılır. Sunucu hizmeti sağlayıcısı, çalışması gereği IP adresi gibi teknik bağlantı kayıtları tutabilir.
 
 Uygulamayı geliştiren kişi, sunucunun yöneticisi olarak bu verilere teknik olarak erişebilir. Bu erişim yalnızca şikâyetleri incelemek ve teknik sorunları çözmek için kullanılır.
 
