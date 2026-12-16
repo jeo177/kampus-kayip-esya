@@ -14,6 +14,8 @@ import { eslesmeVerileriniSil } from '../eslestirme/eslestirmeDeposu';
 import { esitlemeDurmusken, sonMesajZamaniniSil, sunucuyuYenile } from '../data/senkron';
 import { GIZLILIK_URL, KAMPUS, KOSULLAR_URL } from '../data/sabitler';
 import { bildirimDurumu, bildirimIzniIste } from '../bildirim/bildirimler';
+import { anlikBildirimKaydiniSil } from '../bildirim/anlik';
+import { uyeliginiUnut } from '../data/giris';
 
 const BILDIRIM_YAZI = {
   acik: 'Açık · yeni eşleşme, mesaj ve teslimde haber verilir',
@@ -88,6 +90,8 @@ export default function ProfilScreen({ ilanlar, engeller = [] }) {
         await uzakVerileriSil();
         await guvenlikVerileriniSil();
         await sonMesajZamaniniSil();
+        await uyeliginiUnut(); // yeni anonim hesap kampüs kodunu yeniden girmeli
+        await anlikBildirimKaydiniSil();
       });
       setMesaj('Hesabın ve tüm verilerin silindi.');
     } catch (e) {

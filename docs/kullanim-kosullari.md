@@ -10,6 +10,7 @@ Uygulamayı kullanmaya başlarken bu koşulları kabul edersin. EşleBul bir ö�
 - Cinsel, şiddet içeren, nefret söylemi barındıran veya yasa dışı içerik paylaşma.
 - Başkasının kişisel bilgisini paylaşma. Kimlik ya da banka kartı bulduysan fotoğrafta numaraları kapat.
 - Hakaret, taciz ve tehdit yasaktır.
+- Kampüs kodunu kampüs dışındaki kişilerle paylaşma.
 - Eşya karşılığında para isteme, sahte ilan verme, sana ait olmayan eşyayı sahiplenme.
 
 ## Şikâyet ve engelleme

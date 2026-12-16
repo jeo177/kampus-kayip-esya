@@ -70,3 +70,22 @@ test('teslim işareti "Eşya teslim edildi" olarak bildirilir', () => {
   assert.equal(bildirimler.length, 1);
   assert.equal(bildirimler[0].baslik, 'Eşya teslim edildi');
 });
+
+test('anlık bildirim kuruluysa mesaj ve teslim bildirimini sunucu gösterir: telefon ikinci kez göstermez, yeni eşleşmeyi yine bildirir', () => {
+  const girdi = {
+    oneriler: { a: [oneri('k1|b1'), oneri('k1|b2')] },
+    mesajlar: {
+      'k1|b1': [{ id: 1, metin: 'merhaba', zaman: 100, benden: false }],
+      'k2|b3': [{ id: 2, metin: TESLIM_ISARETI, zaman: 110, benden: false }],
+    },
+    okunanlar: {}, onceki: { eslesmeler: ['k1|b1'], mesajZamani: 0 },
+  };
+  const sunucuGosterir = yeniOlaylar({ ...girdi, mesajlariSunucuBildirir: true });
+  assert.deepEqual(sunucuGosterir.bildirimler.map((b) => b.veri.tur), ['eslesme'], 'yalnızca yeni eşleşme');
+  assert.equal(sunucuGosterir.sonraki.mesajZamani, 110, 'mesajlar yine de görüldü sayılır');
+  // Kurulu değilse (eski sürüm, izin yok, Firebase ayarı yok) telefon her şeyi kendisi bildirir: yedek yol çalışır.
+  const yedek = yeniOlaylar({ ...girdi, mesajlariSunucuBildirir: false });
+  assert.deepEqual(yedek.bildirimler.map((b) => b.veri.tur).sort(), ['eslesme', 'mesaj', 'mesaj']);
+  // Sonradan kurulum kapansa bile aynı mesaj için eski bildirim gelmez.
+  assert.equal(yeniOlaylar({ ...girdi, onceki: sunucuGosterir.sonraki }).bildirimler.length, 0);
+});

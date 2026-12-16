@@ -1,12 +1,18 @@
 // Geliştirme için sahte Supabase sunucusu (yalnızca bilgisayarda, bellek içi, gerçek veri yok).
 // Uygulamanın kullandığı küçük alt kümeyi taklit eder: anonim giriş, ilanlar, mesajlar, fotoğraf yükleme
 // ve RLS kurallarının özü (kendi ilanını siler, mesajı yalnızca eşleşmenin tarafları görür).
-//   node scripts/sahte-sunucu.mjs [ok|hata500|ret400|yavas] [port]
+//   node scripts/sahte-sunucu.mjs [ok|hata500|ret400|yavas|kapili] [port]
+// "kapili": kampüs kodu kapısı açık (kod KAMPUS-TEST), üye olmayan hiçbir şey yapamaz, en çok 10 aktif ilan.
 // .env:  EXPO_PUBLIC_SUPABASE_URL=http://localhost:54321   EXPO_PUBLIC_SUPABASE_ANON_KEY=gelistirme
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 
-export function sahteSunucu(mod = 'ok') {
+export function sahteSunucu(mod = 'ok', secenek = {}) {
+  // Kampüs kodu kapısı (supabase/giris.sql ve giris-zorunlu.sql). Kapalıysa tablo yok gibi 404 döner: kapı kurulmamış sunucu.
+  const kapi = secenek.kapi ?? (mod === 'kapili' ? { kod: 'KAMPUS-TEST', zorunlu: true } : null);
+  const uyeler = new Set();
+  const yanlisDenemeler = new Map(); // kullanıcı -> yanlış deneme sayısı
+  const jetonlar = new Map(); // bildirim jetonu -> kullanıcı
   const gelenler = []; // ilan satırları
   const mesajlar = [];
   const engeller = []; // { engelleyen, engellenen }
@@ -63,6 +69,30 @@ export function sahteSunucu(mod = 'ok') {
       if (mod === 'ret400') return json(400);
       if (mod === 'yavas') return; // hiç yanıt verme -> istemci zaman aşımına düşer
 
+      // ── Kampüs kodu ve bildirim jetonu (üye olmayan da çağırabilir) ──
+      if (url.pathname === '/rest/v1/kampus_uyeleri' && istek.method === 'GET') {
+        return kapi ? json(200, uyeler.has(uid) ? [{ kullanici: uid }] : []) : json(404, { code: 'PGRST205' });
+      }
+      if (url.pathname === '/rest/v1/rpc/kampusa_katil' && istek.method === 'POST') {
+        if (!kapi) return json(404, { code: 'PGRST202' });
+        if (uyeler.has(uid)) return json(200, 'ok');
+        if ((yanlisDenemeler.get(uid) ?? 0) >= 8) return json(200, 'cok-deneme');
+        if (String(jsonGovde().p_kod ?? '').trim().toUpperCase() === kapi.kod) { uyeler.add(uid); return json(200, 'ok'); }
+        yanlisDenemeler.set(uid, (yanlisDenemeler.get(uid) ?? 0) + 1);
+        return json(200, 'yanlis');
+      }
+      if (url.pathname === '/rest/v1/rpc/jeton_kaydet' && istek.method === 'POST') {
+        jetonlar.set(jsonGovde().p_jeton, uid);
+        return json(204);
+      }
+      if (url.pathname === '/rest/v1/rpc/jeton_sil' && istek.method === 'POST') {
+        const j = jsonGovde().p_jeton;
+        if (jetonlar.get(j) === uid) jetonlar.delete(j);
+        return json(204);
+      }
+      // Kapı zorunluysa (giris-zorunlu.sql) üye olmayan geri kalan hiçbir şeye erişemez; hesabını silmek hariç.
+      if (kapi?.zorunlu && !uyeler.has(uid) && url.pathname !== '/rest/v1/rpc/hesabimi_sil') return json(403, { message: 'RLS' });
+
       // ── Fotoğraf ──
       if (url.pathname.startsWith('/storage/v1/object/fotograflar/') && istek.method === 'POST') {
         const yol = url.pathname.slice('/storage/v1/object/fotograflar/'.length);
@@ -77,6 +107,7 @@ export function sahteSunucu(mod = 'ok') {
           const ilan = jsonGovde();
           if (gelenler.some((g) => g.yerel_id === ilan.yerel_id)) return json(409);
           if (ilan.tur === 'bulundu' && !ilan.foto_url) return json(400, { message: 'bulunan_fotolu' });
+          if (kapi && gelenler.filter((g) => g.sahip === uid && g.durum === 'aktif').length >= 10) return json(400, { message: 'ilan-siniri' });
           gelenler.push({ ...ilan, sahip: uid, durum: 'aktif', olusturma: simdi() });
           console.log(`[sahte-sunucu] ilan alındı: ${ilan.tur} · ${ilan.aciklama}`);
           return json(201);
@@ -143,6 +174,8 @@ export function sahteSunucu(mod = 'ok') {
         sil(gelenler, (g) => g.sahip === uid);
         sil(mesajlar, (m) => m.gonderen === uid);
         sil(engeller, (e) => e.engelleyen === uid || e.engellenen === uid);
+        uyeler.delete(uid);
+        for (const [j, u] of jetonlar) if (u === uid) jetonlar.delete(j);
         for (const [t, u] of tokenlar) if (u === uid) tokenlar.delete(t);
         for (const [t, u] of yenilemeler) if (u === uid) yenilemeler.delete(t);
         return json(204);
@@ -150,7 +183,7 @@ export function sahteSunucu(mod = 'ok') {
       return json(404);
     });
   });
-  return { sunucu, gelenler, mesajlar, fotolar, engeller, sikayetler, tokenlariGecersizYap: () => tokenlar.clear() };
+  return { sunucu, gelenler, mesajlar, fotolar, engeller, sikayetler, uyeler, jetonlar, tokenlariGecersizYap: () => tokenlar.clear() };
 }
 
 if (process.argv[1]?.endsWith('sahte-sunucu.mjs')) {

@@ -29,7 +29,7 @@ Bu uygulama o boşluğu kapatmak için yazıldı. Kaybeden kişi eşyasını bir
 
 Uygulama yalnızca **Muş Alparslan Üniversitesi** öğrencileri ve çalışanları için hazırlandı. Bina listesi Külliye Yerleşkesi'ndeki fakülte ve birimlerden oluşuyor (Merkez Kütüphane, Mühendislik-Mimarlık, Fen-Edebiyat, Eğitim, İktisadi ve İdari Bilimler, Sağlık Bilimleri, Merkez Yemekhane, Rektörlük, Spor Salonu, KYK Öğrenci Yurdu); ayrı yerleşkedeki İslami İlimler Fakültesi de listede. Eşleştirmedeki konum puanı bu binalar arasındaki mesafeye göre hesaplandığı için uygulama başka bir kampüste anlamlı sonuç vermez. Bu bilinçli bir tercih: tek bir yerleşkeye odaklanınca ilanlar alakasız sonuçlarla dolmuyor ve teslim noktaları herkesin bildiği yerler oluyor.
 
-Şu an kullanıcı doğrulaması yok; uygulama bu üniversite için tanıtılıyor ama bağlantısını bilen herkes kurabiliyor. Okul e-postasıyla (`@alparslan.edu.tr`) doğrulama ileride eklenebilir.
+Uygulamaya girmek için **kampüs kodu** gerekiyor. Kod, uygulamayı kampüste duyuran kişilerde bulunuyor ve ilk açılışta bir kez soruluyor; ad, e-posta ya da telefon numarası yine istenmiyor. Sunucu, kodu bilmeyen hiçbir telefona ilan göstermiyor, ilan vermesine ya da yazışmasına izin vermiyor. Kod, sunucuda yalnızca özet (SHA-256) olarak saklanıyor ve sızarsa değiştirilebiliyor. Kodun yanlış girilmesi sınırlı: kullanıcı başına saatte 8 deneme.
 
 ## Neler yapabiliyor?
 
@@ -46,8 +46,10 @@ Uygulama yalnızca **Muş Alparslan Üniversitesi** öğrencileri ve çalışanl
 - Kampüs haritasında iki ilanın binası ve aralarındaki mesafe gösteriliyor. Harita OpenStreetMap verisinden üretilip uygulamaya gömüldüğü için internet gerektirmiyor.
 
 **Bildirim almak**
-- Yeni olası eşleşme, yeni mesaj ve "Eşya teslim edildi" durumunda telefona bildirim geliyor.
-- Eşleştirme telefonda yapıldığı için bildirimi de telefon kendisi üretiyor; sunucu ya da Firebase gerekmiyor. Uygulama kapalıyken Android arka planda yaklaşık 15 dakikada bir eşitleme yapıyor, bu yüzden bildirim birkaç dakika gecikebiliyor.
+- Yeni olası eşleşme, yeni mesaj ve "Eşya teslim edildi" durumunda telefona **anlık** bildirim geliyor.
+- **Mesaj ve teslim:** yeni mesaj yazılınca sunucu, Expo'nun ücretsiz push servisi üzerinden alıcının telefonuna içeriksiz bir bildirim ("Yeni mesaj") gönderiyor. Mesajın metni bildirimle taşınmıyor.
+- **Yeni eşleşme:** eşleştirme telefonda yapıldığı için sunucu eşleşmeyi bilmiyor. Yeni ilan eklenince karşı türde ilanı olan kişilerin telefonuna görünmez bir uyandırma gidiyor; telefon eşleştirmeyi kendisi hesaplıyor ve gerçekten eşleşme varsa bildirimi kendisi gösteriyor.
+- **Yedek yol:** anlık bildirim kurulu değilse ya da Android uyandırmayı geciktirirse (pil tasarrufu), uygulama kapalıyken Android arka planda yaklaşık 15 dakikada bir eşitleme yapıyor; bildirim o zaman birkaç dakika gecikebiliyor.
 - Bildirim izni ilk ilan verildiğinde soruluyor; Profil ekranından da açılabiliyor.
 
 **Yazışmak ve teslim etmek**
@@ -87,7 +89,8 @@ Toplam puan %50'yi geçen ilanlar öneri olarak gösteriliyor. İki kural öneri
 | Telefonda veri | AsyncStorage (ilanlar, kararlar, mesajlar ve bekleyen işlemler) |
 | Bağlantı takibi | `@react-native-community/netinfo` |
 | Kamera / dosya | `expo-image-picker`, `expo-file-system` |
-| Sunucu | Supabase: anonim oturum, PostgreSQL (REST), fotoğraf deposu, satır düzeyi güvenlik (RLS) |
+| Bildirim | `expo-notifications`, Expo push servisi (Android'de FCM), `expo-background-task` |
+| Sunucu | Supabase: anonim oturum, PostgreSQL (REST), fotoğraf deposu, satır düzeyi güvenlik (RLS), kampüs kodu kapısı, bildirim tetikleyicileri (pg_net) |
 | Derleme | EAS Build (imzalı APK ve AAB) |
 
 ```mermaid
@@ -119,6 +122,9 @@ Kullanıcıdan ad, e-posta, telefon ya da şifre istenmiyor. Her telefon sunucuy
 - Herkes yalnızca kendi ilanını ekleyebiliyor, değiştirebiliyor ve silebiliyor.
 - Bir sohbeti yalnızca o eşleşmedeki iki ilanın sahipleri okuyup yazabiliyor.
 - Fotoğrafsız "Buldum" ilanını sunucu da reddediyor.
+- Kampüs kodunu bilmeyen, hiçbir ilanı okuyamıyor, ilan veremiyor, yazışamıyor ve fotoğraf yükleyemiyor.
+- Bir kullanıcının en çok 10 aktif ilanı olabiliyor; sahte ilanla listeyi doldurmak engelleniyor.
+- Bildirim jetonları ve kod özeti uygulamadan okunamıyor; bildirimi yalnızca sunucudaki tetikleyiciler gönderebiliyor.
 
 `.env`, imza anahtarı ve benzeri dosyalar Git'e eklenmiyor.
 
@@ -161,7 +167,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-57 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+64 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 
@@ -169,7 +175,7 @@ Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor
 node --env-file=.env scripts/sunucu-dogrula.mjs
 ```
 
-Sunucu olmadan hata durumlarını görmek için `npm run sahte-sunucu` komutu `ok`, `hata500`, `ret400` ve `yavas` modlarında çalıştırılabilir.
+Sunucu olmadan hata durumlarını görmek için `npm run sahte-sunucu` komutu `ok`, `hata500`, `ret400`, `yavas` ve `kapili` (kampüs kodu kapısı açık, kod `KAMPUS-TEST`) modlarında çalıştırılabilir.
 
 ## Klasör yapısı
 
@@ -179,7 +185,7 @@ src/screens/            ekranlar (ana sayfa, ilan formu, ilanlarım, eşleşmele
 src/components/         ortak bileşenler (başlık, sekme çubuğu, eşleşme kartı, seçiciler)
 src/data/               telefondaki depo, eşitleme, sunucu bağlantısı, fotoğraf işlemleri
 src/eslestirme/         benzerlik motoru ve eşleşme durumları
-src/bildirim/           yerel bildirimler ve arka plan eşitlemesi
+src/bildirim/           anlık bildirim (jeton kaydı), yerel bildirimler ve arka plan eşitlemesi
 src/harita/             çevrimdışı kampüs haritası (OpenStreetMap verisinden üretilir)
 supabase/               veritabanı şeması ve güvenlik kuralları
 tests/                  birim testleri
@@ -190,9 +196,9 @@ raporlar/               haftalık raporlar
 
 ## Bilinen eksikler
 
-- Bildirimler uygulama kapalıyken anında değil, Android'in arka plan sırasına göre birkaç dakika gecikmeyle geliyor.
+- Anlık bildirim için Firebase ve Expo ayarının yapılmış olması gerekiyor (`docs/kurulum-giris-bildirim.md`). Ayar yoksa ya da Android uyandırmayı geciktirirse bildirimler birkaç dakika gecikmeyle geliyor.
 - Bazı fakülte binaları OpenStreetMap'te adıyla işaretli olmadığı için haritada gösterilmiyor; bu binaların mesafesi yaklaşık hesaplanıyor.
-- Okul e-postasıyla doğrulama yok; uygulamayı üniversite dışından biri de kurabilir.
+- Giriş kapısı ortak bir kampüs kodu: kodu öğrenen dışarıdan biri de girebilir. Kod değiştirilebiliyor ve istenmeyen kullanıcı sunucudan çıkarılabiliyor; kişiye özel doğrulama (okul e-postası) yok.
 - Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
 - Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.
 

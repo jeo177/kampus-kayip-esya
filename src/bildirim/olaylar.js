@@ -10,7 +10,9 @@ const kisalt = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s
 // mesajlar: { anahtar: [{ id, metin, zaman, benden }] }
 // okunanlar: { anahtar: zaman }
 // binaAdi: id -> ad
-export function yeniOlaylar({ oneriler, mesajlar, okunanlar, onceki, binaAdi = (id) => id }) {
+// mesajlariSunucuBildirir: anlık bildirim kuruluysa mesaj ve teslim bildirimini sunucu gönderir (bkz. supabase/bildirim.sql);
+//   telefon yine de "görüldü" diye işaretler ama aynı mesaj için ikinci bildirim göstermez. Yeni eşleşmeyi yalnızca telefon bilebilir.
+export function yeniOlaylar({ oneriler, mesajlar, okunanlar, onceki, binaAdi = (id) => id, mesajlariSunucuBildirir = false }) {
   const tumOneriler = Object.values(oneriler).flat().filter((o) => o.karar !== 'reddedildi');
   const tumMesajlar = Object.entries(mesajlar).flatMap(([anahtar, l]) => l.map((m) => ({ ...m, anahtar })));
   const sonMesaj = Math.max(0, ...tumMesajlar.map((m) => m.zaman));
@@ -48,7 +50,7 @@ export function yeniOlaylar({ oneriler, mesajlar, okunanlar, onceki, binaAdi = (
     if (m.benden || m.zaman <= onceki.mesajZamani || m.zaman <= (okunanlar[m.anahtar] ?? 0)) continue;
     sohbetler.set(m.anahtar, [...(sohbetler.get(m.anahtar) ?? []), m]);
   }
-  for (const [anahtar, liste] of sohbetler) {
+  for (const [anahtar, liste] of mesajlariSunucuBildirir ? [] : sohbetler) {
     const teslim = liste.find((m) => m.metin === TESLIM_ISARETI);
     if (teslim) {
       bildirimler.push({

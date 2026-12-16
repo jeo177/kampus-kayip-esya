@@ -177,6 +177,10 @@ export async function sunucuyaGonder(ilan) {
   });
   // 409: aynı yerel_id zaten kayıtlı -> önceki deneme aslında ulaşmış, başarılı say.
   if (yanit.ok || yanit.status === 409) return { fotoUrl };
+  // Sunucudaki ilan sınırı (supabase/giris.sql): en çok 10 aktif ilan. Kullanıcıya nedeni söylensin diye ayrı kodla bildirilir.
+  if (yanit.status === 400 && (await yanit.json().catch(() => null))?.message === 'ilan-siniri') {
+    throw Object.assign(new SunucuHatasi('reddedildi', 400), { kod: 'ilan-siniri' });
+  }
   hataFirlat(yanit);
 }
 
@@ -296,9 +300,49 @@ export async function mesajlariSunucudanGetir(sonra) {
   }));
 }
 
+// ───────────── Kampüs kodu (supabase/giris.sql) ─────────────
+// Giriş kapısı: her telefon yine anonim kullanıcıdır, ama sunucu yalnızca kampüs kodunu bilenlere hizmet eder.
+// true: üye (ya da sunucuda kapı henüz kurulu değil, 404); false: kod gerekli. Sunucuya ulaşılamazsa hata fırlatır.
+export async function kampusUyesiMi() {
+  const { yanit } = await istek('/rest/v1/kampus_uyeleri?select=kullanici');
+  if (yanit.status === 404) return true;
+  if (!yanit.ok) hataFirlat(yanit);
+  return (await yanit.json()).length > 0;
+}
+
+// Kodu dener: 'ok' | 'yanlis' | 'cok-deneme'. Kod sunucuda yalnızca özet olarak tutulur.
+export async function kampusaKatil(kod) {
+  const { yanit } = await istek('/rest/v1/rpc/kampusa_katil', {
+    method: 'POST',
+    basliklar: { 'Content-Type': 'application/json' },
+    govde: JSON.stringify({ p_kod: String(kod ?? '') }),
+  });
+  if (!yanit.ok) hataFirlat(yanit);
+  const sonuc = await yanit.json();
+  return sonuc === 'ok' || sonuc === 'cok-deneme' ? sonuc : 'yanlis';
+}
+
+// ───────────── Anlık bildirim jetonu (supabase/bildirim.sql) ─────────────
+// Sunucuda bildirim kurulu değilse (404) sessizce geçilir; yerel bildirimler çalışmaya devam eder.
+export async function jetonKaydet(jeton) {
+  const { yanit, oturum } = await istek('/rest/v1/rpc/jeton_kaydet', {
+    method: 'POST', basliklar: { 'Content-Type': 'application/json' }, govde: JSON.stringify({ p_jeton: jeton }),
+  });
+  if (!yanit.ok && yanit.status !== 404) hataFirlat(yanit);
+  return { kaydedildi: yanit.ok, kullaniciId: oturum.kullaniciId };
+}
+
+export async function jetonSil(jeton) {
+  const { yanit } = await istek('/rest/v1/rpc/jeton_sil', {
+    method: 'POST', basliklar: { 'Content-Type': 'application/json' }, govde: JSON.stringify({ p_jeton: jeton }),
+  });
+  if (!yanit.ok && yanit.status !== 404) hataFirlat(yanit);
+}
+
 // Kuyruk sonucunu ekranda gösterilecek Türkçe cümleye çevirir.
 export function hataMesaji(kod, durum) {
   switch (kod) {
+    case 'ilan-siniri': return 'En fazla 10 aktif ilanın olabilir. Eşyası bulunmuş ilanları "teslim edildi" yap ya da sil, sonra tekrar dene.';
     case 'cevrimdisi': return 'İnternet yok. İlanların telefonda güvende, bağlantı gelince otomatik gönderilecek.';
     case 'sunucu-yok': return 'Sunucu henüz bağlı değil. İlanların telefonda güvende.';
     case 'zaman-asimi': return 'Sunucu zamanında yanıt vermedi. Bağlantın zayıf olabilir, birazdan tekrar denenecek.';

@@ -120,7 +120,7 @@ test('başkasının ilanı silinemez; kendi ilanı silinir', async () => {
 });
 
 test('hata kodları anlamlı Türkçe mesaja çevrilir, ham metin gösterilmez', () => {
-  for (const kod of ['cevrimdisi', 'sunucu-yok', 'zaman-asimi', 'ag', 'oturum', 'sunucu', 'reddedildi', 'tanimsiz']) {
+  for (const kod of ['cevrimdisi', 'sunucu-yok', 'zaman-asimi', 'ag', 'oturum', 'sunucu', 'reddedildi', 'ilan-siniri', 'tanimsiz']) {
     const m = A.hataMesaji(kod, 500);
     assert.ok(m.length > 20 && !/network|failed|error/i.test(m), kod);
   }
@@ -139,4 +139,62 @@ test('sunucu 400 dönerse kalıcı ret: kuyruğu tıkamaz', async () => {
 test('sunucuya hiç ulaşılamazsa uygulama çökmez, "ag" hatası döner', async () => {
   const t = await telefon('http://127.0.0.1:9', 'kapali'); // 9 numaralı port kapalıdır
   await assert.rejects(t.sunucuyaGonder(kayip), (e) => e.kod === 'ag');
+});
+
+// ───────────── Kampüs kodu, ilan sınırı, bildirim jetonu ─────────────
+test('kampüs kapısı kurulu değilse (404) herkes üye sayılır: uygulama eskisi gibi çalışır', async () => {
+  assert.equal(await A.kampusUyesiMi(), true);
+});
+
+test('kampüs kodu: üye olmayan hiçbir şey yapamaz; yanlış kod reddedilir; doğru kod (harf boyutu ve boşluk fark etmez) kabul edilir', async () => {
+  const k = await ac('kapili');
+  const X = await telefon(k, 'kapi-x');
+  assert.equal(await X.kampusUyesiMi(), false);
+  // 403 oturum/ayar sorunudur, ilanın değil: kalıcı ret sayılmaz, ilan kuyrukta bekler.
+  await assert.rejects(X.sunucuyaGonder(kayip), (e) => e.durum === 403 && !e.kalici);
+  assert.equal(await X.kampusaKatil('yanlış kod'), 'yanlis');
+  assert.equal(await X.kampusUyesiMi(), false);
+  assert.equal(await X.kampusaKatil('  kampus-test '), 'ok');
+  assert.equal(await X.kampusUyesiMi(), true);
+  await X.sunucuyaGonder(kayip); // üye olduktan sonra ilan gider
+  assert.equal(sunucular.kapili.gelenler.length, 1);
+});
+
+test('kodu bilmeyen ikinci telefon ilanları göremez, üye telefon görür', async () => {
+  const k = sunucular.kapili;
+  const adres = `http://127.0.0.1:${k.sunucu.address().port}`;
+  const Y = await telefon(adres, 'kapi-y');
+  await assert.rejects(Y.uzakIlanlariGetir(), (e) => e.durum === 403);
+  await Y.kampusaKatil('KAMPUS-TEST');
+  assert.equal((await Y.uzakIlanlariGetir()).length, 1);
+});
+
+test('8 yanlış denemeden sonra doğru kod bile reddedilir ("cok-deneme")', async () => {
+  const adres = `http://127.0.0.1:${sunucular.kapili.sunucu.address().port}`;
+  const Z = await telefon(adres, 'kapi-z');
+  for (let i = 0; i < 8; i++) assert.equal(await Z.kampusaKatil(`yanlis${i}`), 'yanlis');
+  assert.equal(await Z.kampusaKatil('KAMPUS-TEST'), 'cok-deneme');
+  assert.equal(await Z.kampusUyesiMi(), false);
+});
+
+test('ilan sınırı: 11. aktif ilan "ilan-siniri" koduyla reddedilir ve kullanıcıya nedeni söylenir', async () => {
+  const adres = `http://127.0.0.1:${sunucular.kapili.sunucu.address().port}`;
+  const S = await telefon(adres, 'sinir');
+  await S.kampusaKatil('KAMPUS-TEST');
+  for (let i = 0; i < 10; i++) await S.sunucuyaGonder({ ...kayip, id: `sinir-${i}` });
+  await assert.rejects(S.sunucuyaGonder({ ...kayip, id: 'sinir-10' }), (e) => e.kod === 'ilan-siniri' && e.kalici && e.durum === 400);
+  assert.match(S.hataMesaji('ilan-siniri'), /10 aktif ilan/);
+});
+
+test('bildirim jetonu kaydedilir; telefon yeni kullanıcı olursa jeton ona geçer; başkası silemez', async () => {
+  const jeton = 'ExponentPushToken[deneme-jetonu-123456]';
+  const sonuc = await A.jetonKaydet(jeton);
+  assert.equal(sonuc.kaydedildi, true);
+  assert.equal(sunucular.ok.jetonlar.get(jeton), (await A.oturumAl()).kullaniciId);
+  await B.jetonKaydet(jeton); // aynı telefon başka bir (yeni) kullanıcıyla açıldı gibi
+  assert.equal(sunucular.ok.jetonlar.get(jeton), (await B.oturumAl()).kullaniciId);
+  await A.jetonSil(jeton); // A artık sahibi değil
+  assert.ok(sunucular.ok.jetonlar.has(jeton));
+  await B.jetonSil(jeton);
+  assert.ok(!sunucular.ok.jetonlar.has(jeton));
 });

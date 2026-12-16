@@ -12,19 +12,50 @@ import { sunucuyuYenile } from '../data/senkron';
 import { kararlariGetir, mesajlariGetir, okunanlariGetir } from '../eslestirme/eslestirmeDeposu';
 import { ilanlariBirlestir, onerileriHesapla } from '../eslestirme/useEslesmeler';
 import { yeniOlaylar } from './olaylar';
+import { anlikBildirimiKur, anlikKuruluMu } from './anlik';
 
-// Bildirimler sunucudan "push" ile gelmez: eşleştirme telefonda hesaplandığı için telefon kendisi bakar.
-// Uygulama kapalıyken Android arka planda (WorkManager, en sık ~15 dk'da bir) eşitleme yapar;
-// yeni eşleşme ya da mesaj varsa yerel bildirim gösterir. Firebase hesabı ya da anahtar gerekmez.
+// İki yol var, ikisi de aynı kontrolü (kontrolEt) kullanır:
+//  1) Anlık: yeni mesaj ya da ilan olunca sunucu Expo push servisi üzerinden telefonu uyandırır (supabase/bildirim.sql,
+//     src/bildirim/anlik.js). Mesaj ve teslim bildirimini sunucu doğrudan gösterir; yeni ilan ise telefona görünmez bir
+//     uyandırma gönderir, telefon eşleştirmeyi kendi hesaplar ve gerçek eşleşme varsa bildirimi kendisi gösterir.
+//  2) Yedek: uygulama kapalıyken Android arka planda (WorkManager, en sık ~15 dk'da bir) eşitleme yapar.
+//     Anlık bildirim kurulu olmasa ya da Android uyandırmayı geciktirse (pil tasarrufu) bildirimler yine gelir.
 export const ARKA_PLAN_GOREVI = 'eslebul-arka-plan-esitleme';
+export const PUSH_GOREVI = 'eslebul-push-uyandirma';
 const KAYIT = 'bildirilenler:v1';
 const KANAL = 'eslesmeler';
 const destekli = Platform.OS !== 'web';
 
 if (destekli) {
+  // Uygulama açıkken sunucudan gelen bildirim gösterilmez: mesaj ve eşleşme zaten ekranda, sekmede rozet olarak görünür.
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+    handleNotification: async (n) => {
+      const goster = !(AppState.currentState === 'active' && n.request.trigger?.type === 'push');
+      return { shouldShowBanner: goster, shouldShowList: goster, shouldPlaySound: goster, shouldSetBadge: false };
+    },
   });
+
+  // Bildirim kanalı uygulama açılır açılmaz var olmalı: sunucu push'u "eslesmeler" kanalına gönderir.
+  if (Platform.OS === 'android') {
+    Notifications.setNotificationChannelAsync(KANAL, {
+      name: 'Eşleşmeler ve mesajlar',
+      importance: Notifications.AndroidImportance.HIGH,
+    }).catch(() => {});
+  }
+
+  // Sunucudan gelen görünmez uyandırma (yeni ilan): eşitle, eşleşme varsa bildirimi telefon gösterir.
+  // Görev, modülün en üstünde tanımlanıp kaydedilmeli: uygulama kapalıyken Android yalnızca bunu çalıştırır.
+  TaskManager.defineTask(PUSH_GOREVI, async () => {
+    try {
+      await sunucuyuYenile();
+      await bildirimleriKontrolEt();
+      return Notifications.BackgroundNotificationTaskResult.NewData;
+    } catch (e) {
+      console.warn('[bildirim] uyandırma işlenemedi', e.message);
+      return Notifications.BackgroundNotificationTaskResult.Failed;
+    }
+  });
+  Notifications.registerTaskAsync(PUSH_GOREVI).catch((e) => console.warn('[bildirim] uyandırma görevi kaydedilemedi', e.message));
 
   // Görev tanımı modülün en üstünde olmalı: uygulama kapalıyken Android yalnızca bu kodu çalıştırır.
   TaskManager.defineTask(ARKA_PLAN_GOREVI, async () => {
@@ -62,7 +93,8 @@ async function kontrolEt() {
     ilanlariGetir(), uzakIlanlariOku(), engelleriOku(), kararlariGetir(), mesajlariGetir(), okunanlariGetir(), kayitOku(),
   ]);
   const oneriler = onerileriHesapla(ilanlariBirlestir(yerel, uzak, engeller), kararlar);
-  const { bildirimler, sonraki } = yeniOlaylar({ oneriler, mesajlar, okunanlar, onceki, binaAdi });
+  const mesajlariSunucuBildirir = await anlikKuruluMu();
+  const { bildirimler, sonraki } = yeniOlaylar({ oneriler, mesajlar, okunanlar, onceki, binaAdi, mesajlariSunucuBildirir });
   await AsyncStorage.setItem(KAYIT, JSON.stringify(sonraki));
 
   if (!bildirimler.length || AppState.currentState === 'active') return [];
@@ -117,6 +149,7 @@ export async function bildirimIzniIste() {
       return durum;
     }
     const izin = await Notifications.requestPermissionsAsync();
+    if (izin.granted) anlikBildirimiKur(); // izin yeni verildi: anlık bildirim için jetonu sunucuya bırak
     return izin.granted ? 'acik' : izin.canAskAgain ? 'kapali' : 'reddedildi';
   } catch (e) {
     console.warn('[bildirim] izin istenemedi', e.message);

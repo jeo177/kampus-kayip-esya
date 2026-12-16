@@ -13,21 +13,29 @@ import SohbetScreen from './src/screens/SohbetScreen';
 import MesajlarScreen from './src/screens/MesajlarScreen';
 import ProfilScreen from './src/screens/ProfilScreen';
 import KosullarScreen from './src/screens/KosullarScreen';
+import KampusKoduScreen from './src/screens/KampusKoduScreen';
 import TabBar from './src/components/TabBar';
 import HataSiniri from './src/components/HataSiniri';
 import { senkronuBaslat, sunucuyuYenile } from './src/data/senkron';
 import { apiAyarla, sunucuHazirMi } from './src/data/api';
 import { fotoGonder } from './src/data/fotoKaydet';
 import { kosullarOnayliMi } from './src/data/guvenlik';
+import { kapiDurumu, uyeligiHatirla } from './src/data/giris';
 import { useEslesmeler } from './src/eslestirme/useEslesmeler';
 import { arkaPlaniBaslat, bildirimDokunuslariniDinle, bildirimleriKontrolEt, ilkIlandaIzinIste } from './src/bildirim/bildirimler';
+import { anlikBildirimiDinle, anlikBildirimiKur } from './src/bildirim/anlik';
 import { colors } from './src/theme';
 
 // Sunucu katmanına telefona özgü parçaları ver: oturum AsyncStorage'da, fotoğraf dosyadan okunur.
 apiAyarla({ depo: AsyncStorage, fotoGonder });
 const ESITLEME_ARALIGI_MS = 10000;
+// Sunucu 403 derse (hesap silinip yeni anonim kullanıcı açıldı, ya da üyelik kaldırıldı) kampüs kodu durumu yeniden sorulur.
+let kapiyiYenile = () => {};
 // Her eşitlemeden sonra yeni eşleşme/mesaj var mı bakılır (uygulama öndeyse yalnızca "görüldü" sayılır).
-const esitleVeBildir = () => sunucuyuYenile().then(bildirimleriKontrolEt).catch(() => {});
+const esitleVeBildir = () => sunucuyuYenile()
+  .then((s) => { if (s?.durum === 403 || s?.ilan?.durum === 403) kapiyiYenile(); })
+  .then(bildirimleriKontrolEt)
+  .catch(() => {});
 
 // Safe area: tüm uygulama SafeAreaProvider içinde; üst boşluğu Baslik, alt boşluğu TabBar,
 // yanları (yatay çentik) her ikisi alır. Böylece hiçbir buton durum/gezinme çubuğunun altında kalmaz.
@@ -48,6 +56,7 @@ function Uygulama() {
   const [bildirim, setBildirim] = useState(null);
   const [kosullar, setKosullar] = useState(null); // null: okunuyor, false: kabul edilmedi, true: kabul edildi
   const [acilacak, setAcilacak] = useState(null); // dokunulan bildirimin verisi: { tur, anahtar }
+  const [kapi, setKapi] = useState('bekliyor'); // kampüs kodu: 'bekliyor' | 'acik' | 'kod' (kod gerekli)
   const es = useEslesmeler();
 
   const acilisBitti = useCallback(() => setAcilis(false), []);
@@ -57,6 +66,19 @@ function Uygulama() {
   const geri = () => setYigin((y) => y.slice(0, -1));
 
   useEffect(() => { kosullarOnayliMi().then(setKosullar); }, []);
+
+  // Kampüs kodu: telefon "üyeyim" bilgisini hatırlar (internet yokken de açılsın); gerçek karar sunucuda verilir.
+  useEffect(() => { uyeligiHatirla().then((v) => v && setKapi((k) => (k === 'bekliyor' ? 'acik' : k))); }, []);
+  useEffect(() => {
+    const yenile = () => kapiDurumu().then((d) => { if (d !== 'bilinmiyor') setKapi(d); });
+    kapiyiYenile = yenile;
+    yenile(); // açılışta ve bağlantı geri geldiğinde sor
+    return () => { kapiyiYenile = () => {}; };
+  }, [cevrimici]);
+
+  // Anlık bildirim: kampüse girildikten sonra bildirim jetonu sunucuya bırakılır (izin yoksa hiçbir şey yapılmaz).
+  useEffect(() => { if (kapi === 'acik' && cevrimici) anlikBildirimiKur(); }, [kapi, cevrimici]);
+  useEffect(() => anlikBildirimiDinle(), []);
 
   // Bildirimler: arka plan eşitlemesini kaydet, dokunulan bildirimi hatırla.
   useEffect(() => { arkaPlaniBaslat(); }, []);
@@ -121,6 +143,15 @@ function Uygulama() {
       <>
         <StatusBar style="light" />
         <KosullarScreen onKabul={() => setKosullar(true)} />
+      </>
+    );
+  }
+
+  if (kapi === 'kod') {
+    return (
+      <>
+        <StatusBar style="light" />
+        <KampusKoduScreen onKatildi={() => { setKapi('acik'); esitleVeBildir(); }} />
       </>
     );
   }

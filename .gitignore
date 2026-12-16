@@ -49,3 +49,9 @@ credentials.json
 
 # Supabase anahtarları
 .env
+
+# Firebase ve Google hizmet hesabı dosyaları (asla Git'e koyma)
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
+firebase-service-account*.json
