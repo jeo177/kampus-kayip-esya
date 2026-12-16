@@ -70,7 +70,7 @@ Puan sunucuda değil telefonda hesaplanıyor (`src/eslestirme/benzerlik.js`). Su
 
 | Ölçüt | Ağırlık | Açıklama |
 | :-- | :-: | :-- |
-| Açıklama | %55 | Türkçe karakterler sadeleştirilir, "buldum / kaybettim" gibi eşyayı anlatmayan kelimeler ve ekler atılır. Eş anlamlılar ve bilinen markalar aynı sayılır (mouse = fare, kara = siyah, Ray-Ban = gözlük). Küçük yazım hataları harf üçlüleriyle tolere edilir. |
+| Açıklama | %55 | Türkçe karakterler sadeleştirilir, "buldum / kaybettim" gibi eşyayı anlatmayan kelimeler ve ekler atılır. Eş anlamlılar ve bilinen markalar aynı sayılır (mouse = fare, kara = siyah, Ray-Ban = gözlük). Küçük yazım hataları harf üçlüleriyle tolere edilir. Yalnızca rengi aynı olan farklı eşyalar (siyah kulaklık / siyah mouse) eşleşmez; en az bir ortak kelimenin eşyayı anlatması gerekir. |
 | Konum | %15 | Aynı bina tam puan alır; binalar arası mesafe arttıkça puan düşer. |
 | Zaman | %15 | Eşya kaybolduktan kısa süre sonra bulunduysa puan yüksek, günler geçtikçe düşük. |
 | Kategori | %15 | Aynı kategori tam puan. |
@@ -160,7 +160,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-52 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+55 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 

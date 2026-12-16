@@ -24,6 +24,8 @@ const DURAK = new Set([
   'pazartesi', 'sali', 'carsamba', 'persembe', 'cuma', 'cumartesi', 'pazar',
   // Tek başına eşya olmayan ön adlar: "akıllı saat", "cep telefonu", "sırt çantası", "güneş gözlüğü", "öğrenci kartı"
   'akilli', 'cep', 'sirt', 'bel', 'gunes', 'ogrenci', 'ders', 'dersten',
+  // Ton sözleri tek başına bir şey anlatmaz: "koyu mavi" ile "mavi" aynı renktir.
+  'acik', 'koyu',
 ]);
 
 // Eş anlamlı / aynı nesneyi anlatan kelimeler tek bir köke bağlanır.
@@ -38,6 +40,9 @@ export const ES_ANLAM = {
   yesil: ['yesil', 'haki'],
   kahverengi: ['kahverengi', 'kahve', 'taba'],
   pembe: ['pembe', 'mor'],
+  sari: ['sari'],
+  turuncu: ['turuncu'],
+  bej: ['bej'],
   // Elektronik
   kulaklik: ['kulaklik', 'kulakici', 'kulakustu', 'airpods', 'airpod', 'airpots', 'earpods', 'earbuds', 'buds', 'freebuds', 'headset', 'headphone'],
   kablosuz: ['kablosuz', 'bluetooth', 'blutooth', 'blutut', 'wireless'],
@@ -87,6 +92,12 @@ export const ES_ANLAM = {
 };
 const KOK = new Map();
 for (const [kok, liste] of Object.entries(ES_ANLAM)) for (const k of liste) KOK.set(k, kok);
+
+// Eşyayı değil özelliğini anlatan kökler: renkler ve kablosuz/kablolu.
+// Yalnızca bunlar ortaksa iki ilan aynı eşya sayılmaz ("siyah kulaklık" ile "siyah mouse").
+export const SIFAT = new Set([
+  'siyah', 'beyaz', 'gri', 'mavi', 'kirmizi', 'yesil', 'kahverengi', 'pembe', 'sari', 'turuncu', 'bej', 'kablosuz', 'kablolu',
+]);
 
 // İki kelimeyle yazılan tek eşyalar listedeki karşılığına çevrilir; sonuna ek gelebilir ("power bankımı").
 const IKILI = [
@@ -175,11 +186,13 @@ function kelimeBenzerligi(a, b) {
 }
 
 // 0..1 arası metin benzerliği ve ortak kelimeler.
+// ayirt: ortak kelimelerin en az biri eşyayı anlatıyor mu (renk ve kablosuz/kablolu sayılmaz).
 export function metinBenzerligi(m1, m2) {
   const A = kelimeler(m1);
   const B = kelimeler(m2);
-  if (!A.length || !B.length) return { skor: 0, ortak: [] };
+  if (!A.length || !B.length) return { skor: 0, ortak: [], ayirt: false };
   let toplam = 0;
+  let ayirt = false;
   const ortak = [];
   const [kucuk, buyuk] = A.length <= B.length ? [A, B] : [B, A];
   const yazilisA = yazilislar(m1);
@@ -192,13 +205,16 @@ export function metinBenzerligi(m1, m2) {
       if (s > enIyi) { enIyi = s; enIyiKelime = b; }
     }
     // Ortak kelime ilk metindeki (kaybedilen) yazılışıyla gösterilir.
-    if (enIyi > 0) ortak.push(yazilisA.get(a) ?? yazilisA.get(enIyiKelime) ?? yazilisB.get(enIyiKelime) ?? enIyiKelime);
+    if (enIyi > 0) {
+      ortak.push(yazilisA.get(a) ?? yazilisA.get(enIyiKelime) ?? yazilisB.get(enIyiKelime) ?? enIyiKelime);
+      if (!SIFAT.has(a) && !SIFAT.has(enIyiKelime)) ayirt = true;
+    }
     toplam += enIyi;
   }
   // Küçük kümenin ne kadarı karşılandı (ağırlık 0.7) + genel örtüşme (0.3)
   const kapsama = toplam / kucuk.length;
   const dengeli = (2 * toplam) / (A.length + B.length);
-  return { skor: Math.min(1, 0.7 * kapsama + 0.3 * dengeli), ortak };
+  return { skor: Math.min(1, 0.7 * kapsama + 0.3 * dengeli), ortak, ayirt };
 }
 
 function konumSkoru(b1, b2) {
@@ -228,7 +244,8 @@ export function ilanSkoru(kayip, bulunan, binaBul) {
   const zaman = zamanSkoru(kayip, bulunan);
   let skor = 0.55 * metin.skor + 0.15 * kategori + 0.15 * konum.skor + 0.15 * zaman.skor;
   // Metin hiç benzemiyorsa sadece aynı binada olmak eşleşme sayılmaz.
-  if (metin.skor < METIN_ALT_SINIR || zaman.skor === 0) skor = Math.min(skor, ESIK - 0.01);
+  // Ortak olan yalnızca renkse ("siyah kulaklık" ile "siyah mouse") farklı eşyalar aynı sayılmaz.
+  if (metin.skor < METIN_ALT_SINIR || !metin.ayirt || zaman.skor === 0) skor = Math.min(skor, ESIK - 0.01);
   return {
     skor: Math.round(skor * 100) / 100,
     parcalar: { metin: metin.skor, kategori, konum: konum.skor, zaman: zaman.skor },

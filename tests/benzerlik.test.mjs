@@ -1,7 +1,7 @@
 // Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { kelimeler, metinBenzerligi, ilanSkoru, ES_ANLAM, ESIK } from '../src/eslestirme/benzerlik.js';
+import { kelimeler, metinBenzerligi, ilanSkoru, ES_ANLAM, ESIK, SIFAT } from '../src/eslestirme/benzerlik.js';
 
 const BINALAR = {
   kutuphane: { id: 'kutuphane', x: 0, y: 0 },
@@ -92,6 +92,26 @@ test('gün ve saat sözleri eşya sanılmaz ("salı" şal, "saat 3" kol saati de
 
 test('eş anlamlı listesi tutarlı: her kelime yalnızca kendi grubuna gider', () => {
   for (const [kok, liste] of Object.entries(ES_ANLAM)) for (const k of liste) assert.deepEqual(kelimeler(k), [kok], k);
+});
+
+test('yalnızca rengi (veya kablosuz/kablolu) aynı olan farklı eşyalar eşleşmez', () => {
+  for (const [kayip, bulunan] of [
+    ['Siyah kulaklık', 'Siyah mouse'], ['Siyah mont', 'Siyah pantolon'], ['Mavi termos', 'Mavi şemsiye'], ['Sarı çanta', 'Sarı kitap'],
+    ['Koyu mavi kulaklık', 'Koyu mavi mouse'], ['Kablosuz kulaklık', 'Kablosuz mouse'], ['Kara kulaklık', 'Siyah klavye'],
+  ]) assert.ok(!eslesirMi(kayip, bulunan), `${kayip} <> ${bulunan}`);
+  assert.equal(metinBenzerligi('Siyah kulaklık', 'Siyah mouse').ayirt, false);
+});
+
+test('renk yanında eşya da ortaksa eşleşme sürer', () => {
+  for (const [kayip, bulunan] of [
+    ['Siyah kulaklık', 'Kara bluetooth kulaklık'], ['Koyu mavi termos', 'Mavi termos bulundu'], ['Sarı şemsiye', 'Şemsiye bulundu'],
+    ['Siyah Lenovo laptop', 'Lenovo marka bilgisayar'],
+  ]) assert.ok(eslesirMi(kayip, bulunan), `${kayip} <> ${bulunan}`);
+  assert.equal(metinBenzerligi('Siyah kulaklık', 'Siyah kulaklık').ayirt, true);
+});
+
+test('sıfat listesindeki her kök eş anlamlı listesinde var', () => {
+  for (const s of SIFAT) assert.ok(s in ES_ANLAM, s);
 });
 
 test('ortak kelime ekranda doğru yazılışla gösterilir', () => {
