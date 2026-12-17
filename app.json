@@ -2,7 +2,7 @@
   "expo": {
     "name": "EşleBul",
     "slug": "kampus-kayip-esya",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.jihatoruc.eslebul",
-      "versionCode": 10,
+      "versionCode": 11,
       "adaptiveIcon": {
         "backgroundColor": "#F59E0B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -43,6 +43,16 @@
         {
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#1E3A8A"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false,
+            "extraProguardRules": "-keep class androidx.work.impl.WorkDatabase_Impl { <init>(...); }\n-keep class * extends androidx.room.RoomDatabase { <init>(...); }"
+          }
         }
       ]
     ]
