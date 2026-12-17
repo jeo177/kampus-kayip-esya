@@ -34,16 +34,29 @@ figure,tr{break-inside:avoid}
 .tek img{max-height:250px}
 </style></head>
 <style>
+@page{margin:12mm}
+body{font-size:9.6pt;line-height:1.35}
+h1{font-size:16pt}
+.meta{font-size:9pt;line-height:1.45}
+h2{font-size:11pt;margin:8px 0 3px}
+h3{font-size:10pt;margin:6px 0 2px}
+p{margin:2px 0 5px}
+ul{margin:2px 0 5px}li{margin:1px 0}
+table{font-size:8.6pt;margin:3px 0 6px}th,td{padding:2px 5px}
+.shots{margin:5px 0;gap:10px}
+figcaption{font-size:8pt;margin-top:2px}
+.harita td,.harita th{font-size:8.4pt!important;padding:2px 5px}
+.ai td,.ai th{font-size:8.3pt;padding:2px 4px}
 .tp td:nth-child(1){width:22px;text-align:center}
-.tp td,.tp th{font-size:8.9pt;padding:3px 5px}
+.tp td,.tp th{font-size:8.3pt;padding:2px 4px}
 .ok{color:#15803D;font-weight:700}
 .no{color:#B91C1C;font-weight:700}
 .bek{color:#B45309;font-weight:700}
-.kw td,.kw th{font-size:9pt}
+.kw td,.kw th{font-size:8.4pt}
 .harita td,.harita th{font-size:9pt}
 .genis{margin:8px 0;text-align:center}
 .genis img{width:100%;border:1px solid #CBD5E1;border-radius:6px}
-.ekler img{max-height:200px}
+.ekler img{max-height:150px}
 .gunluk{table-layout:fixed}
 .gunluk td,.gunluk th{font-size:8.2pt;padding:3px 4px;overflow-wrap:anywhere}
 .gunluk th:nth-child(1){width:4%}.gunluk th:nth-child(2){width:5%}.gunluk th:nth-child(3){width:9%}.gunluk th:nth-child(4){width:14%}.gunluk th:nth-child(5){width:18%}.gunluk th:nth-child(6){width:30%}.gunluk th:nth-child(7){width:20%}
@@ -64,7 +77,7 @@ figure,tr{break-inside:avoid}
 <tr><td>ASO: 10 anahtar kelime ve gerekçe (başlık/açıklamada yeri)</td><td class="ok">☑ 10 kelime</td><td>3.5</td></tr>
 <tr><td>4 haftalık tanıtım planı, kanal, ölçüm kriteri, gelir modeli</td><td class="ok">☑ Personalara göre</td><td>3.6</td></tr>
 <tr><td>3 testçi geri bildirimi ve yapılan değişiklik</td><td class="ok">☑ 4 geri bildirim, 3'ü uygulandı</td><td>3.7</td></tr>
-<tr><td>AI günlüğü: bu hafta en az 5 yeni satır (pazarlama metinleri dahil)</td><td class="ok">☑ 13 satır (51–63)</td><td>4 ve Ek</td></tr>
+<tr><td>AI günlüğü: bu hafta en az 5 yeni satır (pazarlama metinleri dahil)</td><td class="ok">☑ 13 satır (51–63)</td><td>4</td></tr>
 <tr><td>Hafta içi commit bağlantıları</td><td class="ok">☑ 11 commit</td><td>2</td></tr>
 </table></div>
 
@@ -77,19 +90,7 @@ figure,tr{break-inside:avoid}
 <li><b>Testçi geri bildirimiyle gelen değişiklikler:</b> resmî dilde kullanım kuralları, kampüs haritası, eşleşme ve mesaj bildirimleri. Bunlara ek olarak kampüs kodu ile giriş kapısı, fotoğraftan eşya önerisi ve kimlik/kart fotoğrafı uyarısı eklendi.</li>
 <li><b>Mağaza:</b> Mağaza sayfası canlı (16 ziyaretçi, %87,5 dönüşüm, 17 cihaz edinme), 11 Play beyanı tamam, kapalı testte 0.9.1 onaylandı (17 Ara 10:03).</li>
 </ul>
-<table>
-<tr><th>Commit</th><th>Tarih</th><th>İçerik</th></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/2fd097b"><code>2fd097b</code></a></td><td>09.12</td><td>Kullanım kuralları resmî dille yeniden yazıldı (testçi geri bildirimi 1)</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/9a31714"><code>9a31714</code></a></td><td>09.12</td><td>Sürüm 0.7.1 (versionCode 8)</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/09b1c13"><code>09b1c13</code></a></td><td>11.12</td><td>Kampüs haritası (çevrimdışı) ve yerel bildirimler (testçi geri bildirimi 2)</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/a3a6e85"><code>a3a6e85</code></a></td><td>13.12</td><td>Ek almış kelimeler artık eşleşiyor (Hata 2)</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/2a0a6ca"><code>2a0a6ca</code></a></td><td>16.12</td><td>Yalnızca rengi aynı farklı eşyalar önerilmiyor (Hata 4)</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/4f134eb"><code>4f134eb</code></a></td><td>16.12</td><td>Kimlik ve kart fotoğrafı gizlilik uyarısı (Hata 3)</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/8ccad11"><code>8ccad11</code></a></td><td>16.12</td><td>Kampüs kodu giriş kapısı ve anlık bildirim</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/a7a8d6a"><code>a7a8d6a</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/139306e"><code>139306e</code></a></td><td>16.12</td><td>Sürüm 0.8.0 (versionCode 9), kurulum belgesi</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/10957a7"><code>10957a7</code></a></td><td>16.12</td><td>Fotoğraftan eşya önerisi (telefonda görüntü tanıma), sürüm 0.9.0</td></tr>
-<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/1c783b1"><code>1c783b1</code></a></td><td>17.12</td><td>Açılışta çökme düzeltmesi, sürüm 0.9.1 (Hata 1, testçi geri bildirimi 3)</td></tr>
-</table>
+<p><b>Commit'ler (11):</b> <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2fd097b"><code>2fd097b</code></a> kurallar resmî dille · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/9a31714"><code>9a31714</code></a> sürüm 0.7.1 · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/09b1c13"><code>09b1c13</code></a> harita ve bildirimler · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/a3a6e85"><code>a3a6e85</code></a> ek almış kelimeler · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2a0a6ca"><code>2a0a6ca</code></a> renk-yalnız eşleşme · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/4f134eb"><code>4f134eb</code></a> kart fotoğrafı uyarısı · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/8ccad11"><code>8ccad11</code></a> kampüs kodu, anlık bildirim · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/a7a8d6a"><code>a7a8d6a</code></a> sürüm 0.8.0 · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/139306e"><code>139306e</code></a> kurulum belgesi · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/10957a7"><code>10957a7</code></a> fotoğraftan öneri, 0.9.0 · <a href="https://github.com/jeo177/kampus-kayip-esya/commit/1c783b1"><code>1c783b1</code></a> çökme düzeltmesi, 0.9.1</p>
 
 <h2>3. Bu haftanın zorunlu kanıtları</h2>
 
@@ -132,7 +133,7 @@ figure,tr{break-inside:avoid}
   "extraProguardRules": "-keep class androidx.work
     .impl.WorkDatabase_Impl { &lt;init&gt;(...); }" } }]</pre>
 <p><b>Doğrulama:</b> 0.9.1 Play'den aynı telefona kuruldu, uygulama açıldı, çökme kaydı boş, ilanlar ve ayarlar korundu.</p></div>
-<div style="flex:0 0 130px"><img class="cerceve" src="../../docs/gorseller/h5/redmi9-0.9.1.png" style="max-height:240px"><p class="small" style="text-align:center">Redmi 9: 0.9.1 açık, sunucu bağlı</p></div>
+<div style="flex:0 0 130px"><img class="cerceve" src="../../docs/gorseller/h5/redmi9-0.9.1.png" style="max-height:190px"><p class="small" style="text-align:center">Redmi 9: 0.9.1 açık, sunucu bağlı</p></div>
 </div>
 
 <h3>3.3 Mağaza sayfası (Play Console'da canlı)</h3>
@@ -141,13 +142,12 @@ figure,tr{break-inside:avoid}
 <tr><td>Uygulama adı (26/30)</td><td>EşleBul: Kampüs Kayıp Eşya</td></tr>
 <tr><td>Kısa açıklama (76/80)</td><td>Kampüste kaybettiğin eşyayı, onu bulan kişinin ilanıyla otomatik eşleştirir.</td></tr>
 <tr><td>Tam açıklama (1358/4000)</td><td>Nasıl çalışır (3 adım); öne çıkanlar: otomatik eşleşme, açık gerekçe, numara paylaşmadan mesajlaşma, internetsiz kayıt, şikâyet ve engelleme, veri silme; bilmen gerekenler: fotoğraflar herkese açık, resmî uygulama değil. Tamamı: <code>magaza/play-metinleri.md</code></td></tr>
-<tr><td>Görseller</td><td>512×512 simge, 1024×500 öne çıkan grafik, 6 telefon ekran görüntüsü (1080×1920)</td></tr>
 <tr><td>Vaat kontrolü</td><td>Metindeki her iddia uygulamada var. Metin abartılmadı: "yapay zekâ ile eşleştirme" denmedi, çünkü eşleştirme kural tabanlı. Harita, bildirim ve fotoğraftan öneri metne henüz eklenmedi; son sürümle 6. haftada eklenecek.</td></tr>
 </table>
-<div class="genis"><img src="../../docs/gorseller/h5/magaza-metinleri.jpg"><figcaption>Play Console → Varsayılan mağaza girişi: ad, kısa açıklama, tam açıklama</figcaption></div>
 <div class="shots">
+<figure><img class="ekran" src="../../docs/gorseller/h5/magaza-metinleri.jpg"><figcaption>Play Console: ad ve açıklamalar</figcaption></figure>
 <figure><img class="ekran" src="../../docs/gorseller/h5/magaza-gorselleri.jpg"><figcaption>Simge ve öne çıkan grafik</figcaption></figure>
-<figure><img class="ekran" src="../../docs/gorseller/h5/magaza-canli.jpg"><figcaption>Mağaza girişi "Canlı": 16 ziyaretçi, %87,5 dönüşüm</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/h5/magaza-canli.jpg"><figcaption>Giriş "Canlı": 16 ziyaretçi, %87,5</figcaption></figure>
 </div>
 <div class="shots ekler">
 <figure><img src="../../magaza/ekranlar/1-ana-sayfa.png"><figcaption>1 Ana sayfa</figcaption></figure>
@@ -160,13 +160,7 @@ figure,tr{break-inside:avoid}
 
 <h3>3.4 Gizlilik politikası, veri güvenliği ve içerik derecelendirmesi</h3>
 <p><b>Bağlantı (Play Console'a girildi):</b> <a href="https://github.com/jeo177/kampus-kayip-esya/blob/main/docs/gizlilik-politikasi.md">github.com/jeo177/kampus-kayip-esya/blob/main/docs/gizlilik-politikasi.md</a></p>
-<ul>
-<li><b>Toplanan:</b> rastgele kullanıcı kimliği, ilanlar, fotoğraflar, mesajlar, şikâyet/engel listesi, bildirim jetonu (yalnızca izin verilirse).</li>
-<li><b>Nerede:</b> telefonda ve Supabase'de (AB, İrlanda); bağlantı HTTPS. Bildirimi Expo ve Firebase iletir, yalnızca jetonu görür.</li>
-<li><b>Toplanmayan:</b> ad, e-posta, telefon, konum, rehber, reklam kimliği, kullanım istatistiği.</li>
-<li><b>Silme:</b> Profil → "Hesabımı ve verilerimi sil" (telefondan ve sunucudan).</li>
-<li><b>Play formları:</b> Veri güvenliği formu bildirim jetonu eklenince 16 Aralık'ta güncellendi; içerik derecelendirmesi, hedef kitle, reklam ve uygulama erişimi dahil <b>11 beyan tamamlandı</b>.</li>
-</ul>
+<p><b>Toplanan:</b> rastgele kullanıcı kimliği, ilanlar, fotoğraflar, mesajlar, şikâyet/engel listesi, bildirim jetonu (izin verilirse). <b>Nerede:</b> telefonda ve Supabase'de (AB, İrlanda), HTTPS ile; bildirimi Expo ve Firebase iletir, yalnızca jetonu görür. <b>Toplanmayan:</b> ad, e-posta, telefon, konum, rehber, reklam kimliği. <b>Silme:</b> Profil → "Hesabımı ve verilerimi sil". <b>Play formları:</b> veri güvenliği formu 16 Aralık'ta güncellendi; içerik derecelendirmesi dahil <b>11 beyan tamam</b>.</p>
 <div class="shots">
 <figure><img class="ekran" src="../../docs/gorseller/h5/uygulama-icerigi.jpg"><figcaption>Uygulama içeriği: 11 beyan tamamlandı</figcaption></figure>
 <figure><img class="ekran" src="../../docs/gorseller/h5/kapali-test-0.9.1.jpg"><figcaption>Kapalı test - Alpha: 11 (0.9.1), 17 Ara 10:03'te kullanıma sunuldu</figcaption></figure>
@@ -196,12 +190,7 @@ figure,tr{break-inside:avoid}
 <tr><td>3 (1–7 Oca)</td><td>Ayşe</td><td>Öğrenci kulüpleri ve Instagram hikâyeleri: gerçek bir teslim hikâyesi (izinle)</td><td>Mağaza ziyaretçisi ve dönüşüm oranı (şu an 16 ziyaretçi, %87,5)</td></tr>
 <tr><td>4 (8–14 Oca)</td><td>Hepsi</td><td>Sınav dönemi, kütüphane yoğun: kütüphane girişinde afiş, "eşyan teslim edildi" sayacı</td><td>Cihaz edinme (şu an 17), teslim edilen eşya sayısı</td></tr>
 </table>
-<p><b>Gelir modeli: ücretsiz ve reklamsız.</b> Seçilmeyenler ve nedeni:</p>
-<ul>
-<li><b>Reklam:</b> Kitle tek bir kampüs, gelir anlamlı olmaz. Reklam kütüphanesi reklam kimliği topladığı için "kişisel veri toplamayan" yapıyı ve veri güvenliği formunu bozar.</li>
-<li><b>Abonelik:</b> Eşyasını kaybeden öğrenciden ücret istemek uygulamanın amacına ters düşer; bulan kişi zaten gönüllü.</li>
-<li><b>Maliyet:</b> Sunucu Supabase ücretsiz katmanında, bildirim Expo ve Firebase'in ücretsiz servisinde; maliyet şu an sıfır. Büyürse öğrenci dekanlığı ya da kulüp sponsorluğu düşünülebilir.</li>
-</ul>
+<p><b>Gelir modeli: ücretsiz ve reklamsız.</b> <b>Reklam</b> seçilmedi: kitle tek kampüs, gelir anlamlı olmaz; reklam kütüphanesi reklam kimliği toplayıp "kişisel veri toplamayan" yapıyı bozar. <b>Abonelik</b> seçilmedi: eşyasını kaybedenden ücret istemek amaca ters. <b>Maliyet</b> şu an sıfır (Supabase, Expo ve Firebase ücretsiz katman); büyürse öğrenci dekanlığı ya da kulüp sponsorluğu düşünülebilir.</p>
 
 <h3>3.7 Testçi geri bildirimleri ve yaptığım değişiklik</h3>
 <table>
@@ -213,12 +202,10 @@ figure,tr{break-inside:avoid}
 </table>
 
 <h2>4. AI'dan ne istedim, ne aldım, ben ne yaptım? (AI günlüğüne bu hafta eklenen satır: 13)</h2>
-<p>Bu hafta 51–63 numaralı 13 satır eklendi; tamamı raporun sonundaki Ek'te. Öne çıkanlar:</p>
+<p>Bu hafta 51–63 numaralı 13 satır eklendi; tamamı depoda <code>docs/ai-gunlugu.md</code> (toplam 63 satır). Öne çıkanlar:</p>
 <table class="ai">
 <tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
-<tr><td>51</td><td>Harita</td><td>Eşleşen ilanların binasını haritada göster</td><td>Harita servisi planı</td><td>Servis yerine OpenStreetMap verisi SVG olarak uygulamaya gömüldü</td><td>Kısıt: internetsiz çalışmalı</td></tr>
 <tr><td>53</td><td>Eşleştirme</td><td>Eş anlamlı listesini genişlet</td><td>74 yeni kelime</td><td>Embedding'i ücretli ve zor olduğu için reddettim. <b>AI hatası:</b> ek almış kelimeler bağlanmıyordu</td><td>71 örnek çiftte doğru sonuç 28 → 71</td></tr>
-<tr><td>56</td><td>Güvenlik</td><td>Herkes girmesin</td><td>Okul e-postası önerisi</td><td>Kampüs kodu seçildi; zorunlu adım ikiye bölündü</td><td>Gmail kullanan testçiler dışarıda kalmasın, eski sürüm bozulmasın</td></tr>
 <tr><td>58</td><td>Görüntü tanıma</td><td>Fotoğraftan eşyayı tanı</td><td>"1-2 gün" tahmini</td><td>Abartılı bulduğumu söyledim; kodlama birkaç saat sürdü. Yanlış kütüphane değiştirildi</td><td>AI tahmini derleme kuyruğunu iş sanmıştı</td></tr>
 <tr><td>59</td><td>Gerçek cihaz</td><td>0.9.0 açılmıyor, düzelt</td><td>Çökme kaydı, R8 ayarı</td><td><b>AI hatası:</b> sürüm telefonda denenmeden yayınlandı; R8 kapatıldı</td><td>Her yayından önce telefonda açılacak</td></tr>
 <tr><td>61</td><td>Pazarlama</td><td>Mağaza metni ve ASO</td><td>Anahtar kelime listesi</td><td>Abartılı "yapay zekâ" ifadesi kullanılmadı; eksik özellikler 6. haftaya</td><td>Mağaza olmayan bir şeyi vaat etmemeli</td></tr>
@@ -246,21 +233,4 @@ figure,tr{break-inside:avoid}
 <h2>9. Mağaza/pazarlama adımı</h2>
 <p>Mağaza sayfası taslağı tamamlandı ve canlı; gizlilik politikası yayında; veri güvenliği ve içerik derecelendirmesi dahil 11 beyan tamam; ASO kelimeleri ve 4 haftalık tanıtım planı hazır; kapalı testte 0.9.1 yayında.</p>
 
-<h2 class="break">Ek: AI günlüğü, Hafta 5 satırları (51–63)</h2>
-<p class="small">Kaynak: <code>docs/ai-gunlugu.md</code> (tüm haftalar, 63 satır; eski satırlar silinmedi).</p>
-<table class="gunluk"><tr><th>#</th><th>Hafta</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
-<tr><td>51</td><td>5</td><td>Harita</td><td>Eşleşen iki ilanın binasını kampüs haritasında göstermek</td><td><code>src/harita/</code>, <code>scripts/harita-uret.mjs</code></td><td><b>AI'ın gözden kaçırdığı:</b> ilk planda harita servisi (API anahtarı, internet) vardı; bu, çevrimdışı çalışma kısıtıyla çelişiyordu. OpenStreetMap verisi bir kez indirilip SVG olarak uygulamaya gömüldü. Bina koordinatları tahmini değerlerden gerçek konumlara çekildi</td><td>Haritaya bakarken mesafe puanı da gerçek konumla hesaplanmalı</td></tr>
-<tr><td>52</td><td>5</td><td>Bildirim</td><td>Yeni eşleşme, mesaj ve teslimde bildirim</td><td><code>src/bildirim/</code>, <code>tests/bildirim.test.mjs</code></td><td><b>AI'ın gözden kaçırdığı:</b> ilk çalışmada daha önceki bütün eşleşmeler "yeni" sayılıp bildirim yağıyordu; ilk çalışmada her şey "görüldü" olarak kaydedildi. Uygulama öndeyken bildirim gösterilmiyor</td><td>Eşleştirme telefonda olduğu için push sunucusu yerine yerel bildirim + arka plan görevi seçildi</td></tr>
-<tr><td>53</td><td>5</td><td>Eşleştirme</td><td>Eş anlamlı listesini genişletmek</td><td><code>src/eslestirme/benzerlik.js</code> içinde 74 yeni kelime, düzeltilmiş ek çözümlemesi, <code>tests/benzerlik.test.mjs</code> içinde 6 yeni test</td><td>Embedding önerisini zor ve ücretli olabileceği için kabul etmedim, listeyi genişletmeyi seçtim. <b>AI'ın gözden kaçırdığı:</b> ek almış kelimeler listeye bağlanmıyordu; "ceketimi kaybettim" ile "ceket bulundu" hiç eşleşmiyordu. "Yüzük" ile "kolye" de aynı eşya sayılıyordu</td><td>Uygulama internetsiz ve ücretsiz çalışmalı. Elle hazırlanan 71 örnek çiftte doğru sonuç 28'den 71'e çıktı; yalnızca rengi aynı olan farklı eşyalar hâlâ önerilebiliyor (sonraki satırda giderildi)</td></tr>
-<tr><td>54</td><td>5</td><td>Eşleştirme</td><td>Yalnızca rengi aynı olan farklı eşyaların önerilmesini engellemek</td><td><code>src/eslestirme/benzerlik.js</code> içinde ortak kelime kontrolü (<code>ayirt</code>, <code>SIFAT</code>), <code>tests/benzerlik.test.mjs</code> içinde 3 yeni test</td><td><b>AI'ın gözden kaçırdığı:</b> önceki sürümde "siyah kulaklık" ile "siyah mouse" %70 çıkıyordu; renk de ortak kelime sayılıyordu. Sarı, turuncu ve bej listede yoktu; "koyu mavi" gibi ton sözleri de ayrı kelime sayılıyordu, ikisi de eklendi. "Kablosuz" ve "kablolu" da eşyayı anlatmadığı için renk gibi sayıldı</td><td>Elle hazırlanan 25 farklı-eşya çiftinde doğru sonuç 22'den 25'e çıktı, 71 aynı-eşya çiftinin hepsi eşleşmeye devam etti. Listede olmayan bir eş anlamlı yüzünden yalnızca renkle eşleşen gerçek bir çift artık önerilmez; bu bilinçli bir seçim, yanlış öneri daha çok can sıkar</td></tr>
-<tr><td>55</td><td>5</td><td>İnceleme</td><td>Uygulamayı baştan sona tarayıp zayıf, çelişkili ve karmaşık yerleri bulmak</td><td><code>src/screens/IlanOlusturScreen.js</code> içinde kimlik/kart uyarısı, <code>src/data/sabitler.js</code> içinde <code>HASSAS_KATEGORILER</code>, <code>tests/sabitler.test.mjs</code> içinde 2 yeni test</td><td><b>AI'ın gözden kaçırdığı:</b> ilan fotoğrafları uygulamayı kullanan herkese açık, ama öğrenci kartı bulan kişi formda bunu görmüyordu; yalnızca kullanım koşullarında yazıyordu. GitHub'ın bildirdiği 6 paket uyarısının hiçbiri uygulamayı etkilemiyordu, bu yüzden paket sürümlerini düşürmedim</td><td>Kullanım koşulları "numaraları kapat" diyor; kullanıcı bunu fotoğrafı çekerken görmeli. Diğer bulgular (eski ilanların kapanmaması, ilan sınırı) ürün kararı olduğu için önce soruldu</td></tr>
-<tr><td>56</td><td>5</td><td>Güvenlik</td><td>Uygulamaya herkesin girmemesi için mantıklı bir giriş kapısı</td><td><code>supabase/giris.sql</code>, <code>giris-zorunlu.sql</code>, <code>src/data/giris.js</code>, <code>src/screens/KampusKoduScreen.js</code>, sahte sunucuda <code>kapili</code> modu, <code>tests/api.test.mjs</code> içinde 6 yeni test</td><td>AI önce okul e-postasıyla doğrulamayı değerlendirdi: e-posta gönderen bir servis gerekiyor, Gmail kullanan testçileri dışarıda bırakıyor ve uygulamanın "kişisel veri toplamayan" yapısını bozuyor. Bunun yerine ortak <b>kampüs kodu</b> seçildi. <b>AI'ın gözden kaçırdığı:</b> kapıyı doğrudan zorunlu yapmak, kod ekranını bilmeyen 0.7.0'daki testçilerin uygulamasını bozardı. Kapı iki adıma bölündü; zorunlu adım testçiler güncelleyince çalıştırılacak</td><td>Kapı yalnızca arayüzde değil sunucudaki kurallarda (RLS) uygulanıyor. SQL, gerçek bir Postgres motorunda (PGlite) 26 denemeyle sınandı. Kodu bilen dışarıdan biri de girebilir; bu, kişiye özel doğrulama olmadığı için bilinen bir sınır</td></tr>
-<tr><td>57</td><td>5</td><td>Bildirim</td><td>Bildirimlerin anlık gelmesi</td><td><code>supabase/bildirim.sql</code>, <code>src/bildirim/anlik.js</code>, <code>app.config.js</code>, <code>tests/bildirim.test.mjs</code> içinde yeni test</td><td>Eşleştirme telefonda yapıldığı için sunucu eşleşmeyi bilmiyor. Bu yüzden yeni ilan eklenince sunucu, karşı türde ilanı olanlara <b>görünmez bir uyandırma</b> gönderiyor; eşleşmeyi telefon kendisi hesaplayıp bildirimi gösteriyor. Mesaj bildirimi ise içeriksiz olarak sunucudan gidiyor. <b>AI'ın gözden kaçırdığı:</b> aynı mesaj için hem sunucu hem telefon bildirim gösterirdi (çift bildirim); anlık bildirim kuruluysa telefon mesaj bildirimini göstermiyor</td><td>Mesaj metni Expo ve Google'a gitmesin diye bildirim içeriksiz. Gerçek telefonda ve Firebase ayarıyla henüz denenmedi, bu yüzden yedek 15 dakikalık yol korundu</td></tr>
-<tr><td>58</td><td>5</td><td>Görüntü tanıma</td><td>Fotoğraftan eşyayı ve rengini tanıyıp formu doldurmak</td><td><code>src/goruntu/etiketler.js</code> (saf mantık), <code>src/goruntu/tani.js</code> (telefon katmanı), <code>IlanOlusturScreen.js</code> içinde öneri kartı, <code>tests/goruntu.test.mjs</code> içinde 10 test</td><td>AI önce işi "1-2 gün" diye tahmin etti; kullanıcı bunun abartılı olduğunu söyleyince kodlamanın birkaç saat, gerisinin derleme kuyruğu olduğu anlaşıldı. <b>AI'ın gözden kaçırdığı:</b> ilk seçilen kütüphane Google'ın hazır modelini değil yalnızca kendi getirilen model dosyasını destekliyordu; kaynak koddan okunup değiştirildi. Hazır modelde cüzdan, kulaklık, anahtar, kitap ve şişe etiketi de yok; bu yüzden özellik her eşyayı değil yalnızca bazılarını tanıyor ve bu sınır README'de yazıldı</td><td>Tanıma tahmin değil öneri: yalnızca boş alanları doldurur, güven yüzdesi gösterilir, listede olmayan eşya için öneri uydurulmaz. Yerel kütüphane bu bilgisayarda derlenemediği için (Android SDK yok) ilk kanıt gerçek telefonda alınacak</td></tr>
-<tr><td>59</td><td>5</td><td>Gerçek cihaz</td><td>Play'den güncellenen 0.9.0 açılışta beyaz ekranla kapanıyor; sebebini bul ve düzelt</td><td><code>adb logcat</code> ile çökme kaydı, <code>app.json</code> içinde <code>expo-build-properties</code> ayarı</td><td><b>AI hatası:</b> 0.8.0 ve 0.9.0 gerçek telefonda denenmeden yayınlandı. Yayın derlemesinde kod küçültme (R8), arka plan görevinin getirdiği WorkManager veritabanı sınıfının kurucusunu siliyordu (<code>NoSuchMethodException: WorkDatabase_Impl.&lt;init&gt;</code>). Küçültme kapatıldı, koruma kuralları eklendi; 0.9.1 aynı Redmi 9'da açıldı, veriler korundu</td><td>Kılavuzdaki "Release açılınca çöküyor → R8 kurallarını kontrol edin" hatasının aynısı. Ders: her yayından önce imzalı sürüm gerçek telefonda açılacak</td></tr>
-<tr><td>60</td><td>5</td><td>Test</td><td>Hafta 5 için 8+ senaryolu test planı ve önem sırasına göre hata listesi</td><td>13 senaryo, 8 hata</td><td>Her senaryonun nerede denendiği (Redmi 9, iki telefon, web önizleme, otomatik test) ayrı sütunda yazıldı; telefonda henüz denenmeyen 3 senaryo "denendi" diye gösterilmedi, gelecek haftaya bırakıldı</td><td>Gerçek sonuç yalnızca gerçekten denenen senaryo için yazılabilir</td></tr>
-<tr><td>61</td><td>5</td><td>Pazarlama</td><td>Mağaza metnini ve ASO için 10 anahtar kelimeyi incele</td><td>Anahtar kelime listesi ve yer önerisi</td><td>Mağaza metni 0.7.0 için yazılmıştı; harita, bildirim ve fotoğraftan öneri henüz metinde yok. Metne "yapay zekâ" gibi abartılı bir ifade eklenmedi: eşleştirme kural tabanlı, fotoğraf tanıma yalnızca öneri. Metin güncellemesi 6. haftada son sürümle birlikte yapılacak</td><td>Mağaza sayfası uygulamada olmayan bir şeyi vaat etmemeli, olanı da eksik anlatmamalı</td></tr>
-<tr><td>62</td><td>5</td><td>Pazarlama</td><td>Personalara göre 4 haftalık tanıtım planı ve gelir modeli</td><td>Takvim taslağı</td><td>Ücretli kanallar (reklam) plana alınmadı; testçi grupları, güvenlik masalarına QR afiş ve öğrenci kulüpleri seçildi. Ölçüm Play Console'daki gerçek sayılara bağlandı (17 cihaz edinme, 16 ziyaretçi, %87,5 dönüşüm)</td><td>Plan ücretsiz ve tek kişiyle uygulanabilir olmalı; Murat Bey personası için güvenlik masası en doğal kanal</td></tr>
-<tr><td>63</td><td>5</td><td>Rapor</td><td>Hafta 5 raporunu kılavuzun "Rapor 5" listesine göre hazırla</td><td><code>raporlar/kaynak/hafta5.html</code>, PDF</td><td>Play Console'dan mağaza sayfası, uygulama içeriği ve kapalı test ekranları alındı; gerçek telefon ekranı eklendi</td><td>Her madde kanıtla gösterilmeli</td></tr>
-</table>
 </body></html>
