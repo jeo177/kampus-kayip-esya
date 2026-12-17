@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><title>Haftalık Rapor – Hafta 5</title><link rel="stylesheet" href="stil.css">
+<style>
+@page{margin:15mm}
+body{font-size:10.5pt;line-height:1.45}
+h1{font-size:19pt;margin-bottom:4px}
+.meta{font-size:10pt;line-height:1.6}
+h2{font-size:12.5pt;margin:12px 0 5px;padding-bottom:3px;border-bottom:1px solid #E2E8F0}
+h3{font-size:11.5pt;margin:10px 0 4px;color:#1E3A8A}
+p{margin:4px 0 8px}
+ul{margin:4px 0 8px;padding-left:20px} li{margin:3px 0}
+table{font-size:9.6pt;margin:6px 0 10px} th,td{padding:3px 7px}
+code{font-size:9.4pt}
+pre{font-size:8.4pt;line-height:1.35;padding:6px 8px;white-space:pre-wrap;margin:2px 0}
+.shots{display:flex;gap:14px;margin:10px 0;align-items:flex-start}
+.shots figure{margin:0;flex:1;text-align:center}
+.shots img{max-height:230px}
+.cerceve{border:8px solid #0b0f19;border-radius:26px}
+.ekran{border:1px solid #CBD5E1;border-radius:6px;width:100%}
+figcaption{font-size:9pt;color:#4B5563;margin-top:5px;line-height:1.35}
+.kanit td:first-child{width:28px;text-align:center;font-size:12pt}
+.akis{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.akis span{background:#EEF2F9;border:1px solid #CBD5E1;border-radius:8px;padding:4px 9px;font-size:9.8pt}
+.akis b{color:#94A3B8}
+.not{background:#F8FAFC;border-left:4px solid #1E3A8A;padding:8px 12px;margin:8px 0}
+.sonuc-ok{color:#15803D;font-weight:700}
+h2,h3{break-after:avoid}
+.kanit td{padding:3px 7px}
+.ai{font-size:9pt}
+.ai td,.ai th{padding:4px 6px}
+.hata td{font-size:9pt}
+figure,tr{break-inside:avoid}
+.tek{margin:8px 0;text-align:center}
+.tek img{max-height:250px}
+</style></head>
+
+<style>
+.shots img{max-height:210px}
+.tp td:nth-child(1){width:22px;text-align:center}
+.tp td,.tp th{font-size:8.9pt;padding:3px 5px}
+.ok{color:#15803D;font-weight:700}
+.no{color:#B91C1C;font-weight:700}
+.bek{color:#B45309;font-weight:700}
+.kw td,.kw th{font-size:9pt}
+</style></head>
+<body>
+<h1>Haftalık Rapor – Hafta 5</h1>
+<div class="meta"><b>Öğrenci:</b> Jihat Oruç &nbsp; <b>No:</b> 231903020 &nbsp; <b>Proje:</b> EşleBul – kampüs kayıp eşya eşleştirme (Muş Alparslan Üniversitesi)<br>
+<b>Tarih:</b> 17.12.2026 &nbsp; <b>Depo:</b> <a href="https://github.com/jeo177/kampus-kayip-esya">github.com/jeo177/kampus-kayip-esya</a> &nbsp; <b>Güncel sürüm:</b> 0.9.1 (versionCode 11)</div>
+
+<h2>1. Bu hafta hedefim neydi?</h2>
+<p>Uygulamanın gerçek Android cihazda sağlam çalıştığını bir test planıyla göstermek, bulunan hataları düzeltmek ve Google Play'de görünen mağaza sayfasını, gizlilik politikasını, ASO'yu ve tanıtım planını hazırlamak. Testçi geri bildirimlerini uygulamaya yansıtmak.</p>
+
+<h2>2. Ne tamamladım?</h2>
+<ul>
+<li><b>Test:</b> 13 senaryoluk test planı; senaryolar Xiaomi Redmi 9 (Android 11), iki telefonla gerçek sunucu, web önizleme ve <b>74 otomatik test</b> ile denendi.</li>
+<li><b>Hatalar:</b> 8 hata önem sırasına göre listelendi, <b>6'sı düzeltildi</b>. En kritiği: Play'den gelen 0.9.0 açılışta kapanıyordu, 0.9.1 ile giderildi.</li>
+<li><b>Testçi geri bildirimiyle gelen özellikler:</b> kampüs haritası, eşleşme ve mesaj bildirimleri (anlık), kampüs kodu ile giriş kapısı, fotoğraftan eşya önerisi, kimlik/kart fotoğrafı uyarısı.</li>
+<li><b>Mağaza:</b> Mağaza sayfası canlı, 11 Play beyanı tamamlandı, kapalı testte 0.9.1 onaylandı (17 Ara 10:03).</li>
+</ul>
+
+<h3>Bu haftanın commit'leri (11)</h3>
+<table>
+<tr><th>Commit</th><th>İçerik</th></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/2fd097b"><code>2fd097b</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/9a31714"><code>9a31714</code></a></td><td>Kullanım kuralları resmî dille (ilk testçi geri bildirimi); sürüm 0.7.1</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/09b1c13"><code>09b1c13</code></a></td><td>Kampüs haritası (çevrimdışı) ve yerel bildirimler</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/a3a6e85"><code>a3a6e85</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2a0a6ca"><code>2a0a6ca</code></a></td><td>Eşleştirme hataları: ek almış kelimeler, yalnızca rengi aynı farklı eşyalar</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/4f134eb"><code>4f134eb</code></a></td><td>Kimlik ve kart ilanlarında fotoğraf gizliliği uyarısı</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/8ccad11"><code>8ccad11</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/a7a8d6a"><code>a7a8d6a</code></a>, <a href="https://github.com/jeo177/kampus-kayip-esya/commit/139306e"><code>139306e</code></a></td><td>Kampüs kodu giriş kapısı, anlık bildirim; sürüm 0.8.0; kurulum belgesi</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/10957a7"><code>10957a7</code></a></td><td>Fotoğraftan eşya önerisi (telefonda görüntü tanıma), sürüm 0.9.0</td></tr>
+<tr><td><a href="https://github.com/jeo177/kampus-kayip-esya/commit/1c783b1"><code>1c783b1</code></a></td><td>Açılışta çökme düzeltmesi (R8 küçültmesi kapatıldı), sürüm 0.9.1</td></tr>
+</table>
+
+<h2>3. Test planı</h2>
+<p class="small"><b>Nerede:</b> R9 = Xiaomi Redmi 9, Android 11 (gerçek cihaz, Play'den kurulu sürüm) · 2T = iki telefon + gerçek sunucu · Web = Expo web önizleme + sahte sunucu · OT = otomatik test (<code>npm test</code>, 74/74 geçiyor)</p>
+<table class="tp">
+<tr><th>#</th><th>Senaryo</th><th>Beklenen sonuç</th><th>Gerçek sonuç</th><th>Nerede</th></tr>
+<tr><td>1</td><td>Play'den güncelleyip uygulamayı açmak</td><td>Uygulama açılır, veriler korunur</td><td><span class="no">0.9.0: beyaz ekran, kapandı.</span> Düzeltme sonrası <span class="ok">0.9.1 açıldı</span>, ilanlar yerinde (Hata 1)</td><td>R9</td></tr>
+<tr><td>2</td><td>Giriş: yanlış kampüs kodu, sonra doğru kod</td><td>Yanlış kodda uyarı; 8 yanlış denemeden sonra 1 saat bekleme; doğru kod kabul</td><td><span class="ok">Beklendiği gibi.</span> "Kod yanlış..." mesajı; harf boyutu ve boşluk fark etmiyor</td><td>Web, OT</td></tr>
+<tr><td>3</td><td>Boş veri: ilk açılış, hiç ilan yok</td><td>Boş liste yerine yönlendirici açıklama</td><td><span class="ok">Beklendiği gibi</span></td><td>Web</td></tr>
+<tr><td>4</td><td>Ağ yok: ilan vermek</td><td>İlan telefona kaydedilir, internet gelince gönderilir</td><td><span class="ok">Beklendiği gibi</span>; "İlan telefona kaydedildi" mesajı</td><td>Web, OT</td></tr>
+<tr><td>5</td><td>Sunucu cevap vermiyor</td><td>Çökmez, Türkçe ve anlaşılır uyarı, ilan kaybolmaz</td><td><span class="ok">Beklendiği gibi</span>; "Şimdi dene" ile gönderildi</td><td>Web, OT</td></tr>
+<tr><td>6</td><td>İzin reddi: kamera izni verilmez</td><td>Çökmez, galeriye yönlendirir</td><td><span class="ok">Beklendiği gibi</span>; "Kamera izni verilmedi. Fotoğrafı galeriden seçebilirsin."</td><td>Web</td></tr>
+<tr><td>7</td><td>Uzun liste: 8 örnek ilan + kendi ilanlar</td><td>Liste akıcı kayar, sekmeler doğru sayar</td><td><span class="ok">Beklendiği gibi</span> (FlatList)</td><td>R9, Web</td></tr>
+<tr><td>8</td><td>İki telefon: "Mouse" kayıp, "Fare buldum"</td><td>Eşleşme önerilir, iki yönlü mesaj çalışır</td><td><span class="ok">%82 ile eşleşti</span>, mesajlaşma çalıştı</td><td>2T</td></tr>
+<tr><td>9</td><td>Aynı telefondan "Kaybettim: klavye" ve "Buldum: klavye"</td><td>Kişi kendi ilanıyla eşleşmez</td><td><span class="ok">Eşleşmedi (bilinçli).</span> Kullanıcı nedenini anlamadı (Hata 7)</td><td>R9</td></tr>
+<tr><td>10</td><td>"Siyah kulaklık" ile "siyah mouse"</td><td>Yalnızca renk ortak, önerilmez</td><td>Önce %70 önerildi; <span class="ok">düzeltme sonrası önerilmiyor</span> (Hata 4)</td><td>OT</td></tr>
+<tr><td>11</td><td>Ekran döndürme</td><td>Uygulama dikey kalır, form verisi kaybolmaz</td><td><span class="bek">Dikey kilit ayarlı (<code>orientation: portrait</code>); telefonda henüz denenmedi</span></td><td>—</td></tr>
+<tr><td>12</td><td>Fotoğraftan eşya önerisi</td><td>Tanınan eşya ve renk önerilir, tanınmayanda öneri uydurulmaz</td><td><span class="bek">Mantık 10 testle doğrulandı; telefonda henüz denenmedi</span></td><td>OT</td></tr>
+<tr><td>13</td><td>Uygulama kapalıyken yeni mesaj</td><td>Telefona içeriksiz bildirim gelir</td><td><span class="bek">Sunucu tarafı kuruldu; iki telefonla henüz denenmedi</span></td><td>—</td></tr>
+</table>
+
+<h2>4. Hata listesi (önem sırasıyla)</h2>
+<table>
+<tr><th>#</th><th>Önem</th><th>Hata</th><th>Durum</th></tr>
+<tr><td>1</td><td><b>Kritik</b></td><td>Play'den gelen 0.9.0 açılışta kapanıyor. Yayın derlemesindeki kod küçültme (R8), WorkManager'ın veritabanı sınıfının kurucusunu siliyordu: <code>NoSuchMethodException: WorkDatabase_Impl.&lt;init&gt;</code></td><td class="ok">Düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/1c783b1"><code>1c783b1</code></a></td></tr>
+<tr><td>2</td><td><b>Yüksek</b></td><td>Ek almış kelimeler eşleşmiyor: "ceketimi kaybettim" ile "ceket bulundu" hiç önerilmiyordu</td><td class="ok">Düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/a3a6e85"><code>a3a6e85</code></a></td></tr>
+<tr><td>3</td><td><b>Yüksek</b></td><td>Öğrenci kartı fotoğrafı herkese açık, ama formda bu söylenmiyordu</td><td class="ok">Düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/4f134eb"><code>4f134eb</code></a></td></tr>
+<tr><td>4</td><td>Orta</td><td>Yalnızca rengi aynı farklı eşyalar öneriliyordu ("siyah kulaklık" ~ "siyah mouse" %70)</td><td class="ok">Düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2a0a6ca"><code>2a0a6ca</code></a></td></tr>
+<tr><td>5</td><td>Orta</td><td>Bildirim ilk çalışmada eski bütün eşleşmeler için bildirim gönderiyordu</td><td class="ok">Düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/09b1c13"><code>09b1c13</code></a></td></tr>
+<tr><td>6</td><td>Düşük</td><td>Kullanım kuralları samimi dille yazılmıştı (testçi geri bildirimi)</td><td class="ok">Düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2fd097b"><code>2fd097b</code></a></td></tr>
+<tr><td>7</td><td>Düşük</td><td>Aynı telefondan verilen iki ilanın neden eşleşmediği ekranda açıklanmıyor</td><td class="bek">Açık, 6. hafta</td></tr>
+<tr><td>8</td><td>Düşük</td><td>Hazır görüntü modeli cüzdan, kulaklık, anahtar gibi bazı eşyaları tanımıyor</td><td class="bek">Bilinen sınır, README'de yazılı</td></tr>
+</table>
+<div class="two">
+<div><p><b>Hata 1 düzeltmesi</b> (<code>app.json</code>):</p>
+<pre>["expo-build-properties", { "android": {
+  "enableMinifyInReleaseBuilds": false,
+  "enableShrinkResourcesInReleaseBuilds": false,
+  "extraProguardRules": "-keep class androidx.work
+    .impl.WorkDatabase_Impl { &lt;init&gt;(...); }" } }]</pre>
+<p class="small">Çökme kaydı telefondan <code>adb logcat</code> ile alındı. Düzeltilen 0.9.1 Play'den aynı telefona kuruldu ve açıldı; ilanlar ve ayarlar korundu.</p></div>
+<div style="flex:0 0 120px"><img class="cerceve" src="../../docs/gorseller/h5/redmi9-0.9.1.png" style="max-height:220px"><p class="small" style="text-align:center">Redmi 9, 0.9.1 açık</p></div>
+</div>
+
+<h2>5. Mağaza sayfası</h2>
+<table>
+<tr><th style="width:22%">Alan</th><th>İçerik</th></tr>
+<tr><td>Uygulama adı (26/30)</td><td>EşleBul: Kampüs Kayıp Eşya</td></tr>
+<tr><td>Kısa açıklama (76/80)</td><td>Kampüste kaybettiğin eşyayı, onu bulan kişinin ilanıyla otomatik eşleştirir.</td></tr>
+<tr><td>Tam açıklama (1358/4000)</td><td>Nasıl çalışır (3 adım), öne çıkanlar (otomatik eşleşme, açık gerekçe, numara paylaşmadan mesajlaşma, internetsiz kayıt, şikâyet ve engelleme, veri silme), bilmen gerekenler (fotoğraflar herkese açık, resmî uygulama değil). Tamamı: <code>magaza/play-metinleri.md</code></td></tr>
+<tr><td>Görseller</td><td>512×512 simge, 1024×500 öne çıkan grafik, 6 telefon ekran görüntüsü (1080×1920)</td></tr>
+</table>
+<div class="shots">
+<figure><img class="ekran" src="../../docs/gorseller/h5/magaza-metinleri.jpg"><figcaption>Play Console: ad ve açıklamalar</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/h5/magaza-gorselleri.jpg"><figcaption>Simge ve öne çıkan grafik</figcaption></figure>
+</div>
+<div class="shots">
+<figure><img src="../../magaza/ekranlar/1-ana-sayfa.png"><figcaption>1 Ana sayfa</figcaption></figure>
+<figure><img src="../../magaza/ekranlar/2-eslesme-detayi.png"><figcaption>2 Eşleşme detayı</figcaption></figure>
+<figure><img src="../../magaza/ekranlar/3-sohbet.png"><figcaption>3 Sohbet</figcaption></figure>
+<figure><img src="../../magaza/ekranlar/4-yeni-ilan.png"><figcaption>4 Yeni ilan</figcaption></figure>
+<figure><img src="../../magaza/ekranlar/5-ilanlarim.png"><figcaption>5 İlanlarım</figcaption></figure>
+<figure><img src="../../magaza/ekranlar/6-sikayet-engelle.png"><figcaption>6 Şikâyet / engelle</figcaption></figure>
+</div>
+<div class="shots">
+<figure><img class="ekran" src="../../docs/gorseller/h5/magaza-canli.jpg"><figcaption>Mağaza girişi canlı: 16 ziyaretçi, %87,5 dönüşüm</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/h5/uygulama-icerigi.jpg"><figcaption>11 beyan tamamlandı (veri güvenliği, içerik derecelendirmesi dahil)</figcaption></figure>
+<figure><img class="ekran" src="../../docs/gorseller/h5/kapali-test-0.9.1.jpg"><figcaption>Kapalı test: 11 (0.9.1) kullanıma sunuldu</figcaption></figure>
+</div>
+
+<h2>6. Gizlilik politikası</h2>
+<p><a href="https://github.com/jeo177/kampus-kayip-esya/blob/main/docs/gizlilik-politikasi.md">github.com/jeo177/kampus-kayip-esya/blob/main/docs/gizlilik-politikasi.md</a> (Play Console'a girildi). Toplanan: rastgele kullanıcı kimliği, ilanlar, fotoğraflar, mesajlar, bildirim jetonu; Supabase'de (AB, İrlanda) tutuluyor. Toplanmayan: ad, e-posta, telefon, konum, reklam kimliği. Veri güvenliği formu bu bilgilerle 16 Aralık'ta güncellendi; içerik derecelendirmesi dolduruldu.</p>
+
+<h2>7. ASO: 10 anahtar kelime</h2>
+<table class="kw">
+<tr><th>Anahtar kelime</th><th>Nerede</th><th>Gerekçe</th></tr>
+<tr><td>kayıp eşya</td><td>Başlık, tam açıklama</td><td>Ayşe personasının ilk arayacağı ifade</td></tr>
+<tr><td>kampüs</td><td>Başlık, kısa açıklama</td><td>Genel "kayıp eşya" uygulamalarından ayırır</td></tr>
+<tr><td>kaybettim / buldum</td><td>Kısa ve tam açıklama</td><td>Hem kaybeden hem bulan (Mehmet) aramasını yakalar</td></tr>
+<tr><td>eşya bulma</td><td>Tam açıklama</td><td>"Kayıp eşya bulma" uzun aramasına uyar</td></tr>
+<tr><td>Muş Alparslan Üniversitesi</td><td>Tam açıklama (ilk paragraf)</td><td>Hedef kitlenin okul adıyla araması</td></tr>
+<tr><td>yerleşke</td><td>Tam açıklama</td><td>Kampüsün Türkçe karşılığı</td></tr>
+<tr><td>öğrenci</td><td>Tam açıklama</td><td>Hedef kullanıcı grubu</td></tr>
+<tr><td>kulaklık / cüzdan</td><td>Tam açıklama (ilk cümle)</td><td>Kampüste en sık kaybolan eşyalar</td></tr>
+<tr><td>öğrenci kartı</td><td>Tam açıklama (6. haftada eklenecek)</td><td>Sık kaybolan, kartı bulan kişinin araması</td></tr>
+<tr><td>eşleştirme</td><td>Kısa açıklama</td><td>Uygulamanın farkı: ilanları elle taramak yerine eşleştirir</td></tr>
+</table>
+
+<h2>8. 4 haftalık tanıtım planı</h2>
+<table>
+<tr><th>Hafta</th><th>Persona</th><th>Kanal ve içerik</th><th>Ölçüm kriteri</th></tr>
+<tr><td>1 (18–24 Ara)</td><td>Ayşe, Mehmet</td><td>Sınıf ve bölüm WhatsApp grupları: test bağlantısı ve 15 sn'lik "Mouse = Fare eşleşti" ekran kaydı</td><td>Testçi sayısı 24 → 35; en az 5 yeni geri bildirim</td></tr>
+<tr><td>2 (25–31 Ara)</td><td>Murat Bey</td><td>Kütüphane ve yemekhane güvenlik masalarına QR kodlu afiş: "Buldun mu? 30 saniyede bildir"</td><td>Güvenlik masalarından gelen "Buldum" ilanı sayısı</td></tr>
+<tr><td>3 (1–7 Oca)</td><td>Ayşe</td><td>Öğrenci kulüpleri ve Instagram hikâyeleri: gerçek bir teslim hikâyesi (izinle)</td><td>Mağaza ziyaretçisi ve dönüşüm oranı (şu an 16 ziyaretçi, %87,5)</td></tr>
+<tr><td>4 (8–14 Oca)</td><td>Hepsi</td><td>Sınav dönemi, kütüphane yoğun: kütüphane girişinde afiş, "eşyan teslim edildi" sayacı</td><td>Cihaz edinme (şu an 17), teslim edilen eşya sayısı</td></tr>
+</table>
+<p><b>Gelir modeli: ücretsiz ve reklamsız.</b> Kullanıcı kitlesi tek bir kampüs; reklam geliri anlamlı olmaz. Reklam kütüphanesi reklam kimliği topladığı için "kişisel veri toplamayan" yapıyı ve veri güvenliği formunu bozar. Sunucu Supabase ücretsiz katmanında, maliyeti şu an sıfır. Büyürse öğrenci dekanlığı ya da kulüp sponsorluğu düşünülebilir.</p>
+
+<h2>9. Testçi geri bildirimleri ve yaptığım değişiklik</h2>
+<table>
+<tr><th>#</th><th>Kimden</th><th>Geri bildirim</th><th>Yaptığım değişiklik</th></tr>
+<tr><td>1</td><td>Kapalı test testçisi (WhatsApp)</td><td>Kullanım kuralları ekranı çok samimi, resmî bir dille yazılmalı</td><td>Ekran resmî dille yeniden yazıldı <a href="https://github.com/jeo177/kampus-kayip-esya/commit/2fd097b"><code>2fd097b</code></a></td></tr>
+<tr><td>2</td><td>Kapalı test testçisi (arkadaş)</td><td>Eşleşmeyi uygulamayı açmadan öğrenmek için bildirim; bina adı yerine kampüs haritası</td><td>İkisi de eklendi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/09b1c13"><code>09b1c13</code></a>; bildirim anlık hâle getirildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/8ccad11"><code>8ccad11</code></a></td></tr>
+<tr><td>3</td><td>Testçi olarak kendi telefonum (Play'den güncelleme)</td><td>Güncellemeden sonra uygulama açılmıyor</td><td>Sebep bulundu ve 0.9.1 ile düzeltildi <a href="https://github.com/jeo177/kampus-kayip-esya/commit/1c783b1"><code>1c783b1</code></a></td></tr>
+<tr><td>4</td><td>Sunum öncesi deneme</td><td>Aynı telefondan iki ilan verince eşleşme neden yok?</td><td>Bilinçli davranış; ekranda açıklanacak (Hata 7)</td></tr>
+</table>
+
+<h2>10. Zorunlu kanıtlar</h2>
+<table class="kanit">
+<tr><td class="chk">☑</td><td><b>Test planı tablosu:</b> 13 senaryo, beklenen ve gerçek sonuç, gerçek cihaz Redmi 9 (bölüm 3).</td></tr>
+<tr><td class="chk">☑</td><td><b>Düzeltilen 3 hata ve commit bağlantıları:</b> 6 hata düzeltildi (bölüm 4).</td></tr>
+<tr><td class="chk">☑</td><td><b>Mağaza metinleri ve görselleri, Play Console ekran görüntüsü:</b> bölüm 5.</td></tr>
+<tr><td class="chk">☑</td><td><b>Gizlilik politikası bağlantısı:</b> bölüm 6.</td></tr>
+<tr><td class="chk">☑</td><td><b>ASO, 10 anahtar kelime ve gerekçe:</b> bölüm 7.</td></tr>
+<tr><td class="chk">☑</td><td><b>4 haftalık tanıtım planı ve ölçüm kriteri:</b> bölüm 8.</td></tr>
+<tr><td class="chk">☑</td><td><b>3 testçi geri bildirimi ve değişiklik:</b> bölüm 9.</td></tr>
+<tr><td class="chk">☑</td><td><b>AI günlüğü:</b> bu hafta 13 yeni satır (51–63), pazarlama satırları dahil; 6 örnek bölüm 11'de.</td></tr>
+</table>
+
+<h2>11. AI'dan ne istedim, ne aldım, ben ne yaptım? (bu hafta eklenen satır: 13)</h2>
+<table class="ai">
+<tr><th>#</th><th>Aşama</th><th>AI'a verilen görev</th><th>AI çıktısı</th><th>Benim yaptığım</th><th>Neden?</th></tr>
+<tr><td>51</td><td>Harita</td><td>Eşleşen ilanların binasını haritada göster</td><td>Harita servisi planı</td><td>Servis yerine OpenStreetMap verisi SVG olarak gömüldü</td><td>Kısıt: internetsiz çalışmalı</td></tr>
+<tr><td>53</td><td>Eşleştirme</td><td>Eş anlamlı listesini genişlet</td><td>74 yeni kelime</td><td>Embedding'i ücretli ve zor olduğu için reddettim. <b>AI hatası:</b> ek almış kelimeler bağlanmıyordu</td><td>71 örnek çiftte doğru 28 → 71</td></tr>
+<tr><td>56</td><td>Güvenlik</td><td>Herkes girmesin</td><td>Okul e-postası önerisi</td><td>Kampüs kodu seçildi; zorunlu adım ikiye bölündü</td><td>Eski sürümdeki testçiler bozulmasın</td></tr>
+<tr><td>58</td><td>Görüntü tanıma</td><td>Fotoğraftan eşyayı tanı</td><td>"1-2 gün" tahmini</td><td>Abartılı bulduğumu söyledim; kodlama birkaç saat sürdü. Yanlış kütüphane değiştirildi</td><td>AI tahmini derleme kuyruğunu iş sanmıştı</td></tr>
+<tr><td>59</td><td>Gerçek cihaz</td><td>0.9.0 açılmıyor, düzelt</td><td>Çökme kaydı, R8 ayarı</td><td><b>AI hatası:</b> sürüm telefonda denenmeden yayınlandı; R8 kapatıldı</td><td>Her yayından önce telefonda açılacak</td></tr>
+<tr><td>62</td><td>Pazarlama</td><td>Tanıtım planı ve gelir modeli</td><td>Takvim taslağı</td><td>Ücretli kanallar çıkarıldı; ölçüm gerçek Play sayılarına bağlandı</td><td>Ücretsiz ve uygulanabilir olmalı</td></tr>
+</table>
+
+<h2>12. AI'ın yanlış ya da zayıf çıktısı ve düzeltmem</h2>
+<p><b>Denenmeden yayınlanan sürüm:</b> AI, 0.8.0 ve 0.9.0'ı otomatik testler geçtiği için gerçek telefonda açmadan Play'e yükledi. Otomatik testler JavaScript mantığını ölçüyor, imzalı yayın derlemesini ölçmüyor. Yayın derlemesindeki kod küçültme (R8), yeni eklenen arka plan görevinin kullandığı bir sınıfı silmişti ve uygulama açılışta kapanıyordu. Telefonu USB ile bağlayıp çökme kaydını okudum, küçültmeyi kapatıp koruma kuralı ekledim ve 0.9.1'i yayınladım. Bundan sonra her sürüm, yüklenmeden önce imzalı APK olarak gerçek telefonda açılacak.</p>
+
+<h2>13. Engel ve çözümüm / çözemediğim nokta</h2>
+<p>Çökme sunum sabahı fark edildi. Dahili test kanalı inceleme beklemediği için düzeltme önce oraya, sonra kapalı teste gönderildi; Google 25 dakikada onayladı. <b>Çözemediğim:</b> fotoğraf tanıma, anlık bildirim ve ekran döndürme henüz gerçek telefonda denenmedi.</p>
+
+<h2>14. Gelecek hafta planım</h2>
+<ul>
+<li>Kod donması; senaryo 11–13'ü telefonda denemek, Hata 7'yi düzeltmek</li>
+<li>Mağaza metnini son sürüme göre güncellemek, son imzalı sürümü yüklemek</li>
+<li>Kapalı test 23 Aralık'ta 14 günü tamamlayınca üretim erişimi başvurusu</li>
+</ul>
+
+<h2>15. Hocadan beklentim ve mağaza adımı</h2>
+<p><b>Hocadan beklentim:</b> Kod donmasından sonra mağaza metnindeki güncelleme "yeni özellik" sayılır mı?<br><b>Mağaza:</b> Mağaza sayfası canlı, gizlilik politikası ve 11 beyan tamam, kapalı testte 0.9.1 yayında; ASO ve tanıtım planı hazır.</p>
+</body></html>
