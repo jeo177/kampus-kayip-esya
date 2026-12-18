@@ -22,6 +22,15 @@
         "EXPO_PUBLIC_SUPABASE_URL": "https://bbjxdexlddseshstvaet.supabase.co",
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_33cIuf5qLmg6FFaD__q2CQ_GwudJ-LN"
       }
+    },
+    "deneme": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "DENEME_SURUMU": "1"
+      }
     }
   },
   "submit": {

@@ -1,9 +1,10 @@
 // Fotoğraftan eşya önerisi: saf mantık (telefon API'si yok, Node'da test edilir: tests/goruntu.test.mjs).
+import { GENIS_ESYALAR } from './genisEsyalar.js';
 // Tanıma telefonda, internetsiz yapılır (Google ML Kit varsayılan modeli, src/goruntu/tani.js); fotoğraf telefondan çıkmaz.
 //
 // Varsayılan model genel amaçlıdır (~450 etiket). Telefon, bilgisayar, çanta, gözlük, ayakkabı, şemsiye ve giysileri
-// tanır; cüzdan, kulaklık, anahtar, kitap ve şişe listede YOK. Kulaklık, cüzdan ve anahtar için aşağıdaki özel model
-// (assets/model/esya.tflite) kullanılır; o da tanımazsa formda "tanıyamadı" uyarısı çıkar, kullanıcı kendisi yazar.
+// tanır; cüzdan, kulaklık, anahtar, kitap ve şişe listede YOK. Cüzdan ve 100'den fazla eşya için aşağıdaki geniş
+// model de kullanılır; ikisi de tanımazsa formda "tanıyamadı" uyarısı çıkar, kullanıcı kendisi yazar.
 // Etiket listesi: developers.google.com/ml-kit/vision/image-labeling/label-map
 
 // Eşya adı eş anlamlı listesindeki (benzerlik.js) bir kelimeyle yazılır ki eşleştirme motoru anlasın.
@@ -48,25 +49,16 @@ const INDEKS = {
 export const TANINAN_ESYALAR = ESYALAR;
 export const EN_AZ_GUVEN = 0.6;
 
-// ── Özel model (assets/model/esya.tflite) ──
-// Hazır modelin tanımadığı, kampüste en sık kaybolan eşyalar için Teachable Machine ile eğitilen küçük model.
-// Sıra, modelle gelen labels.txt ile AYNI olmalı (sınıf numarası -> ad). "diger" sınıfı bilerek öneri üretmez:
-// model emin değilse ya da başka bir eşya görürse yanlış öneri yapılmasın diye vardır.
-export const OZEL_SINIFLAR = ['kulaklik', 'cuzdan', 'anahtar', 'diger'];
-const OZEL_ESYALAR = {
-  kulaklik: { ad: 'kulaklık', kategori: 'Elektronik' },
-  cuzdan: { ad: 'cüzdan', kategori: 'Cüzdan / Para' },
-  anahtar: { ad: 'anahtar', kategori: 'Anahtar' },
-};
-// Küçük model yanılabilir: hazır modelden daha yüksek güven istenir.
-export const OZEL_EN_AZ_GUVEN = 0.8;
+// ── Geniş model (assets/model/esya.tflite, bkz. genisEsyalar.js) ──
+// 1000 sınıflı hazır model; olasılıklar sınıflar arasında paylaşıldığı için güven eşiği daha düşüktür.
+export const GENIS_EN_AZ_GUVEN = 0.45;
 
-// Özel modelin [{ confidence, index }] çıktısı -> en güvenilir eşya ya da null.
-export function ozelEsyaBul(etiketler) {
+// Geniş modelin [{ confidence, index }] çıktısı -> en güvenilir taşınabilir eşya ya da null.
+export function genisEsyaBul(etiketler) {
   let en = null;
   for (const e of etiketler ?? []) {
-    if (!(e?.confidence >= OZEL_EN_AZ_GUVEN)) continue;
-    const esya = OZEL_ESYALAR[OZEL_SINIFLAR[e.index]];
+    if (!(e?.confidence >= GENIS_EN_AZ_GUVEN)) continue;
+    const esya = GENIS_ESYALAR[e.index];
     if (esya && (!en || e.confidence > en.guven)) en = { ...esya, guven: e.confidence };
   }
   return en;
@@ -139,9 +131,9 @@ export function baskinRenk(rgba, genislik, yukseklik) {
 }
 
 // Etiketler ve renkten forma yazılacak öneri. Eşya tanınmadıysa null (öneri uydurulmaz).
-// ozel: özel modelin çıktısı (varsa). İki model de eşya bulursa güveni yüksek olan seçilir.
-export function oneriOlustur({ etiketler, renk, ozel }) {
-  const adaylar = [esyaBul(etiketler), ozelEsyaBul(ozel)].filter(Boolean);
+// genis: geniş modelin çıktısı (varsa). İki model de eşya bulursa güveni yüksek olan seçilir.
+export function oneriOlustur({ etiketler, renk, genis }) {
+  const adaylar = [esyaBul(etiketler), genisEsyaBul(genis)].filter(Boolean);
   const esya = adaylar.sort((a, b) => b.guven - a.guven)[0] ?? null;
   if (!esya) return null;
   const renkAdi_ = renk && renk.oran >= 0.4 ? renk.ad : null;

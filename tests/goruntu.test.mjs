@@ -1,7 +1,8 @@
 // Çalıştırma: npm test
 import { test } from 'node:test';
+import { GENIS_ESYALAR } from '../src/goruntu/genisEsyalar.js';
 import assert from 'node:assert/strict';
-import { baskinRenk, esyaBul, oneriOlustur, OZEL_SINIFLAR, renkAdi, TANINAN_ESYALAR } from '../src/goruntu/etiketler.js';
+import { baskinRenk, esyaBul, oneriOlustur, renkAdi, TANINAN_ESYALAR } from '../src/goruntu/etiketler.js';
 import { ilanSkoru, ESIK, kelimeler, SIFAT } from '../src/eslestirme/benzerlik.js';
 import { KATEGORILER } from '../src/data/sabitler.js';
 
@@ -84,21 +85,29 @@ test('öneri, eşleştirmede kullanılacak kısa etiketi de verir', () => {
   assert.equal(renksiz.etiket, 'telefon');
 });
 
-test('özel model: kulaklık, cüzdan ve anahtar tanınır; "diğer" ve düşük güven öneri üretmez', () => {
-  const k = OZEL_SINIFLAR.indexOf('kulaklik');
-  const c = OZEL_SINIFLAR.indexOf('cuzdan');
-  const d = OZEL_SINIFLAR.indexOf('diger');
-  const o = oneriOlustur({ etiketler: [], renk: { ad: 'siyah', oran: 0.8 }, ozel: [{ text: '', confidence: 0.93, index: k }] });
-  assert.equal(o.aciklama, 'Siyah kulaklık');
-  assert.equal(o.kategori, 'Elektronik');
-  assert.equal(oneriOlustur({ etiketler: [], renk: null, ozel: [{ confidence: 0.9, index: c }] }).kategori, 'Cüzdan / Para');
-  assert.equal(oneriOlustur({ etiketler: [], renk: null, ozel: [{ confidence: 0.99, index: d }] }), null);
-  assert.equal(oneriOlustur({ etiketler: [], renk: null, ozel: [{ confidence: 0.7, index: k }] }), null);
+test('geniş model: cüzdan, sırt çantası, matara gibi eşyalar tanınır; listede olmayan ve düşük güven öneri üretmez', () => {
+  const sira = (ad) => Number(Object.entries(GENIS_ESYALAR).find(([, v]) => v.ad === ad)[0]);
+  const o = oneriOlustur({ etiketler: [], renk: { ad: 'kahverengi', oran: 0.8 }, genis: [{ text: '', confidence: 0.81, index: sira('cüzdan') }] });
+  assert.equal(o.aciklama, 'Kahverengi cüzdan');
+  assert.equal(o.kategori, 'Cüzdan / Para');
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, genis: [{ confidence: 0.6, index: sira('sırt çantası') }] }).kategori, 'Çanta');
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, genis: [{ confidence: 0.99, index: 1 }] }), null); // hayvan sınıfı
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, genis: [{ confidence: 0.3, index: sira('cüzdan') }] }), null);
 });
 
-test('iki model de eşya bulursa güveni yüksek olan seçilir; özel model yoksa eskisi gibi çalışır', () => {
-  const k = OZEL_SINIFLAR.indexOf('kulaklik');
-  const o = oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.7, index: 257 }], renk: null, ozel: [{ confidence: 0.95, index: k }] });
-  assert.equal(o.esya, 'kulaklık');
+test('geniş model listesi: 100+ eşya, her biri geçerli kategoride, kategori adları uygulamadakiyle aynı', () => {
+  const kategoriler = ['Elektronik', 'Kimlik / Kart', 'Cüzdan / Para', 'Anahtar', 'Giyim', 'Çanta', 'Kitap / Defter', 'Diğer'];
+  const liste = Object.entries(GENIS_ESYALAR);
+  assert.ok(liste.length >= 100, String(liste.length));
+  for (const [i, v] of liste) {
+    assert.ok(Number(i) >= 1 && Number(i) <= 1000, i);
+    assert.ok(kategoriler.includes(v.kategori), v.kategori);
+  }
+});
+
+test('iki model de eşya bulursa güveni yüksek olan seçilir; geniş model yoksa eskisi gibi çalışır', () => {
+  const cuzdan = Number(Object.entries(GENIS_ESYALAR).find(([, v]) => v.ad === 'cüzdan')[0]);
+  const o = oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.7, index: 257 }], renk: null, genis: [{ confidence: 0.95, index: cuzdan }] });
+  assert.equal(o.esya, 'cüzdan');
   assert.equal(oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.9, index: 257 }], renk: null }).esya, 'telefon');
 });
