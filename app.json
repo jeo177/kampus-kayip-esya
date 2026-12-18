@@ -54,7 +54,8 @@
             "extraProguardRules": "-keep class androidx.work.impl.WorkDatabase_Impl { <init>(...); }\n-keep class * extends androidx.room.RoomDatabase { <init>(...); }"
           }
         }
-      ]
+      ],
+      "./plugins/ozel-model"
     ]
   }
 }

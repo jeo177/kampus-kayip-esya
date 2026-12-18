@@ -33,10 +33,12 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "node --test tests/benzerlik.test.mjs tests/siraliYazma.test.mjs tests/kuyruk.test.mjs tests/guvenlik.test.mjs tests/api.test.mjs tests/bildirim.test.mjs tests/sabitler.test.mjs tests/goruntu.test.mjs",
-    "sahte-sunucu": "node scripts/sahte-sunucu.mjs"
+    "sahte-sunucu": "node scripts/sahte-sunucu.mjs",
+    "postinstall": "patch-package"
   },
   "private": true,
   "devDependencies": {
-    "@expo/ngrok": "^4.1.3"
+    "@expo/ngrok": "^4.1.3",
+    "patch-package": "^8.0.1"
   }
 }

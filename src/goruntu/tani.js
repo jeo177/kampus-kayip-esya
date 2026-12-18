@@ -1,5 +1,5 @@
 import { NativeModules, Platform } from 'react-native';
-import { baskinRenk, oneriOlustur } from './etiketler';
+import { baskinRenk, oneriOlustur, OZEL_EN_AZ_GUVEN } from './etiketler';
 
 // Fotoğraftan eşya önerisi (telefonda, internetsiz, ücretsiz): Google ML Kit varsayılan görüntü etiketleme modeli
 // uygulamanın içinde gelir, fotoğraf telefondan çıkmaz. Renk, fotoğrafın ortadaki küçültülmüş hâlinden bulunur.
@@ -32,12 +32,25 @@ async function renkBul(uri) {
   }
 }
 
+// Özel model (kulaklık, cüzdan, anahtar): uygulamayla gelir (plugins/ozel-model.js). Yerel metot ya da model dosyası
+// yoksa, ya da hata verirse boş liste döner; hazır model yine çalışır.
+async function ozelEtiketle(uri) {
+  const yerel = NativeModules.ImageLabeling;
+  if (typeof yerel?.labelCustom !== 'function') return [];
+  try {
+    return await yerel.labelCustom(uri, 'esya.tflite', OZEL_EN_AZ_GUVEN);
+  } catch (e) {
+    console.warn('[goruntu] özel model çalışmadı', e?.message);
+    return [];
+  }
+}
+
 async function tani(uri) {
   const model = etiketleyici();
   if (!model) return null;
   try {
-    const [etiketler, renk] = await Promise.all([model.label(uri), renkBul(uri)]);
-    return oneriOlustur({ etiketler, renk });
+    const [etiketler, renk, ozel] = await Promise.all([model.label(uri), renkBul(uri), ozelEtiketle(uri)]);
+    return oneriOlustur({ etiketler, renk, ozel });
   } catch (e) {
     console.warn('[goruntu] tanıma başarısız', e?.message);
     return null;

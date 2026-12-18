@@ -1,7 +1,7 @@
 // Çalıştırma: npm test
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { baskinRenk, esyaBul, oneriOlustur, renkAdi, TANINAN_ESYALAR } from '../src/goruntu/etiketler.js';
+import { baskinRenk, esyaBul, oneriOlustur, OZEL_SINIFLAR, renkAdi, TANINAN_ESYALAR } from '../src/goruntu/etiketler.js';
 import { ilanSkoru, ESIK, kelimeler, SIFAT } from '../src/eslestirme/benzerlik.js';
 import { KATEGORILER } from '../src/data/sabitler.js';
 
@@ -82,4 +82,23 @@ test('öneri, eşleştirmede kullanılacak kısa etiketi de verir', () => {
   assert.equal(o.etiket, 'siyah telefon');
   const renksiz = oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.9, index: 257 }], renk: { ad: 'siyah', oran: 0.2 } });
   assert.equal(renksiz.etiket, 'telefon');
+});
+
+test('özel model: kulaklık, cüzdan ve anahtar tanınır; "diğer" ve düşük güven öneri üretmez', () => {
+  const k = OZEL_SINIFLAR.indexOf('kulaklik');
+  const c = OZEL_SINIFLAR.indexOf('cuzdan');
+  const d = OZEL_SINIFLAR.indexOf('diger');
+  const o = oneriOlustur({ etiketler: [], renk: { ad: 'siyah', oran: 0.8 }, ozel: [{ text: '', confidence: 0.93, index: k }] });
+  assert.equal(o.aciklama, 'Siyah kulaklık');
+  assert.equal(o.kategori, 'Elektronik');
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, ozel: [{ confidence: 0.9, index: c }] }).kategori, 'Cüzdan / Para');
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, ozel: [{ confidence: 0.99, index: d }] }), null);
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, ozel: [{ confidence: 0.7, index: k }] }), null);
+});
+
+test('iki model de eşya bulursa güveni yüksek olan seçilir; özel model yoksa eskisi gibi çalışır', () => {
+  const k = OZEL_SINIFLAR.indexOf('kulaklik');
+  const o = oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.7, index: 257 }], renk: null, ozel: [{ confidence: 0.95, index: k }] });
+  assert.equal(o.esya, 'kulaklık');
+  assert.equal(oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.9, index: 257 }], renk: null }).esya, 'telefon');
 });

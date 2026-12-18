@@ -2,7 +2,8 @@
 // Tanıma telefonda, internetsiz yapılır (Google ML Kit varsayılan modeli, src/goruntu/tani.js); fotoğraf telefondan çıkmaz.
 //
 // Varsayılan model genel amaçlıdır (~450 etiket). Telefon, bilgisayar, çanta, gözlük, ayakkabı, şemsiye ve giysileri
-// tanır; cüzdan, kulaklık, anahtar, kitap ve şişe listede YOK. Bunlarda öneri çıkmaz, kullanıcı kendisi yazar.
+// tanır; cüzdan, kulaklık, anahtar, kitap ve şişe listede YOK. Kulaklık, cüzdan ve anahtar için aşağıdaki özel model
+// (assets/model/esya.tflite) kullanılır; o da tanımazsa formda "tanıyamadı" uyarısı çıkar, kullanıcı kendisi yazar.
 // Etiket listesi: developers.google.com/ml-kit/vision/image-labeling/label-map
 
 // Eşya adı eş anlamlı listesindeki (benzerlik.js) bir kelimeyle yazılır ki eşleştirme motoru anlasın.
@@ -46,6 +47,30 @@ const INDEKS = {
 
 export const TANINAN_ESYALAR = ESYALAR;
 export const EN_AZ_GUVEN = 0.6;
+
+// ── Özel model (assets/model/esya.tflite) ──
+// Hazır modelin tanımadığı, kampüste en sık kaybolan eşyalar için Teachable Machine ile eğitilen küçük model.
+// Sıra, modelle gelen labels.txt ile AYNI olmalı (sınıf numarası -> ad). "diger" sınıfı bilerek öneri üretmez:
+// model emin değilse ya da başka bir eşya görürse yanlış öneri yapılmasın diye vardır.
+export const OZEL_SINIFLAR = ['kulaklik', 'cuzdan', 'anahtar', 'diger'];
+const OZEL_ESYALAR = {
+  kulaklik: { ad: 'kulaklık', kategori: 'Elektronik' },
+  cuzdan: { ad: 'cüzdan', kategori: 'Cüzdan / Para' },
+  anahtar: { ad: 'anahtar', kategori: 'Anahtar' },
+};
+// Küçük model yanılabilir: hazır modelden daha yüksek güven istenir.
+export const OZEL_EN_AZ_GUVEN = 0.8;
+
+// Özel modelin [{ confidence, index }] çıktısı -> en güvenilir eşya ya da null.
+export function ozelEsyaBul(etiketler) {
+  let en = null;
+  for (const e of etiketler ?? []) {
+    if (!(e?.confidence >= OZEL_EN_AZ_GUVEN)) continue;
+    const esya = OZEL_ESYALAR[OZEL_SINIFLAR[e.index]];
+    if (esya && (!en || e.confidence > en.guven)) en = { ...esya, guven: e.confidence };
+  }
+  return en;
+}
 
 const buyukIlk = (s) => (s ? s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1) : s);
 
@@ -114,8 +139,10 @@ export function baskinRenk(rgba, genislik, yukseklik) {
 }
 
 // Etiketler ve renkten forma yazılacak öneri. Eşya tanınmadıysa null (öneri uydurulmaz).
-export function oneriOlustur({ etiketler, renk }) {
-  const esya = esyaBul(etiketler);
+// ozel: özel modelin çıktısı (varsa). İki model de eşya bulursa güveni yüksek olan seçilir.
+export function oneriOlustur({ etiketler, renk, ozel }) {
+  const adaylar = [esyaBul(etiketler), ozelEsyaBul(ozel)].filter(Boolean);
+  const esya = adaylar.sort((a, b) => b.guven - a.guven)[0] ?? null;
   if (!esya) return null;
   const renkAdi_ = renk && renk.oran >= 0.4 ? renk.ad : null;
   return {

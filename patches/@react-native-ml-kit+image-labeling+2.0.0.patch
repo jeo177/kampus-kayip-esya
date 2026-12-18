@@ -1,0 +1,75 @@
+diff --git a/node_modules/@react-native-ml-kit/image-labeling/android/build.gradle b/node_modules/@react-native-ml-kit/image-labeling/android/build.gradle
+index eaac83f..93a487b 100644
+--- a/node_modules/@react-native-ml-kit/image-labeling/android/build.gradle
++++ b/node_modules/@react-native-ml-kit/image-labeling/android/build.gradle
+@@ -61,4 +61,6 @@ dependencies {
+     //noinspection GradleDynamicVersion
+     implementation 'com.facebook.react:react-native:+'  // From node_modules
+     implementation 'com.google.mlkit:image-labeling:17.0.9'
++    // EşleBul: kampüs eşyaları (kulaklık, cüzdan, anahtar) için uygulamayla gelen özel model
++    implementation 'com.google.mlkit:image-labeling-custom:17.0.3'
+ }
+diff --git a/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java b/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java
+index a7b7ffe..a8e4cd9 100644
+--- a/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java
++++ b/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java
+@@ -22,6 +22,8 @@ import com.google.mlkit.vision.label.ImageLabel;
+ import com.google.mlkit.vision.label.ImageLabeler;
+ import com.google.mlkit.vision.label.ImageLabeling;
+ import com.google.mlkit.vision.label.defaults.ImageLabelerOptions;
++import com.google.mlkit.common.model.LocalModel;
++import com.google.mlkit.vision.label.custom.CustomImageLabelerOptions;
+ 
+ import java.io.IOException;
+ import java.util.List;
+@@ -94,4 +96,50 @@ public class ImageLabelingModule extends ReactContextBaseJavaModule {
+             promise.reject("Image labeling failed", e);
+         }
+     }
++
++    // EşleBul eki: uygulamanın içinde gelen özel modelle (android/app/src/main/assets) etiketleme.
++    // Model yoksa ya da herhangi bir hata olursa uygulama çökmez; söz (promise) hatayla döner, JS tarafı yok sayar.
++    private ImageLabeler ozelEtiketleyici = null;
++    private String ozelModelYolu = null;
++
++    @ReactMethod
++    public void labelCustom(String url, String assetPath, double esik, final Promise promise) {
++        try {
++            if (ozelEtiketleyici == null || !assetPath.equals(ozelModelYolu)) {
++                LocalModel model = new LocalModel.Builder().setAssetFilePath(assetPath).build();
++                CustomImageLabelerOptions secenekler = new CustomImageLabelerOptions.Builder(model)
++                        .setConfidenceThreshold((float) esik)
++                        .setMaxResultCount(3)
++                        .build();
++                ozelEtiketleyici = ImageLabeling.getClient(secenekler);
++                ozelModelYolu = assetPath;
++            }
++            InputImage image = getInputImage(this.reactContext, url);
++            ozelEtiketleyici.process(image)
++                    .addOnSuccessListener(new OnSuccessListener<List<ImageLabel>>() {
++                        @Override
++                        public void onSuccess(List<ImageLabel> labels) {
++                            WritableArray result = Arguments.createArray();
++                            for (ImageLabel label : labels) {
++                                WritableMap map = Arguments.createMap();
++                                map.putString("text", label.getText());
++                                map.putDouble("confidence", label.getConfidence());
++                                map.putInt("index", label.getIndex());
++                                result.pushMap(map);
++                            }
++                            promise.resolve(result);
++                        }
++                    })
++                    .addOnFailureListener(new OnFailureListener() {
++                        @Override
++                        public void onFailure(@NonNull Exception e) {
++                            ozelEtiketleyici = null;
++                            promise.reject("Custom image labeling failed", e);
++                        }
++                    });
++        } catch (Throwable e) {
++            ozelEtiketleyici = null;
++            promise.reject("Custom image labeling failed", e);
++        }
++    }
+ }
