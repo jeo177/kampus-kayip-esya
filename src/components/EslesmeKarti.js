@@ -3,6 +3,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, kart, TUR } from '../theme';
 import { binaAdi } from '../data/sabitler';
 
+const AYLAR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+// İlanın verildiği tarih ve saat: "18 Ara, 14:05"
+export function tarihSaat(ms) {
+  const t = new Date(ms);
+  return `${t.getDate()} ${AYLAR[t.getMonth()]}, ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+}
+
 export function zamanYazi(ms) {
   const dk = Math.round((Date.now() - ms) / 60000);
   if (dk < 1) return 'az önce';
@@ -50,7 +57,7 @@ export default function EslesmeKarti({ oneri, onPress, onBenim, onDegil }) {
           <Text style={styles.baslik} numberOfLines={2}>{karsi.aciklama}</Text>
           <View style={styles.meta}>
             <Ionicons name="location-outline" size={13} color={colors.gray} />
-            <Text style={styles.metaYazi} numberOfLines={1}>{binaAdi(karsi.binaId)} · {zamanYazi(karsi.olusturma)}</Text>
+            <Text style={styles.metaYazi} numberOfLines={1}>{binaAdi(karsi.binaId)} · {tarihSaat(karsi.olusturma)}</Text>
           </View>
         </View>
         <Yuzde skor={sonuc.skor} />

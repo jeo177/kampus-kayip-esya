@@ -40,9 +40,15 @@ test('aynı eşya, yakın bina, yakın zaman -> eşleşir', () => {
   assert.ok(s.skor >= ESIK, `skor=${s.skor}`);
 });
 
-test('kaybedilmeden önce bulunan eşya eşleşmez', () => {
+test('bulan kişi ilanı sahibinden önce verse de eşleşir', () => {
   const kayip = ilan('siyah kulaklık', 'kutuphane', 'Elektronik', 2);
-  const bulunan = ilan('siyah kulaklık', 'kutuphane', 'Elektronik', 10); // 10 saat önce bulunmuş
+  const bulunan = ilan('siyah kulaklık', 'kutuphane', 'Elektronik', 10); // bulundu ilanı 8 saat önce verilmiş
+  assert.ok(ilanSkoru(kayip, bulunan, binaBul).skor >= ESIK);
+});
+
+test('ilanlar arasında 30 günden fazla varsa eşleşmez', () => {
+  const kayip = ilan('siyah kulaklık', 'kutuphane', 'Elektronik', 1);
+  const bulunan = ilan('siyah kulaklık', 'kutuphane', 'Elektronik', 24 * 40);
   assert.ok(ilanSkoru(kayip, bulunan, binaBul).skor < ESIK);
 });
 

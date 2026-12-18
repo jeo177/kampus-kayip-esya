@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ZAMAN_ARALIKLARI } from './sabitler';
 import { kelimeler } from '../eslestirme/benzerlik';
 import { siraliYazici } from './siraliYazma';
 import { fotoyuKaliciYap, fotoyuSil } from './fotoKaydet';
@@ -55,7 +54,6 @@ export function ilanDogrula(v) {
   if (aciklama.length > 300) hatalar.aciklama = 'Açıklama en fazla 300 karakter olabilir.';
   if (!v.kategori) hatalar.kategori = 'Bir kategori seç.';
   if (!v.binaId) hatalar.binaId = 'Yaklaşık yeri seç.';
-  if (!v.zamanId) hatalar.zamanId = 'Ne zaman olduğunu seç.';
   // Bulan kişi için fotoğraf zorunlu: karşı taraf eşyayı ancak böyle tanır.
   if (v.tur === 'bulundu' && !v.fotoUri) hatalar.fotoUri = 'Bulduğun eşyanın fotoğrafını çek.';
   return hatalar;
@@ -71,14 +69,14 @@ export async function ilanEkle(v) {
   // Geçici fotoğraf adresi kalıcı klasöre kopyalanır (bkz. fotoKaydet.js).
   const fotoUri = await fotoyuKaliciYap(v.fotoUri);
   const simdi = Date.now();
-  const saat = ZAMAN_ARALIKLARI.find((z) => z.id === v.zamanId)?.saat ?? 24;
   const ilan = {
     id: `${simdi}-${Math.random().toString(36).slice(2, 8)}`,
     tur: v.tur,
     aciklama: v.aciklama.trim(),
     kategori: v.kategori,
     binaId: v.binaId,
-    zamanBaslangic: simdi - saat * 3600 * 1000,
+    // Zaman seçilmez: ilanın verildiği an (tarih ve saat) kaydedilir.
+    zamanBaslangic: simdi,
     zamanBitis: simdi,
     fotoUri: fotoUri ?? null,
     durum: 'aktif',

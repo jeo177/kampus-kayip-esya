@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
 import SikayetMenusu from '../components/SikayetMenusu';
-import { Yuzde } from '../components/EslesmeKarti';
+import { tarihSaat, Yuzde } from '../components/EslesmeKarti';
 import { binaAdi } from '../data/sabitler';
 import KampusHaritasi from '../harita/KampusHaritasi';
 import { kararVer } from '../eslestirme/eslestirmeDeposu';
@@ -107,9 +107,8 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi, onEngel
             ad="Zaman"
             deger={p.zaman}
             aciklama={
-              p.zaman >= 1 ? 'Aynı zaman aralığında'
-                : sonuc.farkSaat ? `Kaybedildikten yaklaşık ${sonuc.farkSaat} saat sonra bulunmuş`
-                  : 'Kaybedildikten kısa süre sonra bulunmuş'
+              `Kayıp ilanı: ${tarihSaat(kayip.olusturma ?? kayip.zamanBitis)} · Bulundu ilanı: ${tarihSaat(bulunan.olusturma ?? bulunan.zamanBitis)}${
+                sonuc.farkSaat == null || sonuc.farkSaat < 1 ? '' : sonuc.farkSaat < 48 ? ` (${sonuc.farkSaat} saat arayla)` : ` (${Math.round(sonuc.farkSaat / 24)} gün arayla)`}`
             }
           />
           <Parca

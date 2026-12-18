@@ -6,7 +6,8 @@ import { colors, golge, kart, TUR } from '../theme';
 import Secici from '../components/Secici';
 import Baslik from '../components/Baslik';
 import KampusHaritasi from '../harita/KampusHaritasi';
-import { BINALAR, HASSAS_KATEGORILER, KATEGORILER, ZAMAN_ARALIKLARI } from '../data/sabitler';
+import { tarihSaat } from '../components/EslesmeKarti';
+import { BINALAR, HASSAS_KATEGORILER, KATEGORILER } from '../data/sabitler';
 import { ilanEkle, ilanlariGetir } from '../data/ilanRepository';
 import { hemenEsitle } from '../data/senkron';
 import { hataMesaji } from '../data/api';
@@ -23,7 +24,6 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   const [aciklama, setAciklama] = useState('');
   const [kategori, setKategori] = useState(null);
   const [binaId, setBinaId] = useState(null);
-  const [zamanId, setZamanId] = useState(null);
   const [fotoUri, setFotoUri] = useState(null);
   const [hatalar, setHatalar] = useState({});
   const [mesaj, setMesaj] = useState(null);
@@ -85,7 +85,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
     setHatalar({});
     let ilan;
     try {
-      ilan = await ilanEkle({ tur, aciklama, kategori, binaId, zamanId, fotoUri });
+      ilan = await ilanEkle({ tur, aciklama, kategori, binaId, fotoUri });
     } catch (e) {
       setKaydediliyor(false);
       if (e.hatalar) {
@@ -192,7 +192,10 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
             <Secici etiket="Kategori" ikon="pricetag-outline" secenekler={KATEGORILER.map((k) => ({ id: k, ad: k }))} secili={kategori} onSec={temizle('kategori', setKategori)} hata={hatalar.kategori} />
             <Secici etiket={bulundu ? 'Nerede buldun?' : 'Yaklaşık nerede?'} ikon="location-outline" secenekler={BINALAR} secili={binaId} onSec={temizle('binaId', setBinaId)} hata={hatalar.binaId} />
             {binaId ? <KampusHaritasi isaretler={[{ binaId, tur }]} yukseklik={150} /> : null}
-            <Secici etiket="Ne zaman?" ikon="time-outline" secenekler={ZAMAN_ARALIKLARI} secili={zamanId} onSec={temizle('zamanId', setZamanId)} hata={hatalar.zamanId} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="time-outline" size={16} color={colors.gray} />
+              <Text style={styles.ipucu}>{bulundu ? 'Bulunma' : 'İlan'} tarihi ve saati otomatik kaydedilir: {tarihSaat(Date.now())}</Text>
+            </View>
           </View>
 
           {mesaj ? (

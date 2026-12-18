@@ -33,15 +33,6 @@ export const KATEGORILER = ['Elektronik', 'Kimlik / Kart', 'Cüzdan / Para', 'An
 // İlan fotoğrafları uygulamayı kullanan herkese açıktır; bu kategorilerde formda uyarı gösterilir.
 export const HASSAS_KATEGORILER = ['Kimlik / Kart', 'Cüzdan / Para'];
 
-// Kullanıcının "ne zaman?" seçenekleri: kaç saat önceye kadar olabileceği.
-export const ZAMAN_ARALIKLARI = [
-  { id: '1s', ad: 'Son 1 saat', saat: 1 },
-  { id: '3s', ad: 'Son 3 saat', saat: 3 },
-  { id: 'bugun', ad: 'Bugün', saat: 24 },
-  { id: '3g', ad: 'Son 3 gün', saat: 72 },
-  { id: '1h', ad: 'Son 1 hafta', saat: 168 },
-];
-
 export const binaAdi = (id) => BINALAR.find((b) => b.id === id)?.ad ?? 'Bilinmeyen yer';
 
 export const binaBul = (id) => BINALAR.find((b) => b.id === id);

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
 import BosDurum from '../components/BosDurum';
-import { IlanFoto, zamanYazi } from '../components/EslesmeKarti';
+import { IlanFoto, tarihSaat, zamanYazi } from '../components/EslesmeKarti';
 import { ilanSil, ilanTeslimEt } from '../data/ilanRepository';
 import { simdiDene, sunucuyuYenile } from '../data/senkron';
 import { hataMesaji } from '../data/api';
@@ -146,7 +146,7 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
                   <Text style={styles.baslik} numberOfLines={2}>{item.aciklama}</Text>
                   <View style={styles.meta}>
                     <Ionicons name="location-outline" size={13} color={colors.gray} />
-                    <Text style={styles.metaYazi} numberOfLines={1}>{binaAdi(item.binaId)} · {zamanYazi(item.olusturma)}</Text>
+                    <Text style={styles.metaYazi} numberOfLines={1}>{binaAdi(item.binaId)} · {tarihSaat(item.olusturma)}</Text>
                   </View>
                 </View>
               </View>

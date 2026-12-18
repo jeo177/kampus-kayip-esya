@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, golge, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
-import EslesmeKarti, { IlanFoto, zamanYazi } from '../components/EslesmeKarti';
+import EslesmeKarti, { IlanFoto, tarihSaat } from '../components/EslesmeKarti';
 import { binaAdi, KAMPUS } from '../data/sabitler';
 
 function Sayac({ ikon, sayi, ad, onPress }) {
@@ -30,7 +30,7 @@ function Bolum({ baslik, link, onLink }) {
 
 const ADIMLAR = [
   { ikon: 'create-outline', metin: 'Kaybettiğin ya da bulduğun eşyayı birkaç kelimeyle yaz.' },
-  { ikon: 'git-compare-outline', metin: 'Sistem açıklama, bina ve zamana göre benzer ilanları bulur.' },
+  { ikon: 'git-compare-outline', metin: 'Sistem açıklama, bina ve ilan tarihine göre benzer ilanları bulur.' },
   { ikon: 'chatbubbles-outline', metin: 'Eşleşmeyi onayla, mesajlaş ve güvenlik masasında buluş.' },
 ];
 
@@ -117,7 +117,7 @@ export default function HomeScreen({ ilanlar, tumOneriler, okunmamisToplam, onSe
                   <View style={{ flex: 1, gap: 3 }}>
                     <Text style={styles.ilanBaslik} numberOfLines={1}>{e.aciklama}</Text>
                     <Text style={styles.ilanMeta} numberOfLines={1}>
-                      <Text style={{ color: t.renk, fontWeight: '700' }}>{t.ad}</Text> · {binaAdi(e.binaId)} · {zamanYazi(e.olusturma)}
+                      <Text style={{ color: t.renk, fontWeight: '700' }}>{t.ad}</Text> · {binaAdi(e.binaId)} · {tarihSaat(e.olusturma)}
                     </Text>
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={colors.grayLight} />

@@ -224,12 +224,13 @@ function konumSkoru(b1, b2) {
   return { skor: m <= 300 ? 0.8 : m <= 700 ? 0.5 : 0.2, mesafe: Math.round(m) };
 }
 
-// Bulunan eşya, kaybedilme aralığından önce bulunmuş olamaz. Sonra bulunduysa zaman geçtikçe skor düşer.
+// İki ilanın verildiği an arasındaki fark. Bulan kişi ilanı sahibinden önce de verebilir, bu yüzden yön önemli değil.
+// Fark büyüdükçe skor düşer; 30 günden uzunsa aynı eşya sayılmaz.
 function zamanSkoru(kayip, bulunan) {
   const GUN = 86400000;
-  if (bulunan.zamanBitis < kayip.zamanBaslangic) return { skor: 0, farkSaat: null };
-  const fark = Math.max(0, bulunan.zamanBaslangic - kayip.zamanBitis);
-  const skor = fark <= 0 ? 1 : fark <= GUN ? 0.8 : fark <= 3 * GUN ? 0.5 : fark <= 7 * GUN ? 0.25 : 0.05;
+  const fark = Math.abs(bulunan.zamanBitis - kayip.zamanBitis);
+  if (fark > 30 * GUN) return { skor: 0, farkSaat: Math.round(fark / 3600000) };
+  const skor = fark <= GUN ? 1 : fark <= 3 * GUN ? 0.8 : fark <= 7 * GUN ? 0.5 : fark <= 14 * GUN ? 0.25 : 0.05;
   return { skor, farkSaat: Math.round(fark / 3600000) };
 }
 
