@@ -2,6 +2,7 @@
 // Kaynak: storage.googleapis.com/download.tensorflow.org/models/tflite/mobilenet_v1_1.0_224_quant_and_labels.zip
 // Sınıfların çoğu hayvan, bina, yiyecek; burada yalnızca kampüste kaybolabilecek TAŞINABİLİR eşyalar Türkçeye bağlandı.
 // Anahtar: modelin çıkış numarası (labels_mobilenet_quant_v1_224.txt satır sırası, 0 = arka plan). Listede olmayanlar öneri üretmez.
+// Akıllı telefonlar modelde "cellular telephone", "iPod" ve "hand-held computer" arasında bölünür; üçü de "telefon" sayılır.
 // Kulaklık ve anahtar bu modelde yok: onlar için formda "tanıyamadı" uyarısı çıkar, kullanıcı kendisi yazar.
 export const GENIS_ESYALAR = {
   403: { ad: 'gitar', kategori: 'Diğer' }, // acoustic guitar
@@ -35,16 +36,17 @@ export const GENIS_ESYALAR = {
   564: { ad: 'dolma kalem', kategori: 'Diğer' }, // fountain pen
   569: { ad: 'mont', kategori: 'Giyim' }, // fur coat
   585: { ad: 'toka', kategori: 'Diğer' }, // hair slide
-  591: { ad: 'tablet', kategori: 'Elektronik' }, // hand-held computer
+  591: { ad: 'telefon', kategori: 'Elektronik' }, // hand-held computer
   592: { ad: 'mendil', kategori: 'Diğer' }, // handkerchief
   593: { ad: 'harici disk', kategori: 'Elektronik' }, // hard disc
   594: { ad: 'mızıka', kategori: 'Diğer' }, // harmonica
-  606: { ad: 'müzik çalar', kategori: 'Elektronik' }, // iPod
+  606: { ad: 'telefon', kategori: 'Elektronik' }, // iPod
   609: { ad: 'pantolon', kategori: 'Giyim' }, // jean
   611: { ad: 'forma', kategori: 'Giyim' }, // jersey
   614: { ad: 'oyun kolu', kategori: 'Elektronik' }, // joystick
   616: { ad: 'dizlik', kategori: 'Giyim' }, // knee pad
   618: { ad: 'önlük', kategori: 'Giyim' }, // lab coat
+  528: { ad: 'bilgisayar', kategori: 'Elektronik' }, // desktop computer
   621: { ad: 'bilgisayar', kategori: 'Elektronik' }, // laptop
   623: { ad: 'lens kapağı', kategori: 'Elektronik' }, // lens cap
   627: { ad: 'çakmak', kategori: 'Diğer' }, // lighter
@@ -63,6 +65,7 @@ export const GENIS_ESYALAR = {
   672: { ad: 'bisiklet', kategori: 'Diğer' }, // mountain bike
   674: { ad: 'mouse', kategori: 'Elektronik' }, // mouse
   680: { ad: 'kolye', kategori: 'Diğer' }, // necklace
+  665: { ad: 'bilgisayar', kategori: 'Elektronik' }, // monitor
   682: { ad: 'bilgisayar', kategori: 'Elektronik' }, // notebook
   696: { ad: 'kilit', kategori: 'Diğer' }, // padlock
   710: { ad: 'kalem kutusu', kategori: 'Diğer' }, // pencil box
@@ -111,4 +114,5 @@ export const GENIS_ESYALAR = {
   918: { ad: 'dergi', kategori: 'Kitap / Defter' }, // comic book
   922: { ad: 'kitap', kategori: 'Kitap / Defter' }, // book jacket
   969: { ad: 'bardak', kategori: 'Diğer' }, // cup
+  783: { ad: 'bilgisayar', kategori: 'Elektronik' }, // screen
 };

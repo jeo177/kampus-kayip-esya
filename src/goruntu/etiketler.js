@@ -47,19 +47,26 @@ const INDEKS = {
 };
 
 export const TANINAN_ESYALAR = ESYALAR;
-export const EN_AZ_GUVEN = 0.6;
+export const EN_AZ_GUVEN = 0.5;
 
 // ── Geniş model (assets/model/esya.tflite, bkz. genisEsyalar.js) ──
-// 1000 sınıflı hazır model; olasılıklar sınıflar arasında paylaşıldığı için güven eşiği daha düşüktür.
-export const GENIS_EN_AZ_GUVEN = 0.45;
+// 1000 sınıflı hazır model; olasılık benzer sınıflara bölünür (telefon: "cellular telephone", "iPod"...).
+// Bu yüzden telefondan düşük eşikle 10 sonuç istenir, aynı eşyaya giden olasılıklar toplanır, toplam eşikle karşılaştırılır.
+export const GENIS_HAM_ESIK = 0.05;
+export const GENIS_EN_AZ_GUVEN = 0.4;
 
 // Geniş modelin [{ confidence, index }] çıktısı -> en güvenilir taşınabilir eşya ya da null.
 export function genisEsyaBul(etiketler) {
-  let en = null;
+  const toplam = new Map();
   for (const e of etiketler ?? []) {
-    if (!(e?.confidence >= GENIS_EN_AZ_GUVEN)) continue;
-    const esya = GENIS_ESYALAR[e.index];
-    if (esya && (!en || e.confidence > en.guven)) en = { ...esya, guven: e.confidence };
+    const esya = GENIS_ESYALAR[e?.index];
+    if (!esya || !(e.confidence > 0)) continue;
+    const eski = toplam.get(esya.ad);
+    toplam.set(esya.ad, { ...esya, guven: Math.min(1, (eski?.guven ?? 0) + e.confidence) });
+  }
+  let en = null;
+  for (const aday of toplam.values()) {
+    if (aday.guven >= GENIS_EN_AZ_GUVEN && (!en || aday.guven > en.guven)) en = aday;
   }
   return en;
 }

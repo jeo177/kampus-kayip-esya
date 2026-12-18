@@ -10,7 +10,7 @@ index eaac83f..93a487b 100644
 +    implementation 'com.google.mlkit:image-labeling-custom:17.0.3'
  }
 diff --git a/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java b/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java
-index a7b7ffe..a8e4cd9 100644
+index a7b7ffe..15c71bb 100644
 --- a/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java
 +++ b/node_modules/@react-native-ml-kit/image-labeling/android/src/main/java/com/rnmlkit/imagelabeling/ImageLabelingModule.java
 @@ -22,6 +22,8 @@ import com.google.mlkit.vision.label.ImageLabel;
@@ -39,7 +39,7 @@ index a7b7ffe..a8e4cd9 100644
 +                LocalModel model = new LocalModel.Builder().setAssetFilePath(assetPath).build();
 +                CustomImageLabelerOptions secenekler = new CustomImageLabelerOptions.Builder(model)
 +                        .setConfidenceThreshold((float) esik)
-+                        .setMaxResultCount(3)
++                        .setMaxResultCount(10)
 +                        .build();
 +                ozelEtiketleyici = ImageLabeling.getClient(secenekler);
 +                ozelModelYolu = assetPath;

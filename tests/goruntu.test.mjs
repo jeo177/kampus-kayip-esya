@@ -16,7 +16,7 @@ test('tanınan etiket Türkçe eşya adına ve kategoriye çevrilir', () => {
 test('en güvenilir tanınan etiket kazanır; güveni düşük ve listede olmayan etiketler yok sayılır', () => {
   const e = esyaBul([etiket('Fun', 0.95), etiket('Jacket', 0.62, 197), etiket('Mobile phone', 0.88, 257), etiket('Bag', 0.55, 434)]);
   assert.equal(e.ad, 'telefon');
-  assert.equal(esyaBul([etiket('Bag', 0.55, 434)]), null, 'güven %60 altındaysa öneri yok');
+  assert.equal(esyaBul([etiket('Bag', 0.45, 434)]), null, 'güven %50 altındaysa öneri yok');
 });
 
 test('listede olmayan eşya (kulaklık, cüzdan, anahtar) için öneri uydurulmaz', () => {
@@ -103,6 +103,16 @@ test('geniş model listesi: 100+ eşya, her biri geçerli kategoride, kategori a
     assert.ok(Number(i) >= 1 && Number(i) <= 1000, i);
     assert.ok(kategoriler.includes(v.kategori), v.kategori);
   }
+});
+
+test('akıllı telefon: modelin bölünmüş olasılıkları toplanır; bilgisayar ekranı da bilgisayar sayılır', () => {
+  // cellular telephone 0.25 + iPod 0.2 -> tek başına eşiği geçmez, toplamı geçer
+  const o = oneriOlustur({ etiketler: [], renk: { ad: 'siyah', oran: 0.7 }, genis: [{ confidence: 0.25, index: 488 }, { confidence: 0.2, index: 606 }, { confidence: 0.1, index: 1 }] });
+  assert.equal(o.esya, 'telefon');
+  assert.equal(o.aciklama, 'Siyah telefon');
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, genis: [{ confidence: 0.3, index: 621 }, { confidence: 0.2, index: 682 }] }).esya, 'bilgisayar');
+  assert.equal(oneriOlustur({ etiketler: [], renk: null, genis: [{ confidence: 0.3, index: 488 }] }), null);
+  assert.equal(oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.55, index: 257 }], renk: null }).esya, 'telefon');
 });
 
 test('iki model de eşya bulursa güveni yüksek olan seçilir; geniş model yoksa eskisi gibi çalışır', () => {

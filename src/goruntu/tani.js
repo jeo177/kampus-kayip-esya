@@ -1,5 +1,5 @@
 import { NativeModules, Platform } from 'react-native';
-import { baskinRenk, GENIS_EN_AZ_GUVEN, oneriOlustur } from './etiketler';
+import { baskinRenk, GENIS_HAM_ESIK, oneriOlustur } from './etiketler';
 
 // Fotoğraftan eşya önerisi (telefonda, internetsiz, ücretsiz): Google ML Kit varsayılan görüntü etiketleme modeli
 // uygulamanın içinde gelir, fotoğraf telefondan çıkmaz. Renk, fotoğrafın ortadaki küçültülmüş hâlinden bulunur.
@@ -38,7 +38,7 @@ async function genisEtiketle(uri) {
   const yerel = NativeModules.ImageLabeling;
   if (typeof yerel?.labelCustom !== 'function') return [];
   try {
-    return await yerel.labelCustom(uri, 'esya.tflite', GENIS_EN_AZ_GUVEN);
+    return await yerel.labelCustom(uri, 'esya.tflite', GENIS_HAM_ESIK);
   } catch (e) {
     console.warn('[goruntu] geniş model çalışmadı', e?.message);
     return [];
