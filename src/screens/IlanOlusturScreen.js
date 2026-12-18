@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { colors, golge, kart, TUR } from '../theme';
@@ -29,6 +29,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   const [mesaj, setMesaj] = useState(null);
   const [kaydediliyor, setKaydediliyor] = useState(false);
   const [tani, setTani] = useState(null); // fotoğraftan tanınan: { aciklama, kategori, guven, etiket } ya da null
+  const [taninmadi, setTaninmadi] = useState(false); // telefon fotoğraftaki eşyayı tanıyamadı (ör. cüzdan, kulaklık, anahtar)
   const [doldurulan, setDoldurulan] = useState(null); // otomatik doldurmadan önceki değerler ("Geri al" için)
   const guncel = useRef({ aciklama, kategori }); // tanıma bitince formun o anki hâli (kullanıcının yazdığı ezilmez)
   guncel.current = { aciklama, kategori };
@@ -40,10 +41,13 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   useEffect(() => {
     setTani(null);
     setDoldurulan(null);
+    setTaninmadi(false);
     if (!fotoUri) return undefined;
     let iptal = false;
     fotografiTani(fotoUri).then((o) => {
-      if (iptal || !o) return;
+      if (iptal) return;
+      // Web'de tanıma özelliği yok; orada uyarı gösterilmez.
+      if (!o) { setTaninmadi(Platform.OS !== 'web'); return; }
       const { aciklama: a, kategori: k } = guncel.current;
       setTani(o);
       setDoldurulan({ aciklama: a, kategori: k });
@@ -176,6 +180,11 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
                     <Text style={styles.taniBtnYazi}>Geri al</Text>
                   </Pressable>
                 ) : null}
+              </View>
+            ) : taninmadi ? (
+              <View style={styles.tani}>
+                <Ionicons name="help-circle-outline" size={18} color={colors.gray} />
+                <Text style={[styles.taniBaslik, { flex: 1 }]}>Telefon bu eşyayı fotoğraftan tanıyamadı. Açıklamayı yaz ve kategoriyi sen seç.</Text>
               </View>
             ) : null}
             {hatalar.fotoUri ? <Text style={styles.hata}>{hatalar.fotoUri}</Text> : null}
