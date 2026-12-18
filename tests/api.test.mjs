@@ -103,6 +103,16 @@ test('yalnızca yeni mesajlar iner (son zamandan sonrası)', async () => {
   assert.deepEqual(yeni.map((m) => m.id), ['m3']);
 });
 
+test('teslim sayacı yalnızca iki tarafın da onayladığı teslimleri sayar', async () => {
+  const T = '§teslim-edildi§';
+  assert.equal(await A.teslimSayisiGetir(), 0);
+  await A.mesajiSunucuyaGonder({ id: 't1', anahtar: 'k1|b1', metin: T });
+  await A.mesajiSunucuyaGonder({ id: 't2', anahtar: 'k1|b1', metin: T }); // aynı kişinin ikinci onayı sayılmaz
+  assert.equal(await C.teslimSayisiGetir(), 0);
+  await B.mesajiSunucuyaGonder({ id: 't3', anahtar: 'k1|b1', metin: T });
+  assert.equal(await C.teslimSayisiGetir(), 1);
+});
+
 test('teslim edilen ilan başkalarının listesinden kalkar; başkası teslim yapamaz', async () => {
   const ek = { ...bulunan, id: 'b2' };
   await B.sunucuyaGonder(ek);

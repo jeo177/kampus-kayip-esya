@@ -10,7 +10,7 @@ export const karsiRol = (oneri) => (oneri.karsi.tur === 'bulundu' ? 'Bulan kişi
 
 function onizleme(m) {
   if (!m) return 'Henüz mesaj yok. İlk mesajı sen yaz.';
-  if (m.metin === TESLIM_ISARETI) return 'Eşya teslim edildi';
+  if (m.metin === TESLIM_ISARETI) return m.benden ? 'Teslim onayını gönderdin' : 'Karşı taraf teslimi onayladı';
   return `${m.benden ? 'Sen: ' : ''}${m.metin}`;
 }
 

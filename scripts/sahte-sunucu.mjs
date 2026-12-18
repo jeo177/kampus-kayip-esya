@@ -93,6 +93,13 @@ export function sahteSunucu(mod = 'ok', secenek = {}) {
       // Kapı zorunluysa (giris-zorunlu.sql) üye olmayan geri kalan hiçbir şeye erişemez; hesabını silmek hariç.
       if (kapi?.zorunlu && !uyeler.has(uid) && url.pathname !== '/rest/v1/rpc/hesabimi_sil') return json(403, { message: 'RLS' });
 
+      // ── Teslim sayacı (supabase/teslim.sql): iki farklı kişinin onayladığı eşleşmeler ──
+      if (url.pathname === '/rest/v1/rpc/teslim_sayisi' && istek.method === 'POST') {
+        const onaylar = new Map();
+        for (const m of mesajlar.filter((x) => x.metin === '§teslim-edildi§')) onaylar.set(m.eslesme, new Set([...(onaylar.get(m.eslesme) ?? []), m.gonderen]));
+        return json(200, [...onaylar.values()].filter((k) => k.size >= 2).length);
+      }
+
       // ── Fotoğraf ──
       if (url.pathname.startsWith('/storage/v1/object/fotograflar/') && istek.method === 'POST') {
         const yol = url.pathname.slice('/storage/v1/object/fotograflar/'.length);

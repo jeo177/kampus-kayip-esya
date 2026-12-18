@@ -322,6 +322,18 @@ export async function kampusaKatil(kod) {
   return sonuc === 'ok' || sonuc === 'cok-deneme' ? sonuc : 'yanlis';
 }
 
+// ───────────── Teslim sayacı (supabase/teslim.sql) ─────────────
+// Bu dönem iki tarafın da onayladığı teslim sayısı. Sunucuda fonksiyon yoksa (404) null.
+export async function teslimSayisiGetir() {
+  const { yanit } = await istek('/rest/v1/rpc/teslim_sayisi', {
+    method: 'POST', basliklar: { 'Content-Type': 'application/json' }, govde: '{}',
+  });
+  if (yanit.status === 404) return null;
+  if (!yanit.ok) hataFirlat(yanit);
+  const sayi = Number(await yanit.json());
+  return Number.isFinite(sayi) ? sayi : null;
+}
+
 // ───────────── Anlık bildirim jetonu (supabase/bildirim.sql) ─────────────
 // Sunucuda bildirim kurulu değilse (404) sessizce geçilir; yerel bildirimler çalışmaya devam eder.
 export async function jetonKaydet(jeton) {

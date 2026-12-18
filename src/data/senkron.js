@@ -7,7 +7,8 @@ import {
   engeliGonder, engeliSunucudanKaldir, ilanDurumGuncelle, mesajiSunucuyaGonder, sikayetiGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
 } from './api';
 import { silinecekleriOku, silinecekEkle, silinecektenCikar, teslimdenCikar, teslimEkle, teslimleriOku, uzakIlanlariYaz } from './uzakDepo';
-import { bekleyenMesajlar, mesajGonderildi, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
+import { bekleyenMesajlar, mesajGonderildi, mesajlariGetir, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
+import { teslimDurumu } from '../bildirim/olaylar';
 
 // Offline kuyruk: 'bekliyor' durumundaki ilanları internet gelince sırayla gönderir.
 let calisiyor = false;
@@ -133,9 +134,11 @@ async function yenile() {
     const son = await AsyncStorage.getItem(SON_MESAJ).catch(() => null);
     const gelen = await mesajlariSunucudanGetir(son);
     sonuc.yeniMesaj = await sunucuMesajlariniBirlestir(gelen);
-    // Karşı taraf "teslim edildi" dediyse bu telefondaki ilgili ilan da kapanır.
+    // Karşı taraf teslimi onayladıysa ve bu telefondan da onay verildiyse ilgili ilan kapanır (karşılıklı onay).
     const aktifIdler = new Set((await ilanlariGetir()).filter((i) => (i.durum ?? 'aktif') === 'aktif').map((i) => i.id));
+    const tumMesajlar = await mesajlariGetir();
     for (const m of gelen.filter((x) => !x.benden && x.metin === TESLIM_ISARETI)) {
+      if (!teslimDurumu(tumMesajlar[m.anahtar]).tamam) continue;
       for (const id of m.anahtar.split('|')) if (aktifIdler.has(id)) await ilanTeslimEt(id);
     }
     if (gelen.length) await AsyncStorage.setItem(SON_MESAJ, gelen[gelen.length - 1].olusturma);

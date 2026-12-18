@@ -64,8 +64,11 @@ revoke all on function public.bildirim_gonder(uuid[], jsonb) from public, anon, 
 -- ─────────────────────────────── MESAJ ─────────────────────────────────
 create or replace function public.mesaj_bildirimi() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare alicilar uuid[];
+declare alicilar uuid[]; tamam boolean;
 begin
+  -- Teslim karşılıklı onaylıdır: alıcı daha önce onayladıysa bu ikinci onaydır, teslim tamamlanmıştır.
+  select exists (select 1 from public.mesajlar m
+                 where m.eslesme = new.eslesme and m.metin = '§teslim-edildi§' and m.gonderen <> new.gonderen) into tamam;
   select array_agg(distinct i.sahip) into alicilar
   from public.ilanlar i
   where i.yerel_id in (new.kayip_id, new.bulunan_id)
@@ -77,10 +80,11 @@ begin
 
   if alicilar is not null then
     perform public.bildirim_gonder(alicilar, jsonb_build_object(
-      'title', case when new.metin = '§teslim-edildi§' then 'Eşya teslim edildi' else 'Yeni mesaj' end,
-      'body',  case when new.metin = '§teslim-edildi§'
-                    then 'Karşı taraf eşyanın sahibine teslim edildiğini bildirdi. İlanın kapatıldı.'
-                    else 'Eşleşme sohbetinde yeni bir mesajın var.' end,
+      'title', case when new.metin <> '§teslim-edildi§' then 'Yeni mesaj'
+                    when tamam then 'Teslim tamamlandı' else 'Teslim onayı' end,
+      'body',  case when new.metin <> '§teslim-edildi§' then 'Eşleşme sohbetinde yeni bir mesajın var.'
+                    when tamam then 'İki taraf da onayladı, ilanlar kapatıldı.'
+                    else 'Karşı taraf eşyanın teslim edildiğini onayladı. Sen de onaylayınca ilan kapanır.' end,
       'data',  jsonb_build_object('tur', 'mesaj', 'anahtar', new.eslesme),
       'channelId', 'eslesmeler', 'sound', 'default', 'priority', 'high', 'ttl', 86400));
   end if;

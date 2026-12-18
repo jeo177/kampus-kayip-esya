@@ -4,6 +4,7 @@ import { colors, golge, kart, TUR } from '../theme';
 import Baslik from '../components/Baslik';
 import EslesmeKarti, { IlanFoto, tarihSaat } from '../components/EslesmeKarti';
 import { binaAdi, KAMPUS } from '../data/sabitler';
+import { useTeslimSayisi } from '../data/teslimSayaci';
 
 function Sayac({ ikon, sayi, ad, onPress }) {
   return (
@@ -38,6 +39,7 @@ const ADIMLAR = [
 export default function HomeScreen({ ilanlar, tumOneriler, okunmamisToplam, onSelect, onDetay, onSekme, cevrimici, bildirim }) {
   const aktifler = ilanlar.filter((i) => (i.durum ?? 'aktif') === 'aktif');
   const bekleyen = aktifler.filter((i) => i.senkron === 'bekliyor').length;
+  const teslimSayisi = useTeslimSayisi(ilanlar.length - aktifler.length); // kendi teslimim olunca yeniden sorulur
 
   return (
     <View style={styles.container}>
@@ -50,6 +52,16 @@ export default function HomeScreen({ ilanlar, tumOneriler, okunmamisToplam, onSe
       </Baslik>
 
       <ScrollView contentContainerStyle={styles.body} showsVerticalScrollIndicator={false}>
+        {teslimSayisi != null ? (
+          <View style={styles.teslimSayac}>
+            <Ionicons name="ribbon" size={20} color={colors.greenDark} />
+            <Text style={styles.teslimSayacYazi}>
+              {teslimSayisi > 0
+                ? <>Bu dönem <Text style={{ fontWeight: '800' }}>{teslimSayisi} eşya</Text> sahibine ulaştı.</>
+                : 'Bu dönem henüz teslim yok. Eşyayı sahibine ulaştıran ilk kişi sen ol.'}
+            </Text>
+          </View>
+        ) : null}
         {!cevrimici || bekleyen > 0 ? (
           <View style={styles.banner}>
             <Ionicons name={cevrimici ? 'cloud-upload-outline' : 'cloud-offline-outline'} size={18} color={colors.amberDark} />
@@ -132,6 +144,8 @@ export default function HomeScreen({ ilanlar, tumOneriler, okunmamisToplam, onSe
 }
 
 const styles = StyleSheet.create({
+  teslimSayac: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.greenLight, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12 },
+  teslimSayacYazi: { flex: 1, color: colors.greenDark, fontSize: 13, fontWeight: '600' },
   container: { flex: 1, backgroundColor: colors.bg },
   sayaclar: { flexDirection: 'row', gap: 10 },
   sayac: { flex: 1, backgroundColor: 'rgba(255,255,255,0.10)', borderRadius: 16, paddingVertical: 10, paddingHorizontal: 12, gap: 2 },

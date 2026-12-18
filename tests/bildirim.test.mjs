@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { yeniOlaylar, TESLIM_ISARETI } from '../src/bildirim/olaylar.js';
+import { teslimDurumu, yeniOlaylar, TESLIM_ISARETI } from '../src/bildirim/olaylar.js';
 
 const oneri = (anahtar, tur = 'kayip', karar) => ({
   anahtar,
@@ -60,15 +60,30 @@ test('yalnızca karşı taraftan gelen, okunmamış yeni mesajlar bildirilir', (
   assert.equal(sonraki.mesajZamani, 45);
 });
 
-test('teslim işareti "Eşya teslim edildi" olarak bildirilir', () => {
-  const { bildirimler } = yeniOlaylar({
+test('karşı tarafın teslim onayı "Teslim onayı", iki taraf da onaylayınca "Teslim tamamlandı" olarak bildirilir', () => {
+  const tek = yeniOlaylar({
     oneriler: {},
     mesajlar: { x: [{ id: 1, metin: TESLIM_ISARETI, zaman: 60, benden: false }] },
     okunanlar: {},
     onceki: { eslesmeler: [], mesajZamani: 0 },
   });
-  assert.equal(bildirimler.length, 1);
-  assert.equal(bildirimler[0].baslik, 'Eşya teslim edildi');
+  assert.equal(tek.bildirimler.length, 1);
+  assert.equal(tek.bildirimler[0].baslik, 'Teslim onayı');
+  const iki = yeniOlaylar({
+    oneriler: {},
+    mesajlar: { x: [{ id: 1, metin: TESLIM_ISARETI, zaman: 50, benden: true }, { id: 2, metin: TESLIM_ISARETI, zaman: 60, benden: false }] },
+    okunanlar: {},
+    onceki: { eslesmeler: [], mesajZamani: 55 },
+  });
+  assert.equal(iki.bildirimler[0].baslik, 'Teslim tamamlandı');
+});
+
+test('teslim yalnızca iki taraf da onaylayınca tamamlanır', () => {
+  const t = (m) => ({ metin: TESLIM_ISARETI, benden: m });
+  assert.deepEqual(teslimDurumu([]), { ben: false, karsi: false, tamam: false });
+  assert.equal(teslimDurumu([t(true)]).tamam, false);
+  assert.equal(teslimDurumu([t(false)]).tamam, false);
+  assert.equal(teslimDurumu([{ metin: 'selam', benden: false }, t(true), t(false)]).tamam, true);
 });
 
 test('anlık bildirim kuruluysa mesaj ve teslim bildirimini sunucu gösterir: telefon ikinci kez göstermez, yeni eşleşmeyi yine bildirir', () => {

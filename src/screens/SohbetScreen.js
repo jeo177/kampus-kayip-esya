@@ -10,6 +10,7 @@ import { mesajGonder, sohbetOkundu, TESLIM_ISARETI } from '../eslestirme/eslesti
 import { ilanTeslimEt } from '../data/ilanRepository';
 import { sunucuyuYenile } from '../data/senkron';
 import { karsiRol } from './MesajlarScreen';
+import { teslimDurumu } from '../bildirim/olaylar';
 
 const saat = (ms) => new Date(ms).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 
@@ -19,7 +20,7 @@ const HAZIR = {
   bulundu: ['Merhaba, eşyan bende olabilir.', 'Ne zaman uygun olursun?', 'Güvenlik masasına bırakabilirim.'],
 };
 
-// Onaylanan eşleşme için mesajlaşma + teslim noktası. "Eşya teslim edildi" ile iki tarafın ilanı da kapanır.
+// Onaylanan eşleşme için mesajlaşma + teslim noktası. Teslim karşılıklı onaylıdır: iki taraf da onaylayınca ilanlar kapanır.
 // Mesaj önce telefona yazılır ("gönderilmeyi bekliyor"), sunucuya gidince karşı telefona ulaşır.
 export default function SohbetScreen({ oneri, mesajlar, onGeri, onEngellendi }) {
   const [metin, setMetin] = useState('');
@@ -27,7 +28,8 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri, onEngellendi }) 
   const liste = useRef(null);
   const { karsi, bulunan, anahtar, benim } = oneri;
   const mesajListesi = mesajlar?.[anahtar] ?? [];
-  const teslimEdildi = benim.durum === 'teslim-edildi' || mesajListesi.some((m) => m.metin === TESLIM_ISARETI);
+  const teslim = teslimDurumu(mesajListesi);
+  const teslimEdildi = teslim.tamam || (benim.durum === 'teslim-edildi' && !teslim.karsi);
   const sonZaman = mesajListesi.at(-1)?.zaman ?? 0;
 
   // Sohbet açıkken gelen mesajlar okunmuş sayılsın (sekmedeki rozet düşsün).
@@ -45,8 +47,8 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri, onEngellendi }) 
 
   async function teslimEt() {
     setTeslimOnay(false);
-    await mesajGonder(anahtar, TESLIM_ISARETI); // karşı telefon bunu görünce kendi ilanını kapatır
-    await ilanTeslimEt(benim.id);
+    await mesajGonder(anahtar, TESLIM_ISARETI); // karşı taraf da onaylamışsa iki ilan da kapanır
+    if (teslim.karsi) await ilanTeslimEt(benim.id);
     sunucuyuYenile();
   }
 
@@ -80,21 +82,31 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri, onEngellendi }) 
         {teslimEdildi ? (
           <View style={styles.teslimTamam}>
             <Ionicons name="checkmark-circle" size={18} color={colors.greenDark} />
-            <Text style={styles.teslimTamamYazi}>Eşya sahibine teslim edildi. İlan yayından kaldırıldı.</Text>
+            <Text style={styles.teslimTamamYazi}>{teslim.tamam ? 'Teslim tamamlandı: iki taraf da onayladı. İlanlar yayından kaldırıldı.' : 'İlanın kapalı.'}</Text>
+          </View>
+        ) : teslim.ben ? (
+          <View style={styles.bekliyor}>
+            <Ionicons name="hourglass-outline" size={18} color={colors.amberDark} />
+            <Text style={styles.bekliyorYazi}>Onayını gönderdin. {karsiRol(oneri)} da onaylayınca teslim tamamlanır.</Text>
           </View>
         ) : teslimOnay ? (
           <View style={styles.onay}>
-            <Text style={styles.onayYazi}>Eşya sahibine ulaştı mı? İki tarafın ilanı da yayından kalkacak.</Text>
+            <Text style={styles.onayYazi}>
+              {benim.tur === 'kayip' ? 'Eşyanı teslim aldın mı?' : 'Eşyayı sahibine teslim ettin mi?'} Karşı taraf da onaylayınca iki ilan da yayından kalkar.
+            </Text>
             <View style={{ flexDirection: 'row', gap: 8 }}>
               <Pressable style={styles.vazgec} onPress={() => setTeslimOnay(false)} accessibilityRole="button"><Text style={styles.vazgecYazi}>Vazgeç</Text></Pressable>
-              <Pressable style={styles.evet} onPress={teslimEt} accessibilityRole="button"><Text style={styles.evetYazi}>Evet, teslim edildi</Text></Pressable>
+              <Pressable style={styles.evet} onPress={teslimEt} accessibilityRole="button"><Text style={styles.evetYazi}>Evet, onaylıyorum</Text></Pressable>
             </View>
           </View>
         ) : (
-          <Pressable style={styles.teslimBtn} onPress={() => setTeslimOnay(true)} accessibilityRole="button">
-            <Ionicons name="checkmark-done" size={18} color={colors.white} />
-            <Text style={styles.teslimBtnYazi}>Eşya teslim edildi</Text>
-          </Pressable>
+          <>
+            {teslim.karsi ? <Text style={styles.karsiOnay}>{karsiRol(oneri)} teslimi onayladı. Sen de onaylarsan teslim tamamlanır.</Text> : null}
+            <Pressable style={styles.teslimBtn} onPress={() => setTeslimOnay(true)} accessibilityRole="button">
+              <Ionicons name="checkmark-done" size={18} color={colors.white} />
+              <Text style={styles.teslimBtnYazi}>{benim.tur === 'kayip' ? 'Eşyamı teslim aldım' : 'Eşyayı teslim ettim'}</Text>
+            </Pressable>
+          </>
         )}
       </View>
 
@@ -123,7 +135,7 @@ export default function SohbetScreen({ oneri, mesajlar, onGeri, onEngellendi }) 
             <View style={styles.sistem}>
               <Ionicons name="checkmark-done" size={14} color={colors.greenDark} />
               <Text style={styles.sistemYazi}>
-                {item.benden ? 'Eşyayı teslim edildi olarak işaretledin' : 'Karşı taraf eşyayı teslim edildi olarak işaretledi'} · {saat(item.zaman)}
+                {item.benden ? 'Teslimi onayladın' : 'Karşı taraf teslimi onayladı'} · {saat(item.zaman)}
               </Text>
             </View>
           ) : (
@@ -169,6 +181,9 @@ const styles = StyleSheet.create({
   teslimBtnYazi: { color: colors.white, fontWeight: '700', fontSize: 14 },
   teslimTamam: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.greenLight, borderRadius: 12, padding: 10 },
   teslimTamamYazi: { flex: 1, color: colors.greenDark, fontWeight: '600', fontSize: 13 },
+  bekliyor: { flexDirection: 'row', gap: 8, alignItems: 'center', backgroundColor: colors.amberLight, borderRadius: 12, padding: 10 },
+  bekliyorYazi: { flex: 1, color: colors.amberDark, fontWeight: '600', fontSize: 13 },
+  karsiOnay: { fontSize: 13, color: colors.greenDark, fontWeight: '600' },
   onay: { backgroundColor: colors.greenLight, borderRadius: 12, padding: 10, gap: 10 },
   onayYazi: { fontSize: 13, color: colors.text, fontWeight: '500' },
   vazgec: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 10, backgroundColor: colors.white },

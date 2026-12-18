@@ -4,6 +4,13 @@
 export const TESLIM_ISARETI = '§teslim-edildi§'; // eslestirmeDeposu.js ile aynı
 const EN_FAZLA_KAYIT = 500;
 
+// Teslim karşılıklı onaylıdır: iki taraf da sohbette onay gönderince tamamlanır.
+export function teslimDurumu(liste = []) {
+  const ben = liste.some((m) => m.metin === TESLIM_ISARETI && m.benden);
+  const karsi = liste.some((m) => m.metin === TESLIM_ISARETI && !m.benden);
+  return { ben, karsi, tamam: ben && karsi };
+}
+
 const kisalt = (s, n) => (s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s);
 
 // oneriler: { ilanId: [{ anahtar, benim, karsi, sonuc, karar }] }
@@ -53,9 +60,10 @@ export function yeniOlaylar({ oneriler, mesajlar, okunanlar, onceki, binaAdi = (
   for (const [anahtar, liste] of mesajlariSunucuBildirir ? [] : sohbetler) {
     const teslim = liste.find((m) => m.metin === TESLIM_ISARETI);
     if (teslim) {
+      const tamam = teslimDurumu(mesajlar[anahtar]).tamam;
       bildirimler.push({
-        baslik: 'Eşya teslim edildi',
-        govde: 'Karşı taraf eşyanın sahibine teslim edildiğini bildirdi. İlanın kapatıldı.',
+        baslik: tamam ? 'Teslim tamamlandı' : 'Teslim onayı',
+        govde: tamam ? 'İki taraf da onayladı, ilanlar kapatıldı.' : 'Karşı taraf eşyanın teslim edildiğini onayladı. Sen de onaylayınca ilan kapanır.',
         veri: { tur: 'mesaj', anahtar },
       });
       continue;
