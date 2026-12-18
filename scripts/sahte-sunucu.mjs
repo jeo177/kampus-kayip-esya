@@ -113,6 +113,8 @@ export function sahteSunucu(mod = 'ok', secenek = {}) {
         if (istek.method === 'POST') {
           const ilan = jsonGovde();
           if (gelenler.some((g) => g.yerel_id === ilan.yerel_id)) return json(409);
+          // 'etiketsiz': sunucuda foto_etiket sütunu yok (supabase/fotograf.sql çalıştırılmamış)
+          if (mod === 'etiketsiz' && 'foto_etiket' in ilan) return json(400, { code: 'PGRST204', message: "Could not find the 'foto_etiket' column" });
           if (ilan.tur === 'bulundu' && !ilan.foto_url) return json(400, { message: 'bulunan_fotolu' });
           if (kapi && gelenler.filter((g) => g.sahip === uid && g.durum === 'aktif').length >= 10) return json(400, { message: 'ilan-siniri' });
           gelenler.push({ ...ilan, sahip: uid, durum: 'aktif', olusturma: simdi() });

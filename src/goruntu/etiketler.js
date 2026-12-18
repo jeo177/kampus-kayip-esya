@@ -124,5 +124,7 @@ export function oneriOlustur({ etiketler, renk }) {
     kategori: esya.kategori,
     guven: esya.guven,
     aciklama: buyukIlk(renkAdi_ ? `${renkAdi_} ${esya.ad}` : esya.ad),
+    // İlanla birlikte saklanır ve eşleştirmeye katılır (benzerlik.js): yazı farklı olsa da fotoğraftaki eşya yakalanır.
+    etiket: renkAdi_ ? `${renkAdi_} ${esya.ad}` : esya.ad,
   };
 }

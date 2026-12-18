@@ -238,8 +238,17 @@ export const ESIK = 0.5;
 export const METIN_ALT_SINIR = 0.3;
 
 // Bir kayıp ile bir bulunan ilanı karşılaştırır. binaBul: id -> {id, ad, x, y}
+// Fotoğraftan tanınan eşya ve renk açıklamaya eklenir; açıklamada zaten geçen kelimeler tekrar eklenmez.
+// Böylece "Kütüphanede buldum" yazılmış ama fotoğrafı "siyah telefon" olan ilan "telefonumu kaybettim" ile eşleşir.
+export function fotoyluMetin(ilan) {
+  if (!ilan.fotoEtiket) return ilan.aciklama ?? '';
+  const var_ = new Set(kelimeler(ilan.aciklama ?? ''));
+  const ek = kelimeler(ilan.fotoEtiket).filter((k) => !var_.has(k));
+  return ek.length ? `${ilan.aciklama ?? ''} ${ek.join(' ')}` : ilan.aciklama ?? '';
+}
+
 export function ilanSkoru(kayip, bulunan, binaBul) {
-  const metin = metinBenzerligi(kayip.aciklama, bulunan.aciklama);
+  const metin = metinBenzerligi(fotoyluMetin(kayip), fotoyluMetin(bulunan));
   const kategori = kayip.kategori && kayip.kategori === bulunan.kategori ? 1 : 0;
   const konum = konumSkoru(binaBul(kayip.binaId), binaBul(bulunan.binaId));
   const zaman = zamanSkoru(kayip, bulunan);

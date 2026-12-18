@@ -161,10 +161,11 @@ export async function sunucuyaGonder(ilan) {
   const oturum = await oturumAl();
   let fotoUrl = ilan.fotoUrl ?? null;
   if (!fotoUrl && ilan.fotoUri) fotoUrl = await fotoYukle(ilan, oturum);
-  const { yanit } = await istek('/rest/v1/ilanlar', {
+  const gonder = (ek) => istek('/rest/v1/ilanlar', {
     method: 'POST',
     basliklar: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },
     govde: JSON.stringify({
+      ...ek,
       yerel_id: ilan.id,
       tur: ilan.tur,
       aciklama: ilan.aciklama,
@@ -175,6 +176,11 @@ export async function sunucuyaGonder(ilan) {
       foto_url: fotoUrl,
     }),
   });
+  let { yanit } = await gonder(ilan.fotoEtiket ? { foto_etiket: ilan.fotoEtiket } : {});
+  // Sunucuda foto_etiket sütunu henüz yoksa (supabase/fotograf.sql çalıştırılmadı) ilan etiketsiz gönderilir.
+  if (yanit.status === 400 && ilan.fotoEtiket && (await yanit.clone().json().catch(() => null))?.code === 'PGRST204') {
+    ({ yanit } = await gonder({}));
+  }
   // 409: aynı yerel_id zaten kayıtlı -> önceki deneme aslında ulaşmış, başarılı say.
   if (yanit.ok || yanit.status === 409) return { fotoUrl };
   // Sunucudaki ilan sınırı (supabase/giris.sql): en çok 10 aktif ilan. Kullanıcıya nedeni söylensin diye ayrı kodla bildirilir.
@@ -195,6 +201,7 @@ export function satirdanIlan(s, benimId) {
     zamanBaslangic: Date.parse(s.zaman_baslangic),
     zamanBitis: Date.parse(s.zaman_bitis),
     fotoUri: s.foto_url,
+    fotoEtiket: typeof s.foto_etiket === 'string' ? s.foto_etiket : null,
     durum: s.durum,
     olusturma: Date.parse(s.olusturma),
     sahip: s.sahip === benimId ? 'ben' : 'uzak',
@@ -206,7 +213,7 @@ export function satirdanIlan(s, benimId) {
 // Başkalarının aktif ilanlarını getirir (eşleştirme telefonda yapılır).
 export async function uzakIlanlariGetir() {
   const oturum = await oturumAl();
-  const sorgu = `select=yerel_id,sahip,tur,aciklama,kategori,bina_id,zaman_baslangic,zaman_bitis,foto_url,durum,olusturma`
+  const sorgu = `select=*`
     + `&durum=eq.aktif&sahip=neq.${oturum.kullaniciId}&order=olusturma.desc&limit=300`;
   const { yanit } = await istek(`/rest/v1/ilanlar?${sorgu}`);
   if (!yanit.ok) hataFirlat(yanit);

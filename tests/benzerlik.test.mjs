@@ -124,3 +124,17 @@ test('ortak kelime ekranda doğru yazılışla gösterilir', () => {
   assert.deepEqual(metinBenzerligi('Güneş gözlüğü', 'siyah Ray-Ban').ortak, ['gözlüğü']);
   assert.deepEqual(metinBenzerligi('Ray-Ban', 'ray ban').ortak, ['ray-ban']);
 });
+
+test('fotoğraftan tanınan eşya eşleştirmeye katılır: yazı farklı ama fotoğraftaki eşya aynı', () => {
+  const kayip = ilan('Telefonumu kaybettim', 'kutuphane', 'Elektronik', 3);
+  const bulunan = ilan('Kütüphanede masada buldum', 'kutuphane', 'Elektronik', 1);
+  assert.ok(ilanSkoru(kayip, bulunan, binaBul).skor < ESIK, 'etiketsiz eşleşmemeli');
+  const s = ilanSkoru(kayip, { ...bulunan, fotoEtiket: 'siyah telefon' }, binaBul);
+  assert.ok(s.skor >= ESIK, `skor=${s.skor}`);
+});
+
+test('fotoğraftan yalnızca renk ortaksa eşleşme sayılmaz', () => {
+  const kayip = ilan('siyah kulaklık', 'kutuphane', 'Elektronik', 3);
+  const bulunan = { ...ilan('Kütüphanede buldum', 'kutuphane', 'Elektronik', 1), fotoEtiket: 'siyah çanta' };
+  assert.ok(ilanSkoru(kayip, bulunan, binaBul).skor < ESIK);
+});

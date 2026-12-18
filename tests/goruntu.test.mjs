@@ -76,3 +76,10 @@ test('öneri metni, aynı eşyanın elle yazılmış ilanıyla eşleşir', () =>
   const skor = ilanSkoru(ilan('Siyah çantamı kaybettim', 'kutuphane', 3), ilan(o.aciklama, 'kutuphane', 2), binaBul).skor;
   assert.ok(skor >= ESIK, `skor=${skor}`);
 });
+
+test('öneri, eşleştirmede kullanılacak kısa etiketi de verir', () => {
+  const o = oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.9, index: 257 }], renk: { ad: 'siyah', oran: 0.7 } });
+  assert.equal(o.etiket, 'siyah telefon');
+  const renksiz = oneriOlustur({ etiketler: [{ text: 'Mobile phone', confidence: 0.9, index: 257 }], renk: { ad: 'siyah', oran: 0.2 } });
+  assert.equal(renksiz.etiket, 'telefon');
+});

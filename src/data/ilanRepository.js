@@ -79,6 +79,8 @@ export async function ilanEkle(v) {
     zamanBaslangic: simdi,
     zamanBitis: simdi,
     fotoUri: fotoUri ?? null,
+    // Fotoğraftan tanınan eşya ve renk ("siyah telefon"); eşleştirmede açıklamaya eklenir.
+    fotoEtiket: fotoUri && typeof v.fotoEtiket === 'string' ? v.fotoEtiket.slice(0, 60) : null,
     durum: 'aktif',
     senkron: 'bekliyor',
     denemeSayisi: 0,

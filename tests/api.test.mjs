@@ -208,3 +208,18 @@ test('bildirim jetonu kaydedilir; telefon yeni kullanıcı olursa jeton ona geç
   await B.jetonSil(jeton);
   assert.ok(!sunucular.ok.jetonlar.has(jeton));
 });
+
+test('fotoğraf etiketi sunucuya gider ve karşı telefona ulaşır', async () => {
+  await B.sunucuyaGonder({ ...bulunan, id: 'b-etiket', aciklama: 'Kütüphanede buldum', fotoEtiket: 'siyah telefon' });
+  const gelen = (await A.uzakIlanlariGetir()).find((i) => i.id === 'b-etiket');
+  assert.equal(gelen.fotoEtiket, 'siyah telefon');
+});
+
+test('sunucuda etiket sütunu yoksa ilan etiketsiz gönderilir, kaybolmaz', async () => {
+  const adres2 = await ac('etiketsiz');
+  const D = await telefon(adres2, 'D');
+  await D.sunucuyaGonder({ ...bulunan, id: 'b-eski', fotoEtiket: 'siyah telefon' });
+  const kayit = sunucular.etiketsiz.gelenler.find((g) => g.yerel_id === 'b-eski');
+  assert.ok(kayit);
+  assert.equal('foto_etiket' in kayit, false);
+});

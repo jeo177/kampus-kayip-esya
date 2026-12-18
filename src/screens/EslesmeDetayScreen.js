@@ -94,7 +94,7 @@ export default function EslesmeDetayScreen({ oneri, onGeri, onOnaylandi, onEngel
             ikon="text-outline"
             ad="Açıklama"
             deger={p.metin}
-            aciklama={sonuc.ortakKelimeler.length ? `Ortak kelimeler: ${sonuc.ortakKelimeler.join(', ')}` : 'Ortak kelime bulunamadı'}
+            aciklama={`${sonuc.ortakKelimeler.length ? `Ortak kelimeler: ${sonuc.ortakKelimeler.join(', ')}` : 'Ortak kelime bulunamadı'}${[kayip, bulunan].some((i) => i.fotoEtiket) ? `\nFotoğraftan tanınan: ${[kayip, bulunan].filter((i) => i.fotoEtiket).map((i) => i.fotoEtiket).join(', ')}` : ''}`}
           />
           <Parca
             ikon="location-outline"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -28,26 +28,37 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   const [hatalar, setHatalar] = useState({});
   const [mesaj, setMesaj] = useState(null);
   const [kaydediliyor, setKaydediliyor] = useState(false);
-  const [tani, setTani] = useState(null); // fotoğraftan öneri: { aciklama, kategori, guven } ya da null
+  const [tani, setTani] = useState(null); // fotoğraftan tanınan: { aciklama, kategori, guven, etiket } ya da null
+  const [doldurulan, setDoldurulan] = useState(null); // otomatik doldurmadan önceki değerler ("Geri al" için)
+  const guncel = useRef({ aciklama, kategori }); // tanıma bitince formun o anki hâli (kullanıcının yazdığı ezilmez)
+  guncel.current = { aciklama, kategori };
 
   const bulundu = tur === 'bulundu';
 
-  // Fotoğraf eklenince telefon eşyayı tanımaya çalışır (internetsiz). Tanıyamazsa ya da özellik yoksa hiçbir şey görünmez.
+  // Fotoğraf eklenince telefon eşyayı tanır (internetsiz) ve boş alanları hemen kendisi doldurur.
+  // Kullanıcının yazdığı hiçbir şey ezilmez. Tanıyamazsa ya da özellik yoksa (web) hiçbir şey olmaz.
   useEffect(() => {
     setTani(null);
+    setDoldurulan(null);
     if (!fotoUri) return undefined;
     let iptal = false;
-    fotografiTani(fotoUri).then((o) => { if (!iptal) setTani(o); });
+    fotografiTani(fotoUri).then((o) => {
+      if (iptal || !o) return;
+      const { aciklama: a, kategori: k } = guncel.current;
+      setTani(o);
+      setDoldurulan({ aciklama: a, kategori: k });
+      if (!a.trim()) setAciklama(o.aciklama);
+      if (!k) setKategori(o.kategori);
+      setHatalar(({ aciklama: _a, kategori: _k, ...kalan }) => kalan);
+    });
     return () => { iptal = true; };
   }, [fotoUri]);
 
-  // Öneri yalnızca boş alanları doldurur; kullanıcının yazdığı hiçbir şey ezilmez.
-  function oneriyiKullan() {
-    if (!tani) return;
-    setAciklama((a) => (a.trim() ? a : tani.aciklama));
-    setKategori((k) => k ?? tani.kategori);
-    setHatalar(({ aciklama: _a, kategori: _k, ...kalan }) => kalan);
-    setTani(null);
+  function geriAl() {
+    if (!doldurulan) return;
+    setAciklama(doldurulan.aciklama);
+    setKategori(doldurulan.kategori);
+    setDoldurulan(null);
   }
   const hassas = HASSAS_KATEGORILER.includes(kategori);
 
@@ -85,7 +96,7 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
     setHatalar({});
     let ilan;
     try {
-      ilan = await ilanEkle({ tur, aciklama, kategori, binaId, fotoUri });
+      ilan = await ilanEkle({ tur, aciklama, kategori, binaId, fotoUri, fotoEtiket: fotoUri ? tani?.etiket : null });
     } catch (e) {
       setKaydediliyor(false);
       if (e.hatalar) {
@@ -157,15 +168,14 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
               <View style={styles.tani}>
                 <Ionicons name="sparkles-outline" size={18} color={colors.navy} />
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.taniBaslik}>Telefon fotoğrafta şunu gördü (telefonda, internetsiz)</Text>
-                  <Text style={styles.taniMetin}>{tani.aciklama} · %{Math.round(tani.guven * 100)}</Text>
+                  <Text style={styles.taniBaslik}>Fotoğraftan tanındı (telefonda, internetsiz)</Text>
+                  <Text style={styles.taniMetin}>{tani.aciklama} · %{Math.round(tani.guven * 100)} · eşleştirmede de kullanılır</Text>
                 </View>
-                <Pressable style={styles.taniBtn} onPress={oneriyiKullan} accessibilityRole="button">
-                  <Text style={styles.taniBtnYazi}>Formu doldur</Text>
-                </Pressable>
-                <Pressable onPress={() => setTani(null)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Öneriyi kapat">
-                  <Ionicons name="close" size={18} color={colors.gray} />
-                </Pressable>
+                {doldurulan && (doldurulan.aciklama !== aciklama || doldurulan.kategori !== kategori) ? (
+                  <Pressable style={styles.taniBtn} onPress={geriAl} accessibilityRole="button">
+                    <Text style={styles.taniBtnYazi}>Geri al</Text>
+                  </Pressable>
+                ) : null}
               </View>
             ) : null}
             {hatalar.fotoUri ? <Text style={styles.hata}>{hatalar.fotoUri}</Text> : null}
