@@ -7,7 +7,7 @@ import {
   engeliGonder, engeliSunucudanKaldir, ilanDurumGuncelle, mesajiSunucuyaGonder, sikayetiGonder, mesajlariSunucudanGetir, sunucudanIlanSil, sunucuHazirMi, sunucuyaGonder, uzakIlanlariGetir,
 } from './api';
 import { silinecekleriOku, silinecekEkle, silinecektenCikar, teslimdenCikar, teslimEkle, teslimleriOku, uzakIlanlariYaz } from './uzakDepo';
-import { bekleyenMesajlar, mesajGonderildi, mesajlariGetir, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
+import { bekleyenMesajlar, mesajGonderildi, mesajReddedildi, mesajlariGetir, sunucuMesajlariniBirlestir, TESLIM_ISARETI } from '../eslestirme/eslestirmeDeposu';
 import { teslimDurumu } from '../bildirim/olaylar';
 
 // Offline kuyruk: 'bekliyor' durumundaki ilanları internet gelince sırayla gönderir.
@@ -108,12 +108,30 @@ async function yenile() {
 
   try {
     for (const id of await silinecekleriOku()) {
-      await sunucudanIlanSil(id);
-      await silinecektenCikar(id);
+      try {
+        await sunucudanIlanSil(id);
+        await silinecektenCikar(id);
+      } catch (e) {
+        if (e.kalici) {
+          console.warn('[senkron] silme kalıcı reddedildi, kuyruktan çıkarıldı', id, e.durum ?? '');
+          await silinecektenCikar(id);
+          continue;
+        }
+        throw e;
+      }
     }
     for (const id of await teslimleriOku()) {
-      await ilanDurumGuncelle(id, 'teslim-edildi');
-      await teslimdenCikar(id);
+      try {
+        await ilanDurumGuncelle(id, 'teslim-edildi');
+        await teslimdenCikar(id);
+      } catch (e) {
+        if (e.kalici) {
+          console.warn('[senkron] teslim kalıcı reddedildi, kuyruktan çıkarıldı', id, e.durum ?? '');
+          await teslimdenCikar(id);
+          continue;
+        }
+        throw e;
+      }
     }
 
     // Mesaj yazma kuralı (RLS) kullanıcının ilanının sunucuda olmasını ister; ilanlar önce gitti.
@@ -123,6 +141,11 @@ async function yenile() {
         await mesajGonderildi(m.anahtar, m.id);
       } catch (e) {
         if (e.durum === 401 || e.durum === 403) continue; // ilanı henüz sunucuda değil: sonra tekrar
+        if (e.kalici) {
+          console.warn('[senkron] mesaj kalıcı reddedildi, kuyruktan çıkarıldı', m.id, e.durum ?? '');
+          await mesajReddedildi(m.anahtar, m.id);
+          continue;
+        }
         throw e;
       }
     }

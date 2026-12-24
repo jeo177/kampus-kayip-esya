@@ -132,28 +132,34 @@ async function istek(yol, secenek = {}) {
 async function fotoYukle(ilan, oturum) {
   if (!ayar.fotoGonder) return null;
   const uzanti = /.png$/i.test(ilan.fotoUri) ? 'png' : /.webp$/i.test(ilan.fotoUri) ? 'webp' : 'jpg';
-  const yol = `${oturum.kullaniciId}/${encodeURIComponent(ilan.id)}.${uzanti}`;
+  const yolOlustur = (o) => `${o.kullaniciId}/${encodeURIComponent(ilan.id)}.${uzanti}`;
   const gonder = async (o) => {
     try {
-      const { status } = await ayar.fotoGonder(ilan.fotoUri, `${URL}/storage/v1/object/fotograflar/${yol}`, {
-        apikey: KEY, Authorization: `Bearer ${o.token}`, 'x-upsert': 'true',
-      });
+      const { status } = await ayar.fotoGonder(
+        ilan.fotoUri,
+        `${URL}/storage/v1/object/fotograflar/${yolOlustur(o)}`,
+        { apikey: KEY, Authorization: `Bearer ${o.token}`, 'x-upsert': 'true' },
+        FOTO_ZAMAN_ASIMI_MS,
+      );
       return status;
     } catch (e) {
+      if (e?.name === 'AbortError' || e?.kod === 'zaman-asimi') throw new SunucuHatasi('zaman-asimi');
       throw Object.assign(new SunucuHatasi('foto'), { ayrinti: String(e?.message ?? e) });
     }
   };
-  let durum = await gonder(oturum);
+  let aktifOturum = oturum;
+  let durum = await gonder(aktifOturum);
   if (durum === 401) {
-    // Oturum süresi dolmuş: istek() ile aynı kural, bir kez yenileyip tekrar dene.
-    if (bellekOturum?.token === oturum.token) bellekOturum = { ...bellekOturum, bitis: 0 };
-    durum = await gonder(await oturumAl());
+    // Oturum süresi dolmuş: istek() ile aynı kural, bir kez yenileyip yeni kullanıcı yoluyla tekrar dene.
+    if (bellekOturum?.token === aktifOturum.token) bellekOturum = { ...bellekOturum, bitis: 0 };
+    aktifOturum = await oturumAl();
+    durum = await gonder(aktifOturum);
   }
   if (durum < 200 || durum >= 300) {
     const gecici = durum >= 500 || durum === 408 || durum === 429;
     throw new SunucuHatasi(gecici ? 'sunucu' : 'reddedildi', durum);
   }
-  return `${URL}/storage/v1/object/public/fotograflar/${yol}`;
+  return `${URL}/storage/v1/object/public/fotograflar/${yolOlustur(aktifOturum)}`;
 }
 
 // İlanı (varsa önce fotoğrafını) gönderir. Dönen fotoUrl yerelde saklanır ki tekrar denemede yeniden yüklenmesin.

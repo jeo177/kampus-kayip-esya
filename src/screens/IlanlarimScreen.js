@@ -65,14 +65,19 @@ export default function IlanlarimScreen({ ilanlar, oneriler, cevrimici, bildirim
   }
 
   async function onayla() {
+    if (!onay) return;
     const { id, islem } = onay;
     setOnay(null);
-    if (islem === 'sil') await ilanSil(id);
-    else {
-      await ilanTeslimEt(id);
-      setMesaj('İlan yayından kaldırıldı ve "Teslim edilen" sekmesine taşındı.');
+    try {
+      if (islem === 'sil') await ilanSil(id);
+      else {
+        await ilanTeslimEt(id);
+        setMesaj('İlan yayından kaldırıldı ve "Teslim edilen" sekmesine taşındı.');
+      }
+      sunucuyuYenile();
+    } catch {
+      setMesaj('İşlem tamamlanamadı. Tekrar dene.');
     }
-    sunucuyuYenile();
   }
 
   return (

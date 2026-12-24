@@ -16,9 +16,9 @@ function onizleme(m) {
 
 // Eşleşmelerin sohbet listesi: en son yazışılan üstte, okunmamışlar rozetli.
 export default function MesajlarScreen({ onaylananlar, mesajlar, okunmamis, onAc, onSekme }) {
-  const sirali = [...onaylananlar].sort((a, b) => {
-    const za = (mesajlar[a.anahtar] ?? []).at(-1)?.zaman ?? 0;
-    const zb = (mesajlar[b.anahtar] ?? []).at(-1)?.zaman ?? 0;
+  const sirali = [...(onaylananlar ?? [])].sort((a, b) => {
+    const za = (mesajlar?.[a.anahtar] ?? []).at(-1)?.zaman ?? 0;
+    const zb = (mesajlar?.[b.anahtar] ?? []).at(-1)?.zaman ?? 0;
     return zb - za;
   });
 

@@ -82,7 +82,8 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
         return galeridenSec();
       }
       const sonuc = await ImagePicker.launchCameraAsync({ quality: 0.6, allowsEditing: true, aspect: [4, 3] });
-      if (!sonuc.canceled) temizle('fotoUri', setFotoUri)(sonuc.assets[0].uri);
+      const uri = sonuc?.assets?.[0]?.uri;
+      if (!sonuc?.canceled && uri) temizle('fotoUri', setFotoUri)(uri);
     } catch {
       // Web'de ve kamerası olmayan cihazlarda kamera açılamayabilir.
       galeridenSec();
@@ -90,8 +91,18 @@ export default function IlanOlusturScreen({ baslangicTur = 'kayip', onKaydedildi
   }
 
   async function galeridenSec() {
-    const sonuc = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 });
-    if (!sonuc.canceled) temizle('fotoUri', setFotoUri)(sonuc.assets[0].uri);
+    try {
+      const izin = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!izin.granted) {
+        setMesaj('Galeri izni verilmedi. Ayarlardan izin verip tekrar deneyebilirsin.');
+        return;
+      }
+      const sonuc = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.6 });
+      const uri = sonuc?.assets?.[0]?.uri;
+      if (!sonuc?.canceled && uri) temizle('fotoUri', setFotoUri)(uri);
+    } catch {
+      setMesaj('Galeri açılamadı. Tekrar dene.');
+    }
   }
 
   async function gonder() {

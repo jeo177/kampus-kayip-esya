@@ -81,6 +81,15 @@ export function mesajGonderildi(anahtar, id) {
   });
 }
 
+export function mesajReddedildi(anahtar, id) {
+  return sirala(async () => {
+    const m = await yazmakIcinOku(AsyncStorage, MESAJ, {});
+    m[anahtar] = (m[anahtar] ?? []).map((x) => (x.id === id ? { ...x, senkron: 'reddedildi' } : x));
+    await AsyncStorage.setItem(MESAJ, JSON.stringify(m));
+    bildir();
+  });
+}
+
 // Sunucudan gelen mesajları yerel listeye katar (aynı id varsa "gönderildi" yapar).
 export function sunucuMesajlariniBirlestir(gelenler) {
   if (!gelenler.length) return Promise.resolve(0);

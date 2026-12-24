@@ -43,14 +43,36 @@ export function fotoyuSil(uri) {
 // Fotoğrafı verilen adrese yükler ve HTTP durum kodunu döndürür.
 // Telefonda dosya yerel yükleyiciyle (expo-file-system File.upload) gönderilir: dosyayı JS'e okuyup
 // fetch gövdesine koymak React Native'de güvenilir değil (ilk sürümde gönderim burada takılıyordu).
-export async function fotoGonder(uri, url, basliklar) {
+export async function fotoGonder(uri, url, basliklar, sure = 30000) {
   if (Platform.OS === 'web') {
-    const blob = await (await fetch(uri)).blob(); // data: ya da http adresi
-    const y = await fetch(url, { method: 'POST', headers: { ...basliklar, 'Content-Type': blob.type || 'image/jpeg' }, body: blob });
-    return { status: y.status };
+    const kontrol = new AbortController();
+    const zamanlayici = setTimeout(() => kontrol.abort(), sure);
+    try {
+      const blob = await (await fetch(uri, { signal: kontrol.signal })).blob(); // data: ya da http adresi
+      const y = await fetch(url, {
+        method: 'POST',
+        signal: kontrol.signal,
+        headers: { ...basliklar, 'Content-Type': blob.type || 'image/jpeg' },
+        body: blob,
+      });
+      return { status: y.status };
+    } finally {
+      clearTimeout(zamanlayici);
+    }
   }
   const { File } = require('expo-file-system');
   const tur = /.png$/i.test(uri) ? 'image/png' : /.webp$/i.test(uri) ? 'image/webp' : 'image/jpeg';
-  const sonuc = await new File(uri).upload(url, { httpMethod: 'POST', headers: { ...basliklar, 'Content-Type': tur } });
-  return { status: sonuc.status };
+  let zamanlayici;
+  const zamanAsimi = new Promise((_, reddet) => {
+    zamanlayici = setTimeout(() => reddet(Object.assign(new Error('zaman-asimi'), { name: 'AbortError' })), sure);
+  });
+  try {
+    const sonuc = await Promise.race([
+      new File(uri).upload(url, { httpMethod: 'POST', headers: { ...basliklar, 'Content-Type': tur } }),
+      zamanAsimi,
+    ]);
+    return { status: sonuc.status };
+  } finally {
+    clearTimeout(zamanlayici);
+  }
 }

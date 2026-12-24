@@ -223,3 +223,36 @@ test('sunucuda etiket sütunu yoksa ilan etiketsiz gönderilir, kaybolmaz', asyn
   assert.ok(kayit);
   assert.equal('foto_etiket' in kayit, false);
 });
+
+test('fotoğraf yükleme zaman aşımına uğrarsa zaman-asimi hatası döner', async () => {
+  const T = await telefon(adres, 'foto-timeout');
+  T.apiAyarla({
+    fotoGonder: async () => { throw Object.assign(new Error('zaman-asimi'), { name: 'AbortError' }); },
+  });
+  await assert.rejects(T.sunucuyaGonder({ ...bulunan, id: 'b-timeout' }), (e) => e.kod === 'zaman-asimi' && !e.kalici);
+});
+
+test('fotoğraf yüklemede 401 sonrası yeni oturumun kullanıcı yolu kullanılır', async () => {
+  const T = await telefon(adres, 'foto-401');
+  const ilk = await T.oturumAl();
+  const urlListesi = [];
+  let ilkCagri = true;
+  T.apiAyarla({
+    fotoGonder: async (uri, url, basliklar) => {
+      urlListesi.push(url);
+      if (ilkCagri) {
+        ilkCagri = false;
+        return { status: 401 };
+      }
+      const y = await fetch(url, { method: 'POST', headers: { ...basliklar, 'Content-Type': 'image/jpeg' }, body: Buffer.from('jpeg') });
+      return { status: y.status };
+    },
+  });
+  sunucular.ok.tokenlariGecersizYap();
+  const { fotoUrl } = await T.sunucuyaGonder({ ...bulunan, id: 'b-401' });
+  const son = await T.oturumAl();
+  assert.equal(urlListesi.length, 2);
+  assert.ok(urlListesi[0].includes(`/${ilk.kullaniciId}/b-401.jpg`));
+  assert.ok(urlListesi[1].includes(`/${son.kullaniciId}/b-401.jpg`));
+  assert.ok(fotoUrl.includes(`/${son.kullaniciId}/b-401.jpg`));
+});
