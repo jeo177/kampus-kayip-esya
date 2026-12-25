@@ -114,10 +114,14 @@ on conflict do nothing;
 
 -- ─────────────────────────────── İLAN SINIRI ───────────────────────────
 -- Bir kullanıcının en çok 10 aktif ilanı olabilir: sahte ilanla listeyi doldurmak engellenir.
+-- Hem eklemede hem de teslim edilmiş ilanı tekrar aktif yapma girişiminde (UPDATE) çalışır.
 create or replace function public.ilan_siniri() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if (select count(*) from public.ilanlar where sahip = new.sahip and durum = 'aktif') >= 10 then
+  if new.durum = 'aktif'
+     and (select count(*) from public.ilanlar
+          where sahip = new.sahip and durum = 'aktif'
+            and (tg_op = 'INSERT' or id <> new.id)) >= 10 then
     raise exception 'ilan-siniri';
   end if;
   return new;
@@ -125,5 +129,5 @@ end $$;
 revoke all on function public.ilan_siniri() from public, anon, authenticated;
 
 drop trigger if exists ilan_siniri_tetik on public.ilanlar;
-create trigger ilan_siniri_tetik before insert on public.ilanlar
+create trigger ilan_siniri_tetik before insert or update of durum on public.ilanlar
   for each row execute function public.ilan_siniri();

@@ -70,11 +70,12 @@ function Uygulama() {
   // Kampüs kodu: telefon "üyeyim" bilgisini hatırlar (internet yokken de açılsın); gerçek karar sunucuda verilir.
   useEffect(() => { uyeligiHatirla().then((v) => v && setKapi((k) => (k === 'bekliyor' ? 'acik' : k))); }, []);
   useEffect(() => {
+    if (kosullar !== true) return undefined;
     const yenile = () => kapiDurumu().then((d) => { if (d !== 'bilinmiyor') setKapi(d); });
     kapiyiYenile = yenile;
     yenile(); // açılışta ve bağlantı geri geldiğinde sor
     return () => { kapiyiYenile = () => {}; };
-  }, [cevrimici]);
+  }, [cevrimici, kosullar]);
 
   // Anlık bildirim: kampüse girildikten sonra bildirim jetonu sunucuya bırakılır (izin yoksa hiçbir şey yapılmaz).
   useEffect(() => { if (kapi === 'acik' && cevrimici) anlikBildirimiKur(); }, [kapi, cevrimici]);
@@ -86,7 +87,7 @@ function Uygulama() {
 
   // Dokunulan bildirimin ekranını aç. Uygulama yeni açıldıysa öneriler yüklenene kadar bekler.
   useEffect(() => {
-    if (!acilacak || acilis || !kosullar) return;
+    if (!acilacak || acilis || !kosullar || kapi !== 'acik') return;
     if (acilacak.tur === 'eslesmeler') {
       setAcilacak(null);
       sekmeyeGit('ilanlarim');
@@ -97,7 +98,7 @@ function Uygulama() {
     setAcilacak(null);
     setSekme(acilacak.tur === 'mesaj' ? 'mesajlar' : 'anasayfa');
     setYigin([{ ekran: acilacak.tur === 'mesaj' ? 'sohbet' : 'detay', veri: o }]);
-  }, [acilacak, acilis, kosullar, es.oneriler]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [acilacak, acilis, kosullar, kapi, es.oneriler]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Bağlantı geri gelince bekleyen ilanlar otomatik gönderilir (offline kısıtı).
   useEffect(() => senkronuBaslat(setCevrimici), []);
@@ -105,9 +106,9 @@ function Uygulama() {
   // Bağlantı gelince "İnternet yok" diyen eski bildirim ekranda kalmasın.
   useEffect(() => { if (cevrimici) setBildirim(null); }, [cevrimici]);
 
-  // Uygulama açıkken 10 sn'de bir sunucuyla eşitle (yeni ilan ve mesajlar). Arka plandayken durur.
+  // Uygulama açıkken 10 sn'de bir sunucuyla eşitle (yeni ilan ve mesajlar). Koşullar ve kampüs kapısı geçilmeden başlamaz.
   useEffect(() => {
-    if (!sunucuHazirMi()) return undefined;
+    if (!sunucuHazirMi() || kosullar !== true || kapi !== 'acik') return undefined;
     let zamanlayici = null;
     const baslat = () => {
       if (zamanlayici) return;
@@ -118,7 +119,7 @@ function Uygulama() {
     baslat();
     const abonelik = AppState.addEventListener('change', (d) => (d === 'active' ? baslat() : durdur()));
     return () => { durdur(); abonelik.remove(); };
-  }, []);
+  }, [kosullar, kapi]);
 
   // Android geri tuşu önce açık ekranı kapatsın, uygulamadan çıkmasın.
   useEffect(() => {

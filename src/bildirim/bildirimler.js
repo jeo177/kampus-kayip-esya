@@ -102,8 +102,8 @@ async function kontrolEt() {
   if (!izin.granted) return [];
   for (const b of bildirimler) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: b.baslik, body: b.govde, data: b.veri, ...(Platform.OS === 'android' ? { channelId: KANAL } : {}) },
-      trigger: null,
+      content: { title: b.baslik, body: b.govde, data: b.veri },
+      trigger: Platform.OS === 'android' ? { channelId: KANAL } : null,
     }).catch((e) => console.warn('[bildirim] gösterilemedi', e.message));
   }
   return bildirimler;
@@ -161,7 +161,12 @@ export async function bildirimIzniIste() {
 export function bildirimDokunuslariniDinle(ac) {
   if (!destekli) return () => {};
   Notifications.getLastNotificationResponseAsync()
-    .then((y) => { if (y) { ac(y.notification.request.content.data); Notifications.clearLastNotificationResponseAsync?.(); } })
+    .then((y) => {
+      if (y) {
+        ac(y.notification.request.content.data);
+        Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+      }
+    })
     .catch(() => {});
   const abonelik = Notifications.addNotificationResponseReceivedListener((y) => ac(y.notification.request.content.data));
   return () => abonelik.remove();

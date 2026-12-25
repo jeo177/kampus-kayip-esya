@@ -20,7 +20,7 @@ export default function EslesmelerScreen({ ilan, oneriler, onGeri, onDetay }) {
           <BosDurum
             ikon="search-outline"
             baslik="Şimdilik benzer ilan yok"
-            metin="Yeni bir ilan geldiğinde sistem otomatik karşılaştırıp burada gösterecek."
+            metin="Yeni bir ilan geldiğinde sistem otomatik karşılaştırıp burada gösterecek. Aynı telefondan verilen kendi ilanların birbiriyle eşleşmez."
           />
         }
         ListFooterComponent={bekleyen.length ? <Text style={styles.not}>“Bu değil” dediğin öneriler gizlenir ve bir daha önerilmez.</Text> : null}

@@ -8,7 +8,7 @@ Kaybedilen eşyayı, onu bulan kişiyle **otomatik eşleştirerek** buluşturan 
 ![React Native](https://img.shields.io/badge/React_Native-0.88-1E3A8A?logo=react&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-16A34A?logo=supabase&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-F59E0B)
-![Sürüm](https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.7.0-64748B)
+![Sürüm](https://img.shields.io/badge/S%C3%BCr%C3%BCm-0.10.0-64748B)
 
 </div>
 
@@ -34,7 +34,7 @@ Uygulamaya girmek için **kampüs kodu** gerekiyor. Kod, uygulamayı kampüste d
 ## Neler yapabiliyor?
 
 **İlan vermek**
-- "Kaybettim" ya da "Buldum" seçilip açıklama, kategori, bina ve zaman aralığı giriliyor.
+- "Kaybettim" ya da "Buldum" seçilip açıklama, kategori ve bina giriliyor; tarih ve saat otomatik kaydediliyor.
 - Bulunan eşya için fotoğraf zorunlu; kamera izni verilmezse fotoğraf galeriden seçilebiliyor.
 - Anlamsız açıklamalar ("....", "aaaa") kabul edilmiyor, çünkü bu tür ilanlar hiçbir şeyle eşleşmiyor.
 - **Fotoğraftan öneri:** fotoğraf eklenince telefon eşyayı tanımaya çalışıyor ve açıklama ile kategori öneriyor ("Siyah çanta · %86"). Tanıma telefonda, internetsiz yapılıyor (Google ML Kit); fotoğraf bu amaçla telefondan çıkmıyor. Öneri yalnızca boş alanları dolduruyor, kullanıcının yazdığı hiçbir şey değişmiyor.
@@ -56,7 +56,7 @@ Uygulamaya girmek için **kampüs kodu** gerekiyor. Kod, uygulamayı kampüste d
 **Yazışmak ve teslim etmek**
 - Onaylanan eşleşme için uygulama içinden mesajlaşılıyor; numara ya da isim paylaşılmıyor.
 - Bulunan eşyanın binasındaki güvenlik masası teslim noktası olarak öneriliyor.
-- "Eşya teslim edildi" butonuyla ilan kapanıyor. Karşı tarafa bilgi mesajı gidiyor, onun ilanı da otomatik kapanıyor.
+- "Eşya teslim edildi" butonuyla karşılıklı teslim onayı başlatılıyor; iki taraf da onaylayınca her iki ilan kapanıyor ve dönem teslim sayacı artıyor.
 
 **Şikâyet etmek ve engellemek**
 - Eşleşme detayında ve sohbette bayrak simgesiyle ilan ya da kişi şikâyet edilebiliyor.
@@ -79,7 +79,7 @@ Puan sunucuda değil telefonda hesaplanıyor (`src/eslestirme/benzerlik.js`). Su
 | Zaman | %15 | Eşya kaybolduktan kısa süre sonra bulunduysa puan yüksek, günler geçtikçe düşük. |
 | Kategori | %15 | Aynı kategori tam puan. |
 
-Toplam puan %50'yi geçen ilanlar öneri olarak gösteriliyor. İki kural öneriyi her durumda engelliyor: açıklamalar birbirine hiç benzemiyorsa ya da eşya, kaybolduğu saatten önce bulunmuş görünüyorsa. Fotoğraflar puana katılmıyor; kullanıcı fotoğrafa bakarak kararı kendisi veriyor.
+Toplam puan %50'yi geçen ilanlar öneri olarak gösteriliyor. İki kural öneriyi her durumda engelliyor: açıklamalar birbirine hiç benzemiyorsa ya da eşya, kaybolduğu saatten önce bulunmuş görünüyorsa. Fotoğraftan cihaz içi tanınan eşya etiketi de açıklama puanına destek olarak katılıyor; son kararı kullanıcı fotoğrafa bakarak veriyor.
 
 ## Teknik yapı
 
@@ -169,7 +169,7 @@ npx eas-cli build -p android --profile production   # Play Store için AAB
 npm test
 ```
 
-74 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt) sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
+88 birim testi var; 12'si gönderim kuyruğunu (kişisel kısıt), 25'i sunucu/API davranışını, 20'si benzerlik motorunu ve 15'i görüntü tanımayı sınıyor. Benzerlik motorunu (eş anlamlar, ekler, zaman kuralı), aynı anda yapılan yazma işlemlerinde veri kaybını ve sunucu davranışını kontrol ediyorlar. Sunucu testleri yerelde çalışan küçük bir sahte sunucuyla iki ayrı telefonu taklit ediyor: ilanın karşı tarafa ulaşması, fotoğraf yükleme, mesajlaşma, ilgisiz bir kullanıcının sohbeti göremediği, teslim edilen ilanın listeden kalktığı ve sunucu hata verdiğinde uygulamanın çökmediği durumlar test ediliyor.
 
 Gerçek Supabase projesine karşı aynı senaryolar şu komutla da denenebiliyor (deneme ilanlarını ve hesaplarını sonunda siliyor; bir deneme şikâyeti kayıtta kalıyor):
 
@@ -201,7 +201,7 @@ raporlar/               haftalık raporlar
 - Anlık bildirim için Firebase ve Expo ayarının yapılmış olması gerekiyor (`docs/kurulum-giris-bildirim.md`). Ayar yoksa ya da Android uyandırmayı geciktirirse bildirimler birkaç dakika gecikmeyle geliyor.
 - Bazı fakülte binaları OpenStreetMap'te adıyla işaretli olmadığı için haritada gösterilmiyor; bu binaların mesafesi yaklaşık hesaplanıyor.
 - Giriş kapısı ortak bir kampüs kodu: kodu öğrenen dışarıdan biri de girebilir. Kod değiştirilebiliyor ve istenmeyen kullanıcı sunucudan çıkarılabiliyor; kişiye özel doğrulama (okul e-postası) yok.
-- Fotoğraftan öneri, Google'ın hazır genel modeliyle yaklaşık 450 nesne türünü tanıyor: telefon, bilgisayar, çanta, gözlük, ayakkabı, şemsiye, giysi, takı. **Cüzdan, kulaklık, anahtar, kitap ve şişe tanınmıyor**; onlarda öneri çıkmıyor, açıklamayı kullanıcı yazıyor.
+- Fotoğraftan öneri, Google ML Kit varsayılan modeli ve 107 taşınabilir eşyalık geniş MobileNet modeliyle çalışıyor; yine de tanınmayan nadir eşyalarda öneri uydurulmaz, kullanıcıya uyarı gösterilir ve açıklamayı kendisi yazar.
 - Eşleştirme kural tabanlı. Fotoğraf benzerliği ileride eklenebilir.
 - Oturum telefona bağlı olduğu için uygulama silinip yeniden kurulursa eski ilanlar o telefondan yönetilemiyor.
 
@@ -221,10 +221,10 @@ Bu depo, **Mobil Uygulama Geliştirme** dersinin 6 haftalık final projesidir.
 | :-: | :-- | :-- |
 | 1 | Problem, kullanıcılar, fikir, Git deposu | Tamamlandı |
 | 2 | Ekran akışı, mimari, rakip incelemesi, açılış ekranı | Tamamlandı |
-| 3 | İlan verme, kamera, internetsiz kayıt, imzalı sürüm | Tamamlandı, Play iç test yüklemesi bekliyor |
+| 3 | İlan verme, kamera, internetsiz kayıt, imzalı sürüm | Tamamlandı |
 | 4 | Eşleştirme, mesajlaşma, teslim, hata yönetimi, AI kodunu sorgulama | Tamamlandı |
-| 5 | Test planı, mağaza sayfası, gizlilik politikası | Planlandı |
-| 6 | Kod dondurma, final paketi, sunum | Planlandı |
+| 5 | Test planı, mağaza sayfası, gizlilik politikası | Tamamlandı |
+| 6 | Kod dondurma, final paketi, sunum | Tamamlandı |
 
 Belgeler:
 
@@ -234,6 +234,6 @@ Belgeler:
 - [İmzalama notları](docs/imzalama-notu.md) ve [Play Console iç test planı](docs/play-console-plani.md)
 - [Gizlilik politikası](docs/gizlilik-politikasi.md) ve [kullanım koşulları](docs/kullanim-kosullari.md)
 - [Mağaza metinleri, görseller ve form yanıtları](magaza/play-metinleri.md)
-- Haftalık raporlar: [Hafta 1](raporlar/Hafta1-Rapor.pdf) · [Hafta 2](raporlar/Hafta2-Rapor.pdf) · [Hafta 3](raporlar/Hafta3-Rapor.pdf)
+- Haftalık raporlar: [Hafta 1](raporlar/Hafta1-Rapor.pdf) · [Hafta 2](raporlar/Hafta2-Rapor.pdf) · [Hafta 3](raporlar/Hafta3-Rapor.pdf) · [Hafta 4](raporlar/Hafta4-Rapor.pdf) · [Hafta 5](raporlar/Hafta5-Rapor.pdf) · [Hafta 6](raporlar/Hafta6-Rapor.pdf)
 
 Geliştirme sırasında yapay zekâ desteği alındı. Ders kuralı gereği her kullanım, alınan çıktı ve üzerinde yapılan değişiklik AI günlüğüne kaydedildi.

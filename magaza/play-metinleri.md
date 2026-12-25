@@ -1,6 +1,6 @@
 # EşleBul – Play Console metinleri ve form yanıtları
 
-Play Console'da istenen alanlara buradan kopyalanır. Yanıtlar uygulamanın 0.7.0 sürümünün gerçekte yaptıklarına göre yazıldı; uygulama değişirse burası da güncellenmeli.
+Play Console'da istenen alanlara buradan kopyalanır. Yanıtlar uygulamanın 0.10.0 sürümünün gerçekte yaptıklarına göre güncellendi.
 
 ## Mağaza girişi
 
@@ -19,25 +19,27 @@ Kampüste kaybettiğin eşyayı, onu bulan kişinin ilanıyla otomatik eşleşti
 **Tam açıklama** (en fazla 4000 karakter)
 
 ```
-Kütüphanede kulaklığını mı unuttun? Yemekhanede bir cüzdan mı buldun? EşleBul, Muş Alparslan Üniversitesi yerleşkesinde eşyasını kaybeden ile bulan kişiyi bir araya getirir.
+Kütüphanede kulaklığını mı unuttun? Yemekhanede bir cüzdan ya da öğrenci kartı mı buldun? EşleBul, Muş Alparslan Üniversitesi yerleşkesinde eşyasını kaybeden ile bulan kişiyi bir araya getirir.
 
 NASIL ÇALIŞIR?
-1. Kaybettiğin ya da bulduğun eşyayı birkaç kelimeyle anlat; binayı ve zamanı seç.
-2. EşleBul ilanını diğer ilanlarla karşılaştırır ve benzer olanları yüzdesiyle gösterir.
-3. Doğru eşleşmeyi onayla, uygulama içinden yazış ve eşyanı teslim al.
+1. Kaybettiğin ya da bulduğun eşyayı birkaç kelimeyle anlat ve binayı seç (tarih/saat otomatik kaydedilir).
+2. EşleBul ilanını diğer ilanlarla karşılaştırır, benzer olanları yüzdesiyle ve kampüs haritasında gösterir.
+3. Doğru eşleşmeyi onayla, uygulama içinden yazış ve iki tarafın onayıyla eşyanı teslim al.
 
 ÖNE ÇIKANLAR
 • Otomatik eşleşme: İlanları tek tek aramazsın, uygun olanlar sana gösterilir.
-• Açık gerekçe: Ortak kelimeler, bina, zaman ve kategori puanını ayrı ayrı görürsün.
-• Numara paylaşmadan mesajlaşma: Ad, telefon ve e-posta istenmez.
+• Açık gerekçe ve kampüs haritası: Ortak kelimeler, binalar arası mesafe, zaman ve kategori puanını ayrı ayrı görürsün.
+• Fotoğraftan hızlı öneri: Eklenen fotoğraf telefonda, internetsiz incelenip boş alanlar için eşya ve renk önerisi sunar.
+• Anlık ve arka plan bildirimleri: Yeni eşleşme, mesaj ve teslim onayı geldiğinde haber alırsın.
+• Numara paylaşmadan mesajlaşma: Ad, telefon ve e-posta istenmez; giriş kampüs koduyla yapılır.
 • İnternetsiz kayıt: Bağlantı yokken verdiğin ilan telefonda saklanır, internet gelince gönderilir.
-• Güvenli teslim önerisi: Teslim için binanın güvenlik masası önerilir.
+• Karşılıklı teslim onayı: Teslim için binanın güvenlik masası önerilir; iki taraf onaylayınca ilanlar kapanır.
 • Şikâyet ve engelleme: Uygunsuz bir ilanı ya da kişiyi şikâyet edebilir, engelleyebilirsin.
 • Verilerin senin elinde: Hesabını ve bütün verilerini Profil ekranından silebilirsin.
 
 BİLMEN GEREKENLER
 • Bina listesi yalnızca Muş Alparslan Üniversitesi yerleşkesine göre hazırlandı.
-• İlanların ve eklediğin fotoğraflar uygulamayı kullanan herkese açıktır. Kimlik ya da kart fotoğrafında numaraları kapat.
+• İlanların ve eklediğin fotoğraflar uygulamayı kullanan herkese açıktır. Öğrenci kartı, kimlik ya da cüzdan fotoğrafında numaraları kapat.
 • EşleBul bir öğrenci projesidir, üniversitenin resmî uygulaması değildir.
 
 Ücretsizdir ve reklam içermez.
@@ -46,7 +48,7 @@ BİLMEN GEREKENLER
 **Sürüm notu** (en fazla 500 karakter)
 
 ```
-İlk test sürümü: ilan verme, otomatik eşleşme, uygulama içi mesajlaşma, internetsiz kayıt, şikâyet etme ve engelleme.
+Sürüm 0.10.0: çevrimdışı kampüs haritası, anlık/yerel bildirimler, kampüs kodu girişi, cihaz içi fotoğraftan eşya önerisi, karşılıklı teslim onayı, teslim sayacı ve senkron/kararlılık düzeltmeleri.
 ```
 
 ## Görseller
