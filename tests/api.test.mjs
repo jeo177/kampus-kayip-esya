@@ -256,3 +256,24 @@ test('fotoğraf yüklemede 401 sonrası yeni oturumun kullanıcı yolu kullanıl
   assert.ok(urlListesi[1].includes(`/${son.kullaniciId}/b-401.jpg`));
   assert.ok(fotoUrl.includes(`/${son.kullaniciId}/b-401.jpg`));
 });
+
+test('özel fotoğraf kovasında herkese açık URL engellenir, yetkili kullanıcı süreli Signed URL ile erişir', async () => {
+  const s = sahteSunucu('ok', { gizliFoto: true });
+  await new Promise((r) => s.sunucu.listen(0, r));
+  sunucular.gizli = s;
+  const gizliAdres = `http://127.0.0.1:${s.sunucu.address().port}`;
+  const U1 = await telefon(gizliAdres, 'gizli-1');
+  const U2 = await telefon(gizliAdres, 'gizli-2');
+
+  const { fotoUrl: acikUrl } = await U1.sunucuyaGonder({ ...bulunan, id: 'b-gizli' });
+  // Herkese açık URL reddedilmeli
+  const disErisim = await fetch(acikUrl);
+  assert.equal(disErisim.status, 404);
+
+  // Yetkili kullanıcı uzakIlanlariGetir() ile süreli (Signed) URL almalı ve erişebilmeli
+  const liste = await U2.uzakIlanlariGetir();
+  const gelen = liste.find((i) => i.id === 'b-gizli');
+  assert.match(gelen.fotoUri, /\/storage\/v1\/object\/sign\/fotograflar\/.+\/b-gizli\.jpg\?token=/);
+  const imzaliErisim = await fetch(gelen.fotoUri);
+  assert.equal(imzaliErisim.status, 200);
+});

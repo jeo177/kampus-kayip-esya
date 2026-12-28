@@ -18,6 +18,8 @@ export function sahteSunucu(mod = 'ok', secenek = {}) {
   const engeller = []; // { engelleyen, engellenen }
   const sikayetler = [];
   const fotolar = new Map();
+  const imzaliTokenlar = new Map(); // token -> { yol, bitis }
+  const gizliFoto = Boolean(secenek.gizliFoto);
   const tokenlar = new Map(); // erişim token -> kullanıcı id
   const yenilemeler = new Map(); // yenileme anahtarı -> kullanıcı id (tek kullanımlık, Supabase gibi)
   let saat = 0;
@@ -57,9 +59,20 @@ export function sahteSunucu(mod = 'ok', secenek = {}) {
         return uid ? json(200, oturumVer(uid)) : json(400, { error: 'invalid_grant' });
       }
 
-      // Herkese açık fotoğraf adresi giriş istemez (Image bileşeni başlık gönderemez).
+      // Herkese açık fotoğraf adresi (gizliFoto açıksa kapatılır — yalnızca süreli Signed URL geçerlidir).
       if (url.pathname.startsWith('/storage/v1/object/public/fotograflar/') && istek.method === 'GET') {
+        if (gizliFoto) return json(404, { error: 'Bucket is not public' });
         const f = fotolar.get(url.pathname.slice('/storage/v1/object/public/fotograflar/'.length));
+        return f ? yanit.writeHead(200, { 'Content-Type': f.tur }).end(f.govde) : json(404);
+      }
+
+      // Süreli (Signed) fotoğraf adresi: geçerli ve süresi dolmamış token ister.
+      if (url.pathname.startsWith('/storage/v1/object/sign/fotograflar/') && istek.method === 'GET') {
+        const yol = url.pathname.slice('/storage/v1/object/sign/fotograflar/'.length);
+        const t = url.searchParams.get('token');
+        const kayit = imzaliTokenlar.get(t);
+        if (!kayit || kayit.yol !== yol || kayit.bitis < Date.now()) return json(403, { error: 'Invalid or expired token' });
+        const f = fotolar.get(yol);
         return f ? yanit.writeHead(200, { 'Content-Type': f.tur }).end(f.govde) : json(404);
       }
 
@@ -101,6 +114,17 @@ export function sahteSunucu(mod = 'ok', secenek = {}) {
       }
 
       // ── Fotoğraf ──
+      if (url.pathname === '/storage/v1/object/sign/fotograflar' && istek.method === 'POST') {
+        const { paths = [], expiresIn = 3600 } = jsonGovde();
+        const sonuc = paths.map((yol) => {
+          const sahipId = decodeURIComponent(yol.split('/')[0]);
+          if (sahipId !== uid && engelVar(uid, sahipId)) return { path: yol, error: 'RLS', signedURL: null };
+          const token = randomUUID();
+          imzaliTokenlar.set(token, { yol, bitis: Date.now() + expiresIn * 1000 });
+          return { path: yol, error: null, signedURL: `/object/sign/fotograflar/${yol}?token=${token}` };
+        });
+        return json(200, sonuc);
+      }
       if (url.pathname.startsWith('/storage/v1/object/fotograflar/') && istek.method === 'POST') {
         const yol = url.pathname.slice('/storage/v1/object/fotograflar/'.length);
         if (decodeURIComponent(yol.split('/')[0]) !== uid) return json(403, { message: 'RLS' });

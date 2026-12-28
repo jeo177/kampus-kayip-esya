@@ -216,14 +216,58 @@ export function satirdanIlan(s, benimId) {
   };
 }
 
+// Fotoğraf depolama yolunu (kullaniciId/ilanId.jpg) çıkarır; hem public hem signed hem ham yolu destekler.
+const FOTO_YOL_IFADE = /\/storage\/v1\/object\/(?:public|sign)\/fotograflar\/([^?]+)/;
+export function fotoYoluCikar(fotoUrl) {
+  if (!fotoUrl || typeof fotoUrl !== 'string') return null;
+  const eslesme = fotoUrl.match(FOTO_YOL_IFADE);
+  if (eslesme) return decodeURIComponent(eslesme[1]);
+  if (!/^https?:\/\//i.test(fotoUrl) && !fotoUrl.startsWith('data:') && !fotoUrl.startsWith('file:')) return fotoUrl;
+  return null;
+}
+
+// Özel (private) depolama kovası için toplu süreli bağlantı (Signed URL, 1 saat geçerli) alır.
+// Sunucu henüz imzalamayı desteklemiyorsa (eski/public kova) sessizce boş harita döner ve mevcut URL kullanılır.
+async function fotolariImzala(yollar) {
+  const benzersiz = [...new Set(yollar.filter(Boolean))];
+  if (!benzersiz.length) return new Map();
+  try {
+    const { yanit } = await istek('/storage/v1/object/sign/fotograflar', {
+      method: 'POST',
+      basliklar: { 'Content-Type': 'application/json' },
+      govde: JSON.stringify({ expiresIn: 3600, paths: benzersiz }),
+    });
+    if (!yanit.ok) return new Map();
+    const liste = await yanit.json();
+    const harita = new Map();
+    for (const o of Array.isArray(liste) ? liste : []) {
+      if (!o?.path || !o?.signedURL) continue;
+      const tam = o.signedURL.startsWith('http')
+        ? o.signedURL
+        : `${URL}${o.signedURL.startsWith('/storage/v1') ? o.signedURL : `/storage/v1${o.signedURL.startsWith('/') ? '' : '/'}${o.signedURL}`}`;
+      harita.set(o.path, tam);
+    }
+    return harita;
+  } catch {
+    return new Map();
+  }
+}
+
 // Başkalarının aktif ilanlarını getirir (eşleştirme telefonda yapılır).
+// Fotoğraflar için sunucudan 1 saatlik süreli (Signed) URL alınır.
 export async function uzakIlanlariGetir() {
-  const oturum = await oturumAl();
+  const ilkOturum = await oturumAl();
   const sorgu = `select=*`
-    + `&durum=eq.aktif&sahip=neq.${oturum.kullaniciId}&order=olusturma.desc&limit=300`;
-  const { yanit } = await istek(`/rest/v1/ilanlar?${sorgu}`);
+    + `&durum=eq.aktif&sahip=neq.${ilkOturum.kullaniciId}&order=olusturma.desc&limit=300`;
+  const { yanit, oturum } = await istek(`/rest/v1/ilanlar?${sorgu}`);
   if (!yanit.ok) hataFirlat(yanit);
-  return (await yanit.json()).map((s) => satirdanIlan(s, oturum.kullaniciId));
+  const satirlar = await yanit.json();
+  const imzali = await fotolariImzala(satirlar.map((s) => fotoYoluCikar(s.foto_url)));
+  return satirlar.map((s) => {
+    const yol = fotoYoluCikar(s.foto_url);
+    const ilan = satirdanIlan(s, oturum.kullaniciId);
+    return yol && imzali.has(yol) ? { ...ilan, fotoUri: imzali.get(yol) } : ilan;
+  });
 }
 
 // İlanı "teslim edildi" yapar: artık başkalarının listesine gelmez (yalnızca kendi ilanı – RLS).
@@ -298,9 +342,8 @@ export async function mesajiSunucuyaGonder({ id, anahtar, metin }) {
 // Kullanıcının taraf olduğu mesajları getirir (süzmeyi sunucudaki RLS yapar).
 // sonra: yalnızca bu andan (ISO) sonra yazılanlar -> her seferinde tüm geçmiş inmez.
 export async function mesajlariSunucudanGetir(sonra) {
-  const oturum = await oturumAl();
   const filtre = sonra ? `&olusturma=gt.${encodeURIComponent(sonra)}` : '';
-  const { yanit } = await istek(`/rest/v1/mesajlar?select=yerel_id,eslesme,gonderen,metin,olusturma${filtre}&order=olusturma.asc&limit=500`);
+  const { yanit, oturum } = await istek(`/rest/v1/mesajlar?select=yerel_id,eslesme,gonderen,metin,olusturma${filtre}&order=olusturma.asc&limit=500`);
   if (!yanit.ok) hataFirlat(yanit);
   return (await yanit.json()).map((m) => ({
     id: m.yerel_id,
