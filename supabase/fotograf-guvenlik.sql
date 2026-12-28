@@ -31,7 +31,7 @@ create policy "kampus uyeleri fotolari imzalayabilir" on storage.objects
         public.uye_mi()
         and (
           (storage.foldername(name))[1] !~* '^[0-9a-f-]{36}$'
-          or not public.engel_var(auth.uid(), ((storage.foldername(name))[1])::uuid)
+          or not public.engel_var(((storage.foldername(name))[1])::uuid)
         )
       )
     )
